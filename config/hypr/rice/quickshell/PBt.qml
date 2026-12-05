@@ -11,7 +11,7 @@ SPage {
     SSwitch { title: "Cerca dispositius"; on: p.ad?.discovering ?? false; onToggled: v => { if (p.ad) p.ad.discovering = v } }
     Component.onDestruction: if (p.ad?.discovering) p.ad.discovering = false
     property string doomed: ""
-    SHead { text: "dispositius" }
+    SHead { name: "dispositius" }
     SRow { visible: Bluetooth.devices.values.filter(d => d.name).length === 0; title: "Cap dispositiu"; sub: "activa «Cerca dispositius» i posa l'aparell en mode d'aparellament" }
     Repeater { model: Bluetooth.devices.values.filter(d => d.name).sort((x, y) => (y.connected - x.connected) || (y.paired - x.paired))
         SRow { id: row; required property var modelData; title: modelData.name

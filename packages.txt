@@ -34,3 +34,4 @@ tela-circle-icon-theme-blue
 ttf-jetbrains-mono-nerd
 noto-fonts
 dolphin firefox
+xdg-desktop-portal-hyprland hyprshot satty

@@ -1,0 +1,108 @@
+# Editor de captures (rice/bin/captura). Es retalla, s'anota i Retorn copia, desa i tanca.
+[general]
+title = "Captura"
+app-id = "org.satty.satty"
+fullscreen = "current-screen"
+floating-hack = false
+no-window-decoration = true
+initial-tool = "crop"
+auto-select-new = false
+output-filename = "~/Imatges/Captures/captura-%Y-%m-%d_%H-%M-%S.png"
+copy-command = "wl-copy"
+actions-on-enter = ["save-to-clipboard", "save-to-file", "exit"]
+actions-on-escape = ["exit"]
+actions-on-right-click = []
+early-exit = []
+disable-notifications = false
+notification-thumbnail = "screenshot"
+brush-smooth-history-size = 8
+
+[style]
+color = 1
+size = 5
+small = 3
+medium = 5
+large = 9
+fill = false
+round-caps = true
+corner-radius = 12
+
+[style.highlighter]
+small = 15
+medium = 30
+large = 45
+opacity = 40
+
+[font]
+family = "JetBrainsMono Nerd Font"
+style = "Bold"
+
+# colors per a la feina de classe: vermell, groc, verd, blau, lila, blanc i negre (tecles 1-7)
+[color-palette]
+palette = ["#ff3b30ff", "#ffd60aff", "#30d158ff", "#0a84ffff", "#bf5af2ff", "#ffffffff", "#000000ff"]
+custom = []
+
+# satty no porta cap tecla per defecte: aquestes són les seves recomanades
+[keybinds]
+"<Alt>Left" = "pan-left"
+"<Alt>Right" = "pan-right"
+"<Alt>Up" = "pan-up"
+"<Alt>Down" = "pan-down"
+"<Control>plus" = "zoom:1"
+"<Control>equal" = "zoom:1"
+"<Control>minus" = "zoom:-1"
+"Delete" = "delete-selection"
+"<Alt>Page_Up" = "raise-selection"
+"<Alt>Page_Down" = "lower-selection"
+"Escape" = "run-actions-on-escape"
+"Return" = "run-actions-on-enter"
+"KP_Enter" = "run-actions-on-enter"
+"<Control>t" = "toggle-toolbars"
+"<Alt>2" = "scale:50"
+"<Alt>3" = "scale:33"
+"<Alt>4" = "scale:25"
+"<Control>2" = "scale:200"
+"<Control>3" = "scale:300"
+"<Control>4" = "scale:400"
+"<Alt>1" = "scale:100"
+"<Control>1" = "scale:0"
+"<Shift>Delete" = "clear-all"
+"<Control>z" = "undo"
+"<Control>y" = "redo"
+"v" = "pointer"
+"c" = "crop"
+"p" = "pen"
+"h" = "highlighter"
+"b" = "brush"
+"i" = "line"
+"z" = "arrow"
+"r" = "rectangle"
+"e" = "ellipse"
+"t" = "text"
+"m" = "marker"
+"x" = "fringe-pixelate"
+"u" = "blur"
+"<Shift>x" = "blackout"
+"g" = "highlight"
+"s" = "spotlight"
+"<Shift>u" = "lensblur"
+"o" = "image"
+"<Control>s" = "save-to-file"
+"<Shift><Control>s" = "save-to-file-as"
+"<Control>c" = "save-to-clipboard"
+"<Control><Alt>c" = "copy-filepath-to-clipboard"
+"<Control>v" = "paste-image"
+"1" = "select-color-index:1"
+"2" = "select-color-index:2"
+"3" = "select-color-index:3"
+"4" = "select-color-index:4"
+"5" = "select-color-index:5"
+"6" = "select-color-index:6"
+"7" = "select-color-index:7"
+"8" = "select-color-index:8"
+"9" = "select-color-index:9"
+"0" = "select-color-index:10"
+"minus" = "cycle-size"
+"w" = "focus-size"
+"f" = "toggle-fill"
+"k" = "toggle-round-caps"

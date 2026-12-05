@@ -22,7 +22,10 @@ Super + ratolí         Mou (esquerre) / redimensiona (dret)
 Super + L              Bloqueja
 Super + N              Notificacions
 Super + Shift + V      Historial del porta-retalls
-Impr Pant              Captura una regió (Imatges/Captures)
+Impr Pant              Captura i edita (retallar, dibuixar)
+Super + Shift + S      Captura i edita
+Ctrl + Impr Pant       Captura ràpida d'una regió
+Maj + Impr Pant        Captura ràpida de la pantalla
 Super + Esc            Menú de sessió
 Super + H              Aquesta ajuda
 L

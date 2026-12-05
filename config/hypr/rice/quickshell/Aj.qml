@@ -55,12 +55,17 @@ Singleton {
             ["layers", 3, "crom", "fade"], ["workspaces", 4.5, "rebot", "slide"], ["border", 5, "crom", ""]]
         return base.map(b => "hl.animation({ leaf = \"" + b[0] + "\", enabled = true, speed = " + (b[1] * s).toFixed(2) + ", bezier = \"" + b[2] + "\"" + (b[3] ? ", style = \"" + b[3] + "\"" : "") + " })")
     }
-    function monitorLine(m) { return "hl.monitor({ output = " + lua(m.name) + ", mode = " + lua(m.mode) + ", position = \"auto\", scale = " + Number(m.scale) + " })" }
+    function monitorLine(m) {
+        if (m.disabled) return "hl.monitor({ output = " + lua(m.name) + ", disabled = true })"
+        return "hl.monitor({ output = " + lua(m.name) + ", mode = " + lua(m.mode) + ", position = " + lua(m.position || "auto") + ", scale = " + Number(m.scale)
+            + (m.transform ? ", transform = " + Number(m.transform) : "") + (m.mirror ? ", mirror = " + lua(m.mirror) : "") + " })"
+    }
     function script() {
         const out = ["-- Escrit per la finestra de configuració (rice/quickshell/Aj.qml). No cal editar-lo a mà."]
         for (const k in cfg.hypr) out.push("hl.config(" + table(k, cfg.hypr[k]) + ")")
         out.push(...animLines())
-        if (cfg.monitor.name) out.push(monitorLine(cfg.monitor))
+        if (cfg.monitor.name && !(cfg.monitors || {})[cfg.monitor.name]) out.push(monitorLine(cfg.monitor))
+        for (const n in cfg.monitors || {}) out.push(monitorLine(cfg.monitors[n]))
         if (cfg.cursor !== def.cursor || cfg.cursorSize !== def.cursorSize) {
             out.push("hl.env(\"XCURSOR_THEME\", " + lua(cfg.cursor) + ")", "hl.env(\"XCURSOR_SIZE\", \"" + cfg.cursorSize + "\")", "hl.env(\"HYPRCURSOR_SIZE\", \"" + cfg.cursorSize + "\")")
         }
@@ -92,9 +97,19 @@ Singleton {
     property var trial: null
     property int left: 0
     function tryMonitor(m) { trial = m; left = 15; Quickshell.execDetached(["hyprctl", "eval", monitorLine(m)]) }
-    function keepMonitor() { cfg.monitor = trial; trial = null; save() }
+    function keepMonitor() { const h = Object.assign({}, cfg.monitors); h[trial.name] = trial; cfg.monitors = h; trial = null; save() }
     function dropMonitor() { trial = null; St.run("hyprctl reload") }
     Timer { interval: 1000; repeat: true; running: a.trial !== null; onTriggered: if (--a.left <= 0) a.dropMonitor() }
+
+    // compartir pantalla: xdph.conf, amb el selector propi (rice/bin/compartir)
+    function setShare(key, v) {
+        const o = Object.assign({ fps: 120, token: false }, cfg.share); o[key] = v; cfg.share = o
+        shareFile.setText("# Escrit per la finestra de configuració (Compartir i capturar)\nscreencopy {\n    custom_picker_binary = " + St.rice + "/bin/compartir\n    max_fps = " + o.fps
+            + "\n    allow_token_by_default = " + (o.token ? "true" : "false") + "\n}\n")
+        restartPortal.restart()
+    }
+    FileView { id: shareFile; path: Quickshell.env("HOME") + "/.config/hypr/xdph.conf"; preload: false; atomicWrites: true }
+    Timer { id: restartPortal; interval: 700; onTriggered: St.run("systemctl --user restart xdg-desktop-portal-hyprland") }
 
     // idle times (seconds, 0 = never) rewrite hypridle.conf
     function setIdle(key, v) {
@@ -121,6 +136,8 @@ Singleton {
             id: adapter
             property var hypr: ({})
             property var monitor: ({})
+            property var monitors: ({})
+            property var share: ({ fps: 120, token: false })
             property var idle: ({ lock: 600, off: 660, suspend: 1800 })
             property var autostart: []
             property real speed: 1

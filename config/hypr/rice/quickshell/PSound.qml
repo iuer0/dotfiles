@@ -9,15 +9,15 @@ SPage {
     readonly property var ins: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && !n.isStream)
     readonly property var streams: Pipewire.nodes.values.filter(n => n.audio && n.isStream && n.isSink && !n.name.startsWith("speech-dispatcher"))
     PwObjectTracker { objects: p.streams }
-    SHead { text: "sortida" }
+    SHead { name: "sortida" }
     SSlider { title: "Volum"; from: 0; to: 100; unit: "%"; value: St.volume; onMoved: v => { if (St.sink?.audio) St.sink.audio.volume = v / 100 } }
     SSwitch { title: "Silencia"; on: St.muted; onToggled: v => { if (St.sink?.audio) St.sink.audio.muted = v } }
     SChoice { title: "Dispositiu"; options: p.outs.map(n => ({ v: n.id, t: n.description || n.name })); value: St.sink?.id; onPicked: v => Pipewire.preferredDefaultAudioSink = p.outs.find(n => n.id === v) }
-    SHead { text: "entrada" }
+    SHead { name: "entrada" }
     SSlider { title: "Volum del micròfon"; from: 0; to: 100; unit: "%"; value: Math.round((St.source?.audio?.volume ?? 0) * 100); onMoved: v => { if (St.source?.audio) St.source.audio.volume = v / 100 } }
     SSwitch { title: "Silencia el micròfon"; on: St.micMuted; onToggled: v => { if (St.source?.audio) St.source.audio.muted = v } }
     SChoice { title: "Dispositiu"; options: p.ins.map(n => ({ v: n.id, t: n.description || n.name })); value: St.source?.id; onPicked: v => Pipewire.preferredDefaultAudioSource = p.ins.find(n => n.id === v) }
-    SHead { text: "aplicacions"; visible: p.streams.length > 0 }
+    SHead { name: "aplicacions"; visible: p.streams.length > 0 }
     Repeater { model: p.streams
         SSlider { required property var modelData; title: modelData.properties["application.name"] || modelData.name; from: 0; to: 100; unit: "%"; value: Math.round((modelData.audio?.volume ?? 0) * 100); onMoved: v => modelData.audio.volume = v / 100 } }
     property var sinks: []
@@ -36,11 +36,11 @@ SPage {
         } }
     Timer { interval: 2000; running: true; repeat: true; onTriggered: pa.again() }
     Timer { id: soon; interval: 400; onTriggered: pa.again() }
-    SHead { text: "per on sona cada aplicació"; visible: p.inputs.length > 0 && p.sinks.length > 1 }
+    SHead { name: "per on sona cada aplicació"; visible: p.inputs.length > 0 && p.sinks.length > 1 }
     Repeater { model: p.sinks.length > 1 ? p.inputs : []
         SChoice { required property var modelData; title: modelData.name; options: p.sinks.map(k => ({ v: k.id, t: k.title })); value: modelData.sink
             onPicked: v => { Quickshell.execDetached(["pactl", "move-sink-input", String(modelData.id), String(v)]); soon.restart() } } }
-    SHead { text: "perfil de cada targeta"; visible: p.cards.length > 0 }
+    SHead { name: "perfil de cada targeta"; visible: p.cards.length > 0 }
     Repeater { model: p.cards
         SChoice { required property var modelData; title: modelData.title; options: modelData.profiles; value: modelData.active
             onPicked: v => { Quickshell.execDetached(["pactl", "set-card-profile", modelData.id, v]); soon.restart() } } }

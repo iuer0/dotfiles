@@ -26,6 +26,7 @@ def fitxers():
     llista = [RICE + p for p in (
         "/qt/crom-colors.conf", "/qt/crom.qss", "/obsidian/crom-fosc.css", "/waybar/style.css", "/swaync/style.css",
         "/gtk/common.css", "/gtk/gtk3.css", "/gtk/gtk4.css", "/kitty/kitty.conf", "/kitty/prompt.sh", "/rofi.rasi",
+        "/xdg/satty/overrides.css",
         "/xdg-data/color-schemes/CromFosc.colors", "/xdg-data/themes/CromFoscVBox/gtk-3.0/gtk.css")]
     llista += [HYPR + "/hyprland.lua", HYPR + "/hyprlock.conf",
                HOME + "/.config/fastfetch/config.jsonc",

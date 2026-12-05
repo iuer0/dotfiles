@@ -33,14 +33,14 @@ SPage {
     Process { id: save; stderr: StdioCollector { id: oops }
         onExited: code => { if (code !== 0) { p.error = oops.text.trim() || "no s'ha pogut desar"; return }
             p.error = "desat"; if (p.list.some(x => x.name === p.editing && x.on)) Quickshell.execDetached(["nmcli", "connection", "up", "id", p.editing]) } }
-    SHead { text: "connexions desades" }
+    SHead { name: "connexions desades" }
     Repeater { model: p.list
         SRow { required property var modelData; title: modelData.name; sub: (modelData.type.includes("wireless") ? "Wi-Fi" : modelData.type.includes("ethernet") ? "cable" : "VPN") + (modelData.on ? " · connectada" : "")
             Btn { framed: true; label: modelData.on ? "desconnecta" : "connecta"; on: modelData.on; onClicked: Quickshell.execDetached(["nmcli", "connection", modelData.on ? "down" : "up", "id", modelData.name]) }
             Btn { framed: true; icon: "󰏫"; on: p.editing === modelData.name; onClicked: p.edit(modelData.name) } } }
     ColumnLayout {
         visible: p.editing !== ""; Layout.fillWidth: true; spacing: 8
-        SHead { text: "editant · " + p.editing }
+        SHead { name: "editant · " + p.editing }
         SSwitch { title: "Connecta automàticament"; on: p.autoc; onToggled: v => p.autoc = v }
         SChoice { title: "Adreça IP"; options: [{ v: false, t: "automàtica (DHCP)" }, { v: true, t: "manual" }]; value: p.manual; onPicked: v => p.manual = v }
         SRow { visible: p.manual; title: "Adreça i màscara"; SField { id: fAddr; Layout.fillWidth: false; implicitWidth: 280; hint: "192.168.1.50/24" } }

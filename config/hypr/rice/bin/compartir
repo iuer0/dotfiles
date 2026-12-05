@@ -1,0 +1,10 @@
+#!/bin/sh
+# Selector de compartir pantalla per al portal de Hyprland (~/.config/hypr/xdph.conf).
+# Escriu la tria per la sortida estàndard; si el selector propi falla, obre el de sèrie.
+rice=$(dirname "$(dirname "$(readlink -f "$0")")")
+dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/compartir.XXXXXX") || exec hyprland-share-picker "$@"
+trap 'rm -rf "$dir"' EXIT INT TERM
+allow=0
+for a in "$@"; do [ "$a" = --allow-token ] && allow=1; done
+CROM_DIR="$dir" CROM_ALLOW=$allow qs -p "$rice/quickshell/compartir.qml" >"$dir/log" 2>&1
+if [ -f "$dir/resposta" ]; then cat "$dir/resposta"; else hyprland-share-picker "$@"; fi

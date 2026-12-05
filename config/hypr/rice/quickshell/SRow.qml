@@ -1,13 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
 // one setting: name and explanation on the left, its control on the right
-Rectangle {
+SBox {
     id: r
     property string title: ""
     property string sub: ""
     default property alias items: slot.data
-    Layout.fillWidth: true; implicitHeight: Math.max(52, texts.implicitHeight + 20, slot.implicitHeight + 16)
-    radius: 15; color: Theme.card; border.width: 1; border.color: Theme.line
+    implicitHeight: Math.max(52, texts.implicitHeight + 20, slot.implicitHeight + 16)
     RowLayout {
         anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 12; spacing: 12
         ColumnLayout {

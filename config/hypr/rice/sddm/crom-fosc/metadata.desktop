@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=Crom fosc
+Description=La pantalla d'inici amb el mateix vidre fosc i relleu blanc de l'escriptori
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=crom-fosc
+Theme-API=2.0
+QtVersion=6

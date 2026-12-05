@@ -13,7 +13,10 @@ rounded corners and colour palettes that switch live.
 
 - Single top bar, side panel, menus and desktop widgets, all written in Quickshell
 - Appearance menu (Super + W): still or video wallpapers, plus pastel, matte and vivid palettes
-- System settings window (Super + ,)
+- System settings window (Super + ,): displays, sound, network, sharing and capturing, updates and snapshots
+- Own screen-share picker with live window thumbnails, for xdg-desktop-portal-hyprland
+- Screenshot editor (Print): freeze, crop, draw, circle and annotate, using a themed satty
+- Matching SDDM login screen
 - Spiral layout for workspaces that only hold terminals
 - Matching themes for kitty, GTK, Qt, swaync, Obsidian and Spotify (spicetify)
 
@@ -37,6 +40,9 @@ fills in your home directory where needed. Then log out and back in.
 
 Optional:
 
+- Login screen (SDDM): `~/.config/hypr/rice/sddm/instalar.sh` asks for your password; run it again after
+  changing palette or wallpaper. `instalar.sh treure` reverts it
+- The updates page uses `paru`, `flatpak` and `snapper` if you have them
 - Terminal prompt, at the end of `~/.bashrc`:
   `[ "$TERM" = xterm-kitty ] && . ~/.config/hypr/rice/kitty/prompt.sh`
 - Spotify: `spicetify config current_theme CromFosc color_scheme night inject_theme_js 0 && spicetify backup apply`
@@ -76,7 +82,9 @@ The weather widget (Open-Meteo) sends nothing until you enter a city in the sett
 | Super + L | Lock |
 | Super + N | Notifications |
 | Super + Shift + V | Clipboard history |
-| Print Screen | Capture a region (saved to `Imatges/Captures`) |
+| Print Screen, Super + Shift + S | Capture and edit (saved to `Imatges/Captures`) |
+| Ctrl + Print Screen | Quick region capture |
+| Shift + Print Screen | Quick full-screen capture |
 | Super + Esc | Session menu |
 | Super + H | Show keybindings |
 

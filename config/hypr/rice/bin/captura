@@ -1,0 +1,20 @@
+#!/bin/sh
+# captura editar [segons] | regio | finestra | pantalla
+# "editar" congela la pantalla i obre l'editor: retallar, dibuixar, encerclar... i Retorn.
+rice=$(dirname "$(dirname "$(readlink -f "$0")")")
+dir="$HOME/Imatges/Captures"
+mkdir -p "$dir"
+case "${1:-editar}" in
+    regio)    exec hyprshot -o "$dir" -m region ;;
+    finestra) exec hyprshot -o "$dir" -m window ;;
+    pantalla) exec hyprshot -o "$dir" -m output ;;
+    editar)   ;;
+    *)        echo "ús: captura editar [segons] | regio | finestra | pantalla" >&2; exit 2 ;;
+esac
+pgrep -x satty >/dev/null && exit 0
+[ -n "$2" ] && sleep "$2"
+tmp=$(mktemp --suffix=.ppm "${XDG_RUNTIME_DIR:-/tmp}/captura.XXXXXX") || exit 1
+trap 'rm -f "$tmp"' EXIT INT TERM
+output=$(hyprctl monitors -j | python3 -I -c 'import json, sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))') || exit 1
+grim -o "$output" -t ppm "$tmp" || exit 1
+XDG_CONFIG_HOME="$rice/xdg" ADW_DEBUG_COLOR_SCHEME=prefer-dark satty --filename "$tmp"

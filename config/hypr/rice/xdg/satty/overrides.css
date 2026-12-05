@@ -1,0 +1,15 @@
+/* el mateix vidre fosc amb relleu blanc que la barra i els menús */
+.outer_box, .inner_box { background-color: #100c0a; }
+.toolbar { color: #f8e9dc; background-color: rgba(16, 12, 10, 0.92); padding: 6px 10px; }
+.overlay .toolbar-top, .overlay .toolbar-bottom,
+.outer_box .toolbar-top, .outer_box .toolbar-bottom {
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 20px;
+    margin: 12px;
+}
+.toolbar button { color: #f8e9dc; border-radius: 12px; border: 1px solid transparent; min-width: 34px; min-height: 34px; }
+.toolbar button:hover { background-color: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.85); }
+.toolbar button:checked, .toolbar button:active, button.editing { color: #f8e9dc; background-color: #8c4a26; border-color: #f2a66b; }
+.toolbar spinbutton, .toolbar entry { color: #f8e9dc; border-radius: 12px; }
+.toast, toast { color: #f8e9dc; background-color: rgba(16, 12, 10, 0.92); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 14px; }
+tooltip { background-color: rgba(16, 12, 10, 0.95); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 10px; }

@@ -14,6 +14,6 @@ SPage {
     SSlider { title: "Retard de repetició"; from: 150; to: 1000; step: 25; unit: " ms"; value: Aj.get("input:repeat_delay", 600); onMoved: v => Aj.set("input:repeat_delay", v) }
     SSlider { title: "Velocitat de repetició"; from: 10; to: 70; step: 1; unit: "/s"; value: Aj.get("input:repeat_rate", 25); onMoved: v => Aj.set("input:repeat_rate", v) }
     SSwitch { title: "Bloq Num activat en entrar"; on: Aj.get("input:numlock_by_default", false); onToggled: v => Aj.set("input:numlock_by_default", v) }
-    SHead { text: "prova-ho aquí" }
+    SHead { name: "prova-ho aquí" }
     SField { hint: "escriu per provar el teclat…" }
 }

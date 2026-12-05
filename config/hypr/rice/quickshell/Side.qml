@@ -99,7 +99,7 @@ PanelWindow {
                 }
                 RowLayout {
                     spacing: 6
-                    Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰆞"; onClicked: c.later("hyprshot -m region -o \"$HOME/Imatges/Captures\"") }
+                    Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰆞"; onClicked: c.later("'" + St.rice + "/bin/captura' editar") }
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰈊"; onClicked: c.later("hyprpicker -a") }
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰅎"; onClicked: c.later("cliphist list | rofi -theme '" + St.rice + "/rofi.rasi' -dmenu -p Porta-retalls | cliphist decode | wl-copy") }
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰏘"; onClicked: St.open = "walls" }

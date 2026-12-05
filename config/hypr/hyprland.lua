@@ -136,11 +136,14 @@ run(mod .. " + I", ui .. "settings")
 run(mod .. " + L", "hyprlock")
 run(mod .. " + N", "swaync-client -t -sw")
 run(mod .. " + SHIFT + V", "cliphist list | " .. rofi .. " -dmenu -p Porta-retalls | cliphist decode | wl-copy")
--- totes les captures es desen a ~/Imatges/Captures i també queden al porta-retalls
-local captura = "hyprshot -o '" .. os.getenv("HOME") .. "/Imatges/Captures' -m "
-run("Print", captura .. "region")
-run("SHIFT + Print", captura .. "output")
-run(mod .. " + SHIFT + S", captura .. "region")
+-- captures: es desen a ~/Imatges/Captures i queden al porta-retalls
+-- Impr Pant obre l'editor (retallar, dibuixar, encerclar); amb Ctrl o Maj es fan directes
+local captura = rice .. "/bin/captura "
+run("Print", captura .. "editar")
+run(mod .. " + SHIFT + S", captura .. "editar")
+run("CTRL + Print", captura .. "regio")
+run("SHIFT + Print", captura .. "pantalla")
+hl.window_rule({ name = "editor-captures", match = { class = "^(org\\.satty\\.satty)$" }, no_anim = true })
 
 hl.bind(mod .. " + C", hl.dsp.window.close())
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exit())
@@ -242,7 +245,8 @@ do
     end
 end
 -- finestra de configuració del sistema (Quickshell)
-hl.window_rule({ name = "ajustos", match = { title = "^(Configuració del sistema)$" }, float = true, center = true, size = { 1040, 700 } })
+hl.window_rule({ name = "ajustos", match = { title = "^(Configuració del sistema)$" }, float = true, center = true, size = { 1100, 780 },
+    border_size = 0, rounding = 22, opacity = "1.0 override 1.0 override 1.0 override" })  -- la vora i el vidre els dibuixa ella
 run(mod .. " + comma", ui .. "ajustos")
 
 -- zoom de les apps proporcional a l'amplada de la finestra
