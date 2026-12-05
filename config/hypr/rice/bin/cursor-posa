@@ -1,0 +1,18 @@
+#!/bin/sh
+# cursor-posa TEMA MIDA: posa el punter a tot arreu on una aplicació el pot anar a buscar
+tema=$1 mida=$2
+[ -n "$tema" ] && [ -n "$mida" ] || { echo "ús: cursor-posa TEMA MIDA" >&2; exit 2; }
+hyprctl setcursor "$tema" "$mida" >/dev/null
+gsettings set org.gnome.desktop.interface cursor-theme "$tema"
+gsettings set org.gnome.desktop.interface cursor-size "$mida"
+# el tema "default", per a les aplicacions (X11 sobretot) que no en demanen cap
+mkdir -p "$HOME/.local/share/icons/default"
+printf '[Icon Theme]\nInherits=%s\n' "$tema" > "$HOME/.local/share/icons/default/index.theme"
+for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+    [ -f "$f" ] || continue
+    sed -i '/^gtk-cursor-theme-/d' "$f"
+    sed -i "/^\[Settings\]/a gtk-cursor-theme-name=$tema\ngtk-cursor-theme-size=$mida" "$f"
+done
+# el que arrenquin systemd i D-Bus a partir d'ara
+XCURSOR_THEME=$tema XCURSOR_SIZE=$mida HYPRCURSOR_SIZE=$mida dbus-update-activation-environment --systemd XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_SIZE 2>/dev/null
+true

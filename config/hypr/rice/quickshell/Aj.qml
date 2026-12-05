@@ -88,9 +88,7 @@ Singleton {
     function setSpeed(s) { cfg.speed = s; out.setText(script()); reload.restart() }
     function setCursor(name, size) {
         cfg.cursor = name; cfg.cursorSize = size; save()
-        Quickshell.execDetached(["hyprctl", "setcursor", name, String(size)])
-        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", name])
-        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", String(size)])
+        Quickshell.execDetached([St.rice + "/bin/cursor-posa", name, String(size)])      // Hyprland, GTK, X11 i systemd
     }
 
     // screen changes are tried first and undone unless confirmed
