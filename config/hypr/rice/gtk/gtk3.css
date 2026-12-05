@@ -1,0 +1,4 @@
+@import url("common.css");
+headerbar, .titlebar, toolbar, .sidebar, placessidebar, stacksidebar { background-color: #0f0c0a; background-image: none; }
+treeview.view, iconview, textview text, .view { background-color: #0b0807; color: #fbefe4; }
+treeview.view:selected, .view:selected, row:selected { background-color: #8c4a26; color: #ffffff; }

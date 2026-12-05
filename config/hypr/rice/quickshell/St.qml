@@ -1,0 +1,252 @@
+pragma Singleton
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
+import QtQuick
+Singleton {
+    id: root
+    readonly property string rice: Quickshell.env("HOME") + "/.config/hypr/rice"
+    property string open: ""
+    readonly property var defaultCols: [["clock", "music", "calendar"], ["gauges", "levels", "notes"], ["weather", "clip"], []]
+    property real openX: -1       // screen x under which the open menu unfolds; -1 = centred
+    property var trayItem: null
+    property int deskH: 0         // height of the desktop widgets, so the control panel can sit under them
+    function openSide() { open = open === "control" ? "" : "control" }
+    function toggle(n, x) {
+        if (n === "ajustos") { Aj.open = !Aj.open; return }
+        if (n === "control" || n === "controls" || n === "system") { openSide(); return }
+        if (open === n) { open = ""; return } open = ""; openX = x === undefined ? -1 : x; open = n
+    }
+    // system figures for the gauges
+    property int gpu: 0                  // AMD, integrated
+    property string nvState: "off"        // NVIDIA: off, idle or on
+    property int nv: 0
+    property int nvTemp: 0
+    readonly property string nvSub: nvState === "on" ? nvTemp + " °C" : nvState === "idle" ? "en repòs" : "adormida"
+    property int cpuTemp: 0
+    property int gpuTemp: 0
+    property real memUsed: 0
+    property real memTotal: 0
+    property int disk: 0
+    property string ping: "…"
+    Process {
+        id: pinger
+        command: ["sh", "-c", "g=$(ip route show default | awk '{print $3; exit}'); [ -n \"$g\" ] && ping -n -c1 -W1 \"$g\" | sed -n 's/.*time=\\([0-9.]*\\).*/\\1/p'"]
+        stdout: StdioCollector { onStreamFinished: root.ping = text.trim() ? Math.round(Number(text.trim()) * 10) / 10 + " ms" : "sense xarxa" }
+    }
+    Timer { interval: 3000; running: root.open === "control"; repeat: true; triggeredOnStart: true; onTriggered: pinger.running = true }
+    // notification history for the panel, read from the session bus; kept only in memory
+    property var notes: []
+    function addNote(line) {
+        let m
+        try { m = JSON.parse(line) } catch (e) { return }
+        const d = m?.payload?.data
+        if (m?.member !== "Notify" || !d) return
+        const hints = d[6] ?? {}
+        if (hints.transient?.data || hints["x-canonical-private-synchronous"]) return
+        const plain = t => String(t ?? "").replace(/<[^>]*>/g, "").trim()
+        const note = { app: d[0] || "sistema", title: plain(d[3]), body: plain(d[4]), time: Qt.formatDateTime(new Date(), "HH:mm") }
+        notes = [note].concat(notes).slice(0, 30)
+    }
+    function dropNote(i) { notes = notes.filter((x, k) => k !== i) }
+    function clearNotes() { notes = []; run("swaync-client -C -sw") }
+    Process {
+        running: true
+        command: ["busctl", "--user", "monitor", "--json=short", "--match", "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"]
+        stdout: SplitParser { onRead: d => root.addNote(d) }
+    }
+
+    // network speed and uptime, only while the panel is open
+    property string down: "…"
+    property string up: "…"
+    property string uptime: "…"
+    property var netLast: null
+    function rate(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB/s" : Math.round(b / 1024) + " kB/s" }
+    Process {
+        id: traffic
+        command: ["sh", "-c", "i=$(ip route show default | awk '{print $5; exit}'); cat /sys/class/net/$i/statistics/rx_bytes /sys/class/net/$i/statistics/tx_bytes 2>/dev/null || printf '0\\n0\\n'; cut -d' ' -f1 /proc/uptime"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const v = text.trim().split("\n").map(Number), t = Date.now()
+                if (v.length < 3) return
+                const l = root.netLast
+                if (l && t - l[2] < 6000) { const s = (t - l[2]) / 1000; root.down = root.rate(Math.max(0, v[0] - l[0]) / s); root.up = root.rate(Math.max(0, v[1] - l[1]) / s) }
+                root.netLast = [v[0], v[1], t]
+                const h = Math.floor(v[2] / 3600), mi = Math.floor(v[2] % 3600 / 60)
+                root.uptime = (h ? h + " h " : "") + mi + " min"
+            }
+        }
+    }
+    Timer { interval: 2000; running: root.open === "control"; repeat: true; triggeredOnStart: true; onTriggered: traffic.running = true }
+
+    function toggleAt(n, item) { toggle(n, item.mapToItem(null, item.width / 2, 0).x + 10) }
+    function openTray(it, item) { const same = open === "tray" && trayItem === it; open = ""; if (same) return; trayItem = it; toggleAt("tray", item) }
+
+    // quick settings
+    property bool wifiOn: true
+    property bool dnd: false
+    property bool night: false
+    property bool caffeine: false
+    property int bright: 100
+    property int cpu: 0
+    property int mem: 0
+    property var cpuLast: [0, 0]
+    readonly property var source: Pipewire.defaultAudioSource
+    readonly property bool micMuted: source?.audio?.muted ?? false
+    function toggleWifi() { run("nmcli radio wifi " + (wifiOn ? "off" : "on")); wifiOn = !wifiOn }
+    function toggleDnd() { run("swaync-client -d -sw"); dnd = !dnd }
+    function toggleNight() { run(night ? "pkill -x hyprsunset" : "exec hyprsunset -t " + Aj.cfg.nightTemp); night = !night }
+    function setBright(v) { bright = Math.max(5, Math.round(v * 100)); run("brightnessctl -q s " + bright + "%") }
+    Process { running: root.caffeine; command: ["systemd-inhibit", "--what=idle", "--who=barra", "--why=cafeina", "sleep", "infinity"] }
+    Process {
+        id: quick
+        command: ["sh", "-c", "echo wifi $(nmcli radio wifi); echo dnd $(timeout 1 swaync-client -D); echo night $(pgrep -x -r R,S,D hyprsunset >/dev/null && echo 1 || echo 0); echo bright $(brightnessctl -m | cut -d, -f4 | tr -d %); awk '/^cpu /{t=0; for(n=2;n<=9;n++)t+=$n; print \"cpu\",t,$5+$6}' /proc/stat; awk '/^MemTotal/{t=$2} /^MemAvailable/{a=$2} END{print \"mem\",int((t-a)*100/t),(t-a)/1048576,t/1048576}' /proc/meminfo; echo gpu $(cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null | head -1); for h in /sys/class/hwmon/hwmon*; do n=$(cat $h/name); case $n in k10temp|coretemp) echo ctemp $(($(cat $h/temp1_input)/1000));; amdgpu) echo gtemp $(($(cat $h/temp1_input)/1000));; esac; done; echo disk $(df --output=pcent / | tail -1 | tr -dc 0-9); sh \"$0\"", root.rice + "/quickshell/nvidia.sh"]
+        environment: ({ LC_ALL: "C.UTF-8" })
+        stdout: StdioCollector {
+            onStreamFinished: {
+                for (const l of text.trim().split("\n")) {
+                    const [k, a, b] = l.split(" ")
+                    if (k === "wifi") root.wifiOn = a === "enabled"
+                    else if (k === "dnd") root.dnd = a === "true"
+                    else if (k === "night") root.night = a === "1"
+                    else if (k === "bright") root.bright = Number(a)
+                    else if (k === "mem") { const p = l.split(" "); root.mem = Number(a); root.memUsed = Number(p[2]); root.memTotal = Number(p[3]) }
+                    else if (k === "gpu") root.gpu = Number(a)
+                    else if (k === "nv") { root.nvState = a; root.nv = Number(b); root.nvTemp = Number(l.split(" ")[3]) }
+                    else if (k === "ctemp") root.cpuTemp = Number(a)
+                    else if (k === "gtemp") root.gpuTemp = Number(a)
+                    else if (k === "disk") root.disk = Number(a)
+                    else if (k === "cpu") {
+                        const t = Number(a), i = Number(b), dt = t - root.cpuLast[0]
+                        if (root.cpuLast[0] && dt > 0) root.cpu = Math.round(100 * (1 - (i - root.cpuLast[1]) / dt))
+                        root.cpuLast = [t, i]
+                    }
+                }
+            }
+        }
+    }
+    Timer { interval: root.open === "control" || root.cfg.wGauges ? 2000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: quick.running = true }
+    onOpenChanged: if (open === "control") quick.running = true
+    function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]) }
+
+    property alias cfg: adapter
+    FileView {
+        path: root.rice + "/quickshell/state.json"
+        blockLoading: true
+        printErrors: false
+        onAdapterUpdated: writeAdapter()
+        JsonAdapter {
+            id: adapter
+            property string city: ""
+            // the saved city arrives after the first timer tick, so ask again as soon as it is there
+            onCityChanged: Qt.callLater(root.refreshWeather)
+            property string wall: ""
+            property bool wClock: true
+            property bool wMusic: true
+            property bool wWeather: true
+            property bool wGauges: true
+            property bool wLevels: true
+            property bool wCalendar: true
+            property bool wNotes: true
+            property bool wClip: true
+            property bool clipHide: false
+            property bool barMedia: true
+            property bool barTray: true
+            property bool barKeyboard: true
+            property var cols: root.defaultCols
+        }
+    }
+
+    SystemClock { id: clk; precision: SystemClock.Seconds }
+    readonly property date now: clk.date
+    readonly property var locale: Qt.locale("ca_ES")
+
+    readonly property var player: {
+        const l = Mpris.players.values
+        // browser tabs often expose a player with no real metadata; prefer one that has some
+        const rich = p => !!(p.trackArtist || p.trackArtUrl)
+        return l.find(p => p.isPlaying && rich(p)) ?? l.find(p => p.isPlaying) ?? l.find(rich) ?? l[0] ?? null
+    }
+    readonly property bool playing: player?.isPlaying ?? false
+    function mmss(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") }
+    Timer { interval: 1000; repeat: true; running: root.playing; onTriggered: root.player.positionChanged() }
+
+    readonly property var sink: Pipewire.defaultAudioSink
+    PwObjectTracker { objects: [root.sink, root.source] }
+    readonly property int volume: Math.round((sink?.audio?.volume ?? 0) * 100)
+    readonly property bool muted: sink?.audio?.muted ?? false
+    function addVolume(d) { if (sink?.audio) sink.audio.volume = Math.max(0, Math.min(1, sink.audio.volume + d)) }
+
+    // visualiser: cava only runs while something that shows it is on screen and music plays
+    property var bars: Array(28).fill(0)
+    Process {
+        running: root.playing && (root.open === "music" || root.cfg.wMusic)
+        command: ["cava", "-p", root.rice + "/quickshell/cava.conf"]
+        stdout: SplitParser { onRead: d => root.bars = d.split(";").slice(0, 28).map(v => Number(v) / 100) }
+        onRunningChanged: if (!running) root.bars = Array(28).fill(0)
+    }
+
+    property string net: "…"
+    Process {
+        id: nm
+        command: ["sh", "-c", "nmcli -t -f TYPE,STATE,CONNECTION device | awk -F: '$2 ~ /^(connected|connectat)/ && ($1==\"wifi\"||$1==\"ethernet\"){print $1\":\"$3; exit}'; nmcli -t -f ACTIVE,SIGNAL device wifi list --rescan no | awk -F: '$1==\"yes\"||$1==\"sí\"{print $2; exit}'"]
+        environment: ({ LC_ALL: "C.UTF-8" })
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const l = text.trim().split("\n")
+                if (!l[0]) root.net = "sense xarxa"
+                else if (l[0].startsWith("ethernet")) root.net = "cable"
+                else root.net = (l[1] ?? "?") + "%"
+            }
+        }
+    }
+    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: nm.running = true }
+
+    // weather (Open-Meteo): nothing is sent until a city is written in the settings panel
+    property var weather: null
+    property string weatherError: ""
+    function get(url, cb) {
+        const x = new XMLHttpRequest()
+        x.onreadystatechange = () => {
+            if (x.readyState !== XMLHttpRequest.DONE) return
+            if (x.status === 200) cb(JSON.parse(x.responseText))
+            else root.weatherError = "sense connexió"
+        }
+        x.open("GET", url); x.send()
+    }
+    function refreshWeather() {
+        const c = cfg.city.trim()
+        weatherError = ""
+        if (!c) { weather = null; return }
+        get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=ca&name=" + encodeURIComponent(c), g => {
+            if (!g.results) { root.weather = null; root.weatherError = "ciutat no trobada"; return }
+            const p = g.results[0]
+            get("https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=2&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code&latitude=" + p.latitude + "&longitude=" + p.longitude, w => {
+                const i = w.hourly.time.findIndex(t => t > w.current.time)
+                root.weather = { name: p.name, temp: Math.round(w.current.temperature_2m), feels: Math.round(w.current.apparent_temperature), code: w.current.weather_code,
+                    hours: [0, 3, 6, 9].map(k => ({ h: w.hourly.time[i + k].slice(11, 16), t: Math.round(w.hourly.temperature_2m[i + k]), code: w.hourly.weather_code[i + k] })) }
+            })
+        })
+    }
+    function sky(c) { return c === 0 ? "serè" : c <= 2 ? "poc ennuvolat" : c === 3 ? "ennuvolat" : c <= 48 ? "boira" : c <= 67 ? "pluja" : c <= 77 ? "neu" : c <= 82 ? "ruixats" : c <= 86 ? "neu" : "tempesta" }
+    function skyIcon(c) { return c === 0 ? "󰖙" : c <= 3 ? "󰖕" : c <= 48 ? "󰖑" : (c <= 67 || (c >= 80 && c <= 82)) ? "󰖗" : c <= 86 ? "󰖘" : "󰖓" }
+    // every 15 min; every minute while there is nothing to show (no network yet at login)
+    Timer { interval: root.weather ? 900000 : 60000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshWeather() }
+
+    // wallpapers are landscape photos in rice/walls (or ~/Imatges/Fons), drawn by Wall.qml
+    readonly property string defaultWall: rice + "/walls/06-everest.jpg"
+    // els fons també poden ser vídeos en bucle; el primer fotograma es desa a la memòria cau
+    function isVideo(p) { return /\.(mp4|webm|mkv)$/i.test(p) }
+    function poster(p) { return Quickshell.env("HOME") + "/.cache/crom-walls/" + p.replace(/\//g, "_") + ".jpg" }
+    function applyWall() {
+        if (!cfg.wall || cfg.wall === "live") setWall(defaultWall)
+        run("pkill -x fons; pkill -x hyprpaper; true")
+    }
+    function setWall(w) {
+        cfg.wall = w
+        // a screen sized PNG copy for the lock screen and the fallback session
+        Quickshell.execDetached(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-vf", "scale=2560:1600:force_original_aspect_ratio=increase:flags=lanczos,crop=2560:1600", "-frames:v", "1", rice + "/wallpaper.png"])
+    }
+    Timer { interval: 1500; running: true; onTriggered: root.applyWall() }
+}

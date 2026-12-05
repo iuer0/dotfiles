@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Configuració del sistema
+GenericName=Paràmetres i ajustos
+Exec=qs -p @HOME@/.config/hypr/rice/quickshell ipc call ui toggle ajustos
+Icon=preferences-system
+Categories=Settings;

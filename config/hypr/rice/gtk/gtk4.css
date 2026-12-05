@@ -1,0 +1,15 @@
+@import url("common.css");
+@define-color window_bg_color #0f0c0a;
+@define-color view_bg_color #0b0807;
+@define-color headerbar_bg_color #0f0c0a;
+@define-color sidebar_bg_color #0f0c0a;
+@define-color card_bg_color rgba(255,255,255,0.05);
+@define-color popover_bg_color #0d0a08;
+@define-color dialog_bg_color #0f0c0a;
+@define-color accent_bg_color #8c4a26;
+@define-color accent_color #fbe3cf;
+@define-color window_fg_color #fbefe4;
+/* llistes i zones de contingut: sense el gris del tema base */
+scrolledwindow, scrolledwindow viewport, listview, list, columnview, notebook, notebook > stack, stack { background-color: #0f0c0a; }
+list > row, listview > row { background-color: transparent; }
+list > row:hover, listview > row:hover { background-color: rgba(255,255,255,0.05); }

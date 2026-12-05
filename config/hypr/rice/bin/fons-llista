@@ -1,0 +1,18 @@
+#!/bin/sh
+# llista els fons (FITXER<tab>MINIATURA<tab>PÍXELS<tab>BYTES); crea les miniatures que falten perquè el selector vagi fluid
+rice=$(dirname "$(dirname "$(readlink -f "$0")")")
+cache="$HOME/.cache/crom-walls/mini"
+mkdir -p "$cache"
+find "$rice/walls" "$HOME/Imatges/Fons" -maxdepth 2 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' \) |
+awk -F/ '{ print $NF "\t" $0 }' | sort -V | cut -f2- |      # ordre pel número del nom, sigui quina sigui la carpeta
+while IFS= read -r f; do
+    t="$cache/$(printf %s "$f" | tr / _).jpg"
+    if [ ! -s "$t" ] || [ "$f" -nt "$t" ]; then
+        ffmpeg -y -loglevel error -i "$f" -frames:v 1 -vf "scale=-2:'min(900,ih)':flags=lanczos" -q:v 2 "$t" </dev/null || t="$f"
+    fi
+    i="$cache/$(printf %s "$f" | tr / _).info"        # mida en píxels i en bytes, per a la fitxa
+    if [ ! -s "$i" ] || [ "$f" -nt "$i" ]; then
+        printf '%s\t%s' "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$f" </dev/null | head -n1)" "$(stat -Lc %s "$f")" > "$i"
+    fi
+    printf '%s\t%s\t%s\n' "$f" "$t" "$(cat "$i")"
+done

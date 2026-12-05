@@ -1,0 +1,142 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "spacing": 0,
+    "modules-left": [
+        "custom/tag",
+        "custom/menu",
+        "custom/firefox",
+        "custom/claude",
+        "custom/term",
+        "custom/files",
+        "hyprland/workspaces",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "tray",
+        "pulseaudio",
+        "backlight",
+        "network",
+        "bluetooth",
+        "battery",
+        "custom/notif",
+        "custom/help",
+        "custom/power"
+    ],
+    "custom/menu": {
+        "format": "  Apps",
+        "tooltip-format": "Aplicacions (Super+Espai)",
+        "on-click": "rofi -theme @HOME@/.config/hypr/rice/rofi.rasi -show drun -show-icons"
+    },
+    "custom/firefox": {
+        "format": "",
+        "tooltip-format": "Firefox (Super+B)",
+        "on-click": "firefox"
+    },
+    "custom/claude": {
+        "format": "",
+        "tooltip-format": "Claude Desktop (Super+A)",
+        "on-click": "claude-desktop"
+    },
+    "custom/term": {
+        "format": "",
+        "tooltip-format": "Terminal (Super+Enter)",
+        "on-click": "kitty"
+    },
+    "custom/files": {
+        "format": "",
+        "tooltip-format": "Fitxers (Super+E)",
+        "on-click": "dolphin"
+    },
+    "hyprland/workspaces": {
+        "format": "{id}",
+        "on-click": "activate",
+        "persistent-workspaces": {
+            "*": [
+                1,
+                2,
+                3,
+                4,
+                5
+            ]
+        }
+    },
+    "hyprland/window": {
+        "format": "// {title}",
+        "max-length": 45,
+        "separate-outputs": true
+    },
+    "clock": {
+        "locale": "ca_ES.UTF-8",
+        "format": "{:%H:%M  <span color=\"#7d8db0\">%a %d.%m</span>}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+    "tray": {
+        "spacing": 8
+    },
+    "pulseaudio": {
+        "format": " {volume}%",
+        "format-muted": " mut",
+        "on-click": "pavucontrol"
+    },
+    "backlight": {
+        "format": " {percent}%",
+        "on-scroll-up": "brightnessctl s 5%+",
+        "on-scroll-down": "brightnessctl s 5%-"
+    },
+    "network": {
+        "format-wifi": " {signalStrength}%",
+        "format-ethernet": " cable",
+        "format-disconnected": " sense xarxa",
+        "tooltip-format": "{essid} {ipaddr}",
+        "on-click": "nm-connection-editor"
+    },
+    "bluetooth": {
+        "format": "",
+        "format-connected": " {num_connections}",
+        "on-click": "blueman-manager"
+    },
+    "battery": {
+        "bat": "BAT0",
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-icons": [
+            "",
+            "",
+            "",
+            "",
+            ""
+        ]
+    },
+    "custom/notif": {
+        "format": "",
+        "tooltip-format": "Notificacions (Super+N)",
+        "on-click": "swaync-client -t -sw"
+    },
+    "custom/help": {
+        "format": "",
+        "tooltip-format": "Dreceres (Super+H)",
+        "on-click": "@HOME@/.config/hypr/scripts/ajuda.sh"
+    },
+    "custom/power": {
+        "format": "",
+        "tooltip-format": "Sessió (Super+Esc)",
+        "on-click": "@HOME@/.config/hypr/scripts/energia.sh"
+    },
+    "margin-top": 8,
+    "margin-left": 10,
+    "margin-right": 10,
+    "custom/tag": {
+        "format": "iuer0<span color='#2f7cf6'>.</span>",
+        "tooltip": false,
+        "on-click": "rofi -theme @HOME@/.config/hypr/rice/rofi.rasi -show drun -show-icons"
+    }
+}

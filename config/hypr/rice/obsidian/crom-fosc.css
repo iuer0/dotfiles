@@ -1,0 +1,49 @@
+/* Crom fosc: negre càlid, taronja posta de sol i relleu blanc, com la resta de l'escriptori */
+.theme-dark {
+  --accent-h: 23; --accent-s: 84%; --accent-l: 68%;
+  --color-accent: #f2a66b; --color-accent-1: #f2a66b; --color-accent-2: #ffbf8f;
+
+  --background-primary: #100c0a;
+  --background-primary-alt: #15100d;
+  --background-secondary: #0b0807;
+  --background-secondary-alt: #0b0807;
+  --background-modifier-border: rgba(255, 211, 173, 0.14);
+  --background-modifier-border-hover: rgba(255, 255, 255, 0.55);
+  --background-modifier-border-focus: rgba(255, 255, 255, 0.85);
+  --background-modifier-hover: rgba(255, 211, 173, 0.09);
+  --background-modifier-active-hover: rgba(242, 166, 107, 0.18);
+
+  --text-normal: #f8e9dc;
+  --text-muted: #d6bba7;
+  --text-faint: #968175;
+  --text-accent: #f2a66b;
+  --text-accent-hover: #ffbf8f;
+  --text-on-accent: #2a180f;
+  --text-selection: rgba(242, 166, 107, 0.30);
+
+  --interactive-normal: rgba(255, 211, 173, 0.07);
+  --interactive-hover: rgba(255, 255, 255, 0.13);
+  --interactive-accent: #8c4a26;
+  --interactive-accent-hover: #a65a30;
+
+  --titlebar-background: #0b0807;
+  --titlebar-background-focused: #0f0c0a;
+  --tab-background-active: #100c0a;
+  --code-background: #0b0807;
+
+  --h1-color: #f2a66b; --h2-color: #f2a66b; --h3-color: #ffbf8f;
+  --graph-node: #d6bba7; --graph-node-focused: #f2a66b; --graph-node-tag: #e0a99a; --graph-node-attachment: #8c4a26;
+}
+
+body { --radius-s: 8px; --radius-m: 13px; --radius-l: 18px; --button-radius: 999px; --input-radius: 13px; }
+
+/* relleu blanc als menús i finestres emergents */
+.theme-dark .menu, .theme-dark .modal, .theme-dark .prompt, .theme-dark .suggestion-container, .theme-dark .popover.hover-popover {
+  background: #0d0a08;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+}
+.theme-dark button:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85); }
+.theme-dark .nav-file-title.is-active, .theme-dark .nav-folder-title.is-active {
+  background: #8c4a26; color: #ffffff; box-shadow: inset 0 0 0 1px #f2a66b;
+}

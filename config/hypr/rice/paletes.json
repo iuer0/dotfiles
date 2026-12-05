@@ -1,0 +1,23 @@
+[
+  { "id": "posta",   "nom": "Posta de sol",   "colors": ["#100c0a", "#f2a66b", "#8c4a26", "#f8e9dc", "#e0a99a", "#d6bba7"] },
+  { "id": "salvia",  "nom": "Sàlvia mat",     "colors": ["#0e100d", "#a8c3a0", "#4a6346", "#e8ede4", "#d8caa0", "#8fb3a8"] },
+  { "id": "lavanda", "nom": "Lavanda",        "colors": ["#0f0d14", "#bcaee0", "#584a82", "#ece8f6", "#e3b5d0", "#a3bbe6"] },
+  { "id": "rosa",    "nom": "Rosa pols",      "colors": ["#120d0e", "#dfa6ad", "#7d424d", "#f6e8e9", "#dcbfa8", "#b9a5c2"] },
+  { "id": "boira",   "nom": "Blau boira",     "colors": ["#0c0f12", "#a2bfd4", "#3f5d76", "#e6eef4", "#aacfc8", "#bbb8d6"] },
+  { "id": "argila",  "nom": "Argila i oliva", "colors": ["#110e0c", "#cc957c", "#72483a", "#efe4da", "#c4b483", "#939e84"] },
+  { "id": "grafit",    "nom": "Grafit mat",    "colors": ["#0e0e0f", "#b7b1a8", "#53504a", "#e8e5e0", "#bda598", "#a3a9a5"] },
+  { "id": "oliva",     "nom": "Oliva mat",     "colors": ["#0f100c", "#a2a373", "#535433", "#e9e8da", "#bfa97b", "#8b9983"] },
+  { "id": "terracota", "nom": "Terracota mat", "colors": ["#110d0c", "#bc7b64", "#6a3b2e", "#ece0da", "#c29a7c", "#9f8b80"] },
+  { "id": "mostassa",  "nom": "Mostassa mat",  "colors": ["#11100b", "#c0a15f", "#665329", "#ece5d2", "#b78a63", "#9b9a7e"] },
+  { "id": "petroli",   "nom": "Petroli mat",   "colors": ["#0a0f10", "#739c9d", "#305053", "#dee8e8", "#9aad9e", "#8798a8"] },
+  { "id": "pruna",     "nom": "Pruna mat",     "colors": ["#100c10", "#a2849e", "#553f54", "#e9dfe8", "#b58e96", "#8d8ba6"] },
+  {"id": "magenta", "nom": "Magenta viu", "colors": ["#100710", "#ff4fa8", "#9c1f66", "#fdeaf5", "#ffb03a", "#b983ff"]},
+  {"id": "vermell", "nom": "Vermell viu", "colors": ["#120707", "#ff5a52", "#a3241f", "#ffecea", "#ff9f1c", "#ff6a98"]},
+  {"id": "mandarina", "nom": "Mandarina viva", "colors": ["#120a04", "#ff8a1f", "#a64d00", "#fff0e1", "#ffd21f", "#ff6a5e"]},
+  {"id": "llimona", "nom": "Llimona viva", "colors": ["#100e04", "#ffd21f", "#806400", "#fff8dc", "#ff9f1c", "#c6f135"]},
+  {"id": "llima", "nom": "Llima viva", "colors": ["#0a1005", "#a3e635", "#477310", "#f3fce6", "#facc15", "#34d399"]},
+  {"id": "turquesa", "nom": "Turquesa viu", "colors": ["#050f12", "#22d3ee", "#0c667a", "#e6fbff", "#3df5a6", "#7aa2ff"]},
+  {"id": "electric", "nom": "Blau elèctric", "colors": ["#080a17", "#5c8dff", "#2b41ae", "#eaf0ff", "#33d6ff", "#a874ff"]},
+  {"id": "violeta", "nom": "Violeta viu", "colors": ["#0d0817", "#b366ff", "#5f26a8", "#f3eaff", "#ff66cf", "#7290ff"]},
+  {"id": "capvespre", "nom": "Capvespre rosat", "colors": ["#130a0b", "#f2706e", "#8f2d33", "#fdebe8", "#f4aec0", "#f6c3ac"]}
+]

@@ -1,0 +1,82 @@
+@import url("/etc/xdg/swaync/style.css");
+/* crom fosc: negre translúcid, relleu blanc, arrodonit, com la barra i els menús */
+:root {
+  --cc-bg: rgba(8, 6, 5, 0.86);
+  --noti-border-color: rgba(255, 255, 255, 0.85);
+  --noti-bg: 14, 9, 6;
+  --noti-bg-alpha: 0.84;
+  --noti-bg-darker: #0a0705;
+  --noti-bg-hover: rgba(255, 211, 173, 0.10);
+  --noti-bg-focus: transparent;
+  --noti-close-bg: #2a180f;
+  --noti-close-bg-hover: #f2a66b;
+  --text-color: #f8e9dc;
+  --text-color-disabled: #968175;
+  --bg-selected: #f2a66b;
+  --border: 1.5px solid rgba(255, 255, 255, 0.85);
+  --border-radius: 18px;
+  --notification-icon-size: 58px;
+  --notification-group-icon-size: 22px;
+  --font-size-summary: 13px;
+  --font-size-body: 12px;
+  --notification-shadow: none;
+}
+* { font-family: "JetBrainsMono Nerd Font", "Noto Sans"; text-shadow: none; outline: none; }
+
+.control-center, .notification-row .notification-background .notification {
+  border: var(--border); border-radius: 18px;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25), inset 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+.control-center { background: var(--cc-bg); padding: 6px; }
+.control-center .control-center-list .notification { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25), inset 0 0 0 3px rgba(255, 255, 255, 0.18); }
+.floating-notifications { margin-top: 46px; margin-right: 4px; }
+
+/* targeta */
+.notification-row .notification-background { padding: 5px 8px; }
+.notification-row .notification-background .notification { padding: 5px; background: rgba(var(--noti-bg), var(--noti-bg-alpha)); }
+.notification-row .notification-background .notification.critical { border-color: #ff9db5; }
+.notification-row .notification-background .notification .notification-default-action { padding: 8px 10px; border-radius: 13px; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .image { margin: 0 12px 0 0; border-radius: 11px; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary { color: #ffffff; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body { color: #ecd8c8; margin-top: 3px; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time { color: #d6bba7; font-size: 10px; font-weight: normal; margin-right: 28px; }
+.notification-row .notification-background .notification .notification-alt-actions { padding: 2px; }
+.notification-row .notification-background .notification .notification-action { margin: 3px; }
+
+/* botons en píndola */
+.notification-row .notification-background .notification .notification-action > button,
+.widget-title > button, .widget-inhibitors > button {
+  background: rgba(255, 255, 255, 0.05); color: #f8e9dc; font-size: 11px; font-weight: bold;
+  border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; padding: 5px 14px; box-shadow: none;
+}
+.notification-row .notification-background .notification .notification-action > button:hover,
+.widget-title > button:hover, .widget-inhibitors > button:hover { background: #8c4a26; border-color: #f2a66b; color: #ffffff; }
+.close-button, .notification-group .notification-group-close-button .close-button {
+  background: #2a180f; color: #f8e9dc; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; min-width: 20px; min-height: 20px;
+}
+.close-button:hover { background: #f2a66b; color: #2a180f; border: 1px solid #ffffff; }
+
+/* capçalera del centre */
+.widget { margin: 4px 8px; padding: 6px 4px; }
+.widget-title > label { font-size: 15px; font-weight: bold; color: #ffffff; }
+.widget-dnd { border-bottom: 1px solid rgba(255, 211, 173, 0.14); border-radius: 0; padding-bottom: 12px; }
+.widget-dnd label { font-size: 12px; color: #d6bba7; }
+.widget-dnd switch { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; min-width: 44px; min-height: 22px; }
+.widget-dnd switch:checked { background: #8c4a26; border-color: #f2a66b; }
+.widget-dnd switch slider { background: #ffffff; border-radius: 999px; min-width: 18px; min-height: 18px; margin: 1px; border: none; box-shadow: none; }
+
+/* grups */
+.notification-group .notification-group-headers, .notification-group .notification-group-buttons { color: #d6bba7; margin: 4px 14px; }
+.notification-group .notification-group-headers .notification-group-header { font-size: 12px; font-weight: bold; }
+.notification-group.collapsed .notification-row .notification { background-color: rgb(16, 11, 8); }
+.control-center .control-center-list-placeholder { color: #d6bba7; }
+progressbar trough { background: rgba(255, 255, 255, 0.08); border-radius: 999px; min-height: 6px; }
+progressbar progress { background: #f2a66b; border-radius: 999px; min-height: 6px; }
+
+/* només es veu la targeta: res de quadre fosc al voltant */
+.blank-window, .floating-notifications, .floating-notifications .notification-row,
+.floating-notifications .notification-background, .floating-notifications .notification-group,
+.floating-notifications list, .floating-notifications row, .floating-notifications scrolledwindow, .floating-notifications viewport {
+  background: transparent; box-shadow: none; border: none;
+}
+.notification-row:hover, .notification-row:focus { background: transparent; }

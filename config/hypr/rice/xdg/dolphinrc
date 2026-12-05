@@ -1,0 +1,13 @@
+# mides compactes per defecte; el que es canvia dins del Dolphin mana per sobre
+[IconsMode]
+IconSize=48
+PreviewSize=64
+TextWidthIndex=1
+[DetailsMode]
+IconSize=16
+PreviewSize=22
+[CompactMode]
+IconSize=16
+PreviewSize=22
+[PlacesPanel]
+IconSize=16

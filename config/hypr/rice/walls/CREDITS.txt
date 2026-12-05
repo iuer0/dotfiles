@@ -1,0 +1,3 @@
+Photographs from Wikimedia Commons (https://commons.wikimedia.org)
+06-everest.jpg     Nir B. Gurung  CC BY-SA 4.0  "Sunset view of Everest" (resized to 3840 px)
+../rofi-header.png Trougnouf      CC BY 4.0     "Isaac Lake during golden hour, moments before a storm (DSCF2631)" (cropped)

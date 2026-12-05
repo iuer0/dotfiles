@@ -1,0 +1,6 @@
+#!/bin/sh
+# VirtualBox ignora QT_QPA_PLATFORMTHEME: el gestor agafa el tema de l'escriptori amb -platformtheme.
+# Les finestres de màquina no reben aquest paràmetre i trien la paleta a través de GTK: cal dir-los
+# que facin servir el nostre tema fosc (rice/xdg-data/themes/CromFoscVBox).
+export XDG_CURRENT_DESKTOP=GNOME GTK_THEME=CromFoscVBox
+exec /usr/bin/VirtualBox -platformtheme qt6ct "$@"

@@ -1,0 +1,76 @@
+/* CromFosc — Spotify amb l'aspecte dels menús de l'escriptori */
+:root { --cf-rim: rgba(255,255,255,.82); --cf-soft: rgba(255,211,173,.16); --cf-card: rgba(255,211,173,.07); --cf-deep: #8c4a26; --cf-hot: #f2a66b; }
+#main, #main *, [data-tippy-root] * { font-family: 'JetBrainsMono Nerd Font', 'JetBrains Mono', monospace !important; }
+
+/* panells arrodonits amb vora clara, com la barra de dalt (aquesta versió de Spotify els marca amb identificadors) */
+#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, #Desktop_PanelContainer_Id, [data-testid="now-playing-bar"] {
+  border: 1.5px solid var(--cf-rim) !important; border-radius: 18px !important; overflow: hidden;
+}
+#global-nav-bar { margin: 6px 8px 0 !important; padding-top: 4px !important; padding-bottom: 4px !important; background: var(--spice-sidebar) !important; }
+[data-testid="now-playing-bar"] { background: var(--spice-player) !important; margin: 0 8px 8px !important; padding: 0 6px !important; }
+
+/* accent blau en lloc del verd */
+.encore-bright-accent-set, .encore-dark-theme .encore-bright-accent-set {
+  --background-base: var(--cf-hot) !important; --background-highlight: var(--spice-button-active) !important; --background-press: var(--spice-button-active) !important; --text-base: #fff !important;
+}
+
+/* botons i pestanyes en píndola */
+[data-encore-chip-id], [data-encore-id="chip"] > span { border-radius: 999px !important; background-color: var(--cf-card) !important; border: 1px solid var(--cf-soft) !important; color: var(--spice-text) !important; }
+[data-encore-chip-id]:hover { border-color: var(--cf-rim) !important; }
+button[aria-checked="true"] [data-encore-id="chipInnerComponent"], button[aria-selected="true"] [data-encore-chip-id], [data-encore-id="chip"][aria-checked="true"] > span { background-color: var(--cf-deep) !important; border-color: var(--cf-hot) !important; }
+[data-encore-id="buttonSecondary"] { border-radius: 999px !important; }
+
+/* targetes i files */
+.main-card-card, [data-encore-id="card"] { border-radius: 15px !important; border: 1px solid transparent; }
+.main-card-card:hover, [data-encore-id="card"]:hover { border-color: var(--cf-rim); }
+[data-testid="tracklist-row"], .main-trackList-trackListRow { border-radius: 11px !important; border: 1px solid transparent; }
+[data-testid="tracklist-row"]:hover, .main-trackList-trackListRow:hover { border-color: var(--cf-soft); }
+.main-trackList-trackListRow.main-trackList-selected, [aria-selected="true"] > [data-testid="tracklist-row"] { background: var(--cf-deep) !important; border-color: var(--cf-hot); }
+.main-image-image, .main-cardImage-imageWrapper, .cover-art, .cover-art-image { border-radius: 11px !important; }
+
+/* cercador */
+[data-testid="search-input"], form[role="search"] input { border-radius: 999px !important; background: rgba(0,0,0,.55) !important; border: 1px solid rgba(255,255,255,.25) !important; }
+[data-testid="search-input"]:focus, form[role="search"] input:focus { border-color: var(--cf-rim) !important; }
+
+/* menús contextuals */
+.main-contextMenu-menu { background: #0d0a08 !important; border: 2px solid var(--cf-rim) !important; border-radius: 14px !important; padding: 5px !important; }
+.main-contextMenu-menuItemButton { border-radius: 9px !important; }
+.main-contextMenu-menuItemButton:hover { background: rgba(255,255,255,.14) !important; }
+
+/* lliscadors gruixuts */
+.playback-bar, .volume-bar { --progress-bar-height: 8px; --progress-bar-radius: 8px; --fg-color: #f8e9dc; --is-active-fg-color: #ffffff; --bg-color: rgba(255,255,255,.14); }
+.progress-bar__slider, .x-progressBar-sliderArea + button { width: 7px !important; height: 18px !important; border-radius: 4px !important; background: #fff !important; }
+
+/* ---------- com l'escriptori: el fons del llac desenfocat i, al damunt, vidre negre ---------- */
+body { background: linear-gradient(rgba(10,7,5,.22), rgba(10,7,5,.45)), url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7") center / cover fixed #0a0705 !important; }
+#main, #main > div, #main > div > div, #main > div > div > div, .Root, .Root__top-container { background: transparent !important; }
+#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, #Desktop_PanelContainer_Id, [data-testid="now-playing-bar"] {
+  background: rgba(0,0,0,.52) !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.18) !important;   /* doble relleu, com la barra */
+}
+/* les capes interiors de Spotify no han de tapar el vidre */
+#Desktop_LeftSidebar_Id nav, #Desktop_LeftSidebar_Id .main-yourLibraryX-library, #Desktop_LeftSidebar_Id .main-yourLibraryX-libraryContainer,
+#main-view .main-view-container, #main-view .main-view-container__scroll-node-child, #Desktop_PanelContainer_Id aside,
+#Desktop_PanelContainer_Id .main-nowPlayingView-nowPlayingWidget, .main-home-homeHeader, .main-actionBarBackground-background,
+.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar, .Root__globalNav, .main-globalNav-navLink { background-color: transparent !important; }
+.main-home-homeHeader, .main-actionBarBackground-background { background-image: none !important; }
+.main-topBar-background { background: rgba(10,7,5,.85) !important; }
+/* targetes i blocs com els del panell lateral */
+.main-nowPlayingView-section, .main-card-card, .main-shortcut-shortcut, [data-testid="shortcut-item"] {
+  background: var(--cf-card) !important; border: 1px solid var(--cf-soft) !important; border-radius: 15px !important;
+}
+.main-card-card:hover, .main-shortcut-shortcut:hover, [data-testid="shortcut-item"]:hover, .main-nowPlayingView-section:hover { border-color: var(--cf-rim) !important; }
+/* botons rodons amb vora, com els de la barra */
+[data-testid="home-button"], .main-globalNav-searchContainer button, [data-testid="control-button-skip-back"], [data-testid="control-button-skip-forward"] {
+  border-radius: 999px !important; background: var(--cf-card) !important; border: 1px solid var(--cf-soft) !important;
+}
+[data-testid="home-button"]:hover, [data-testid="control-button-skip-back"]:hover, [data-testid="control-button-skip-forward"]:hover { border-color: var(--cf-rim) !important; }
+[data-testid="control-button-playpause"] { background: var(--cf-hot) !important; color: #2a180f !important; border: 1px solid #fff !important; border-radius: 999px !important; }
+.encore-bright-accent-set, .encore-dark-theme .encore-bright-accent-set { --text-base: #2a180f !important; }
+
+/* capçaleres de llistes, àlbums i artistes: posta de sol en lloc del color de la portada */
+[class*="entityHeader-background"], [class*="entityHeader-overlay"], .main-entityHeader-backgroundColor, [data-testid="background-image"] ~ div[style*="background"] {
+  background: linear-gradient(180deg, rgba(140,74,38,.72), rgba(140,74,38,.16)) !important; background-color: transparent !important;
+}
+[class*="actionBarBackground"], .main-actionBar-background { background: linear-gradient(180deg, rgba(140,74,38,.18), transparent) !important; background-color: transparent !important; }
+[class*="entityHeader"], [class*="entityHeader"] span, [class*="entityHeader"] a { --text-subdued: #d6bba7; }

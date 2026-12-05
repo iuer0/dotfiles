@@ -1,0 +1,45 @@
+/* Mateix llenguatge que la barra: negre, relleu blanc, tot arrodonit (les finestres, rectes) */
+@define-color theme_bg_color #0f0c0a;
+@define-color theme_base_color #0b0807;
+@define-color theme_fg_color #fbefe4;
+@define-color theme_text_color #fbefe4;
+@define-color theme_selected_bg_color #8c4a26;
+@define-color theme_selected_fg_color #ffffff;
+window, window.background, decoration { border-radius: 0; }
+window.background { background-color: #0f0c0a; color: #fbefe4; }
+button { border-radius: 999px; }
+entry, spinbutton, combobox button { border-radius: 999px; border: 1px solid rgba(255,255,255,0.43); }
+entry:focus, entry:focus-within { border-color: rgba(255,255,255,0.9); }
+menu, .menu, .context-menu, popover.background > contents, popover.background { border-radius: 12px; }
+menu, .menu, .context-menu, popover.background > contents { background-color: #0d0a08; color: #fbefe4; border: 2px solid rgba(255,255,255,0.84); padding: 5px; }
+menuitem, modelbutton { border-radius: 8px; }
+menuitem:hover, modelbutton:hover { background-color: rgba(255,255,255,0.15); }
+tooltip, tooltip.background { border-radius: 8px; background-color: #0d0a08; border: 1px solid rgba(255,255,255,0.84); }
+scrollbar slider { border-radius: 8px; background-color: rgba(255,255,255,0.28); }
+
+/* controls com els dels menús propis: píndoles amb vora clara, lliscadors gruixuts */
+button { background-image: none; background-color: rgba(255,211,173,0.07); border: 1px solid rgba(255,211,173,0.16); box-shadow: none; color: #fbefe4; }
+button:hover { background-color: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.84); }
+button:checked, button.suggested-action { background-color: #8c4a26; border-color: #f2a66b; color: #ffffff; }
+button.flat { background-color: transparent; border-color: transparent; }
+button.flat:hover { background-color: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.84); }
+notebook > header { background-color: #0f0c0a; border: none; padding: 6px; }
+notebook > header tab { border: 1px solid transparent; border-radius: 999px; padding: 4px 14px; margin: 0 3px; box-shadow: none; }
+notebook > header tab:checked { background-color: #8c4a26; border-color: #f2a66b; box-shadow: none; }
+notebook > header tab:hover { border-color: rgba(255,255,255,0.84); }
+scale trough { min-height: 8px; min-width: 8px; border-radius: 8px; background-color: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.25); }
+scale highlight { border-radius: 8px; background-image: none; background-color: #f8e9dc; }
+scale slider { background-image: none; background-color: #ffffff; border: none; box-shadow: none; border-radius: 4px; min-width: 8px; min-height: 22px; margin: -8px -2px; }
+scale.vertical slider { min-width: 22px; min-height: 8px; margin: -2px -8px; }
+switch { border-radius: 999px; background-image: none; background-color: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.25); }
+switch:checked { background-color: #f2a66b; }
+switch slider { border-radius: 999px; background-image: none; background-color: #ffffff; border: none; }
+
+/* files, targetes i caselles */
+row { border-radius: 10px; }
+list.boxed-list, frame > border, .card { border-radius: 15px; border: 1px solid rgba(255,211,173,0.16); }
+textview, textview.view { border-radius: 12px; }
+check, radio { border: 1px solid rgba(255,255,255,0.43); background-image: none; background-color: rgba(0,0,0,0.55); box-shadow: none; }
+check { border-radius: 6px; }
+check:checked, radio:checked { background-color: #f2a66b; border-color: #f2a66b; color: #2a180f; }
+progressbar progress, levelbar block.filled { background-image: none; background-color: #f2a66b; border: none; border-radius: 6px; }

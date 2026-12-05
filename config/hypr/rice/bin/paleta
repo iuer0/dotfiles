@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Canvia la paleta de colors de tot l'escriptori.
+
+    paleta                 mostra les paletes (* = l'activa)
+    paleta salvia          l'aplica
+    paleta posta           torna als colors originals, exactes
+
+Els fitxers escrits amb la paleta "posta" són la referència: cada paleta es calcula a partir d'ells
+(es desen a rice/paletes-estat), així canviar moltes vegades no degrada els colors. Es poden continuar
+editant els fitxers amb qualsevol paleta posada.
+"""
+import colorsys, fcntl, glob, hashlib, json, os, re, subprocess, sys
+
+HOME = os.path.expanduser("~")
+RICE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+HYPR = os.path.dirname(RICE)
+ESTAT = RICE + "/paletes-estat"
+ICONES = RICE + "/xdg-data/icons/Tela-circle-sunset-dark"
+PALETES = {p["id"]: p for p in json.load(open(RICE + "/paletes.json"))}
+BASE = "posta"
+# vermells, grocs i verds amb significat (errors, avisos, terminal): no canvien mai
+FIXOS = {"e8705f", "f29486", "f2c06b", "f8d596", "b5bd77", "cdd499"}
+
+
+def fitxers():
+    llista = [RICE + p for p in (
+        "/qt/crom-colors.conf", "/qt/crom.qss", "/obsidian/crom-fosc.css", "/waybar/style.css", "/swaync/style.css",
+        "/gtk/common.css", "/gtk/gtk3.css", "/gtk/gtk4.css", "/kitty/kitty.conf", "/kitty/prompt.sh", "/rofi.rasi",
+        "/xdg-data/color-schemes/CromFosc.colors", "/xdg-data/themes/CromFoscVBox/gtk-3.0/gtk.css")]
+    llista += [HYPR + "/hyprland.lua", HYPR + "/hyprlock.conf",
+               HOME + "/.config/fastfetch/config.jsonc",
+               HOME + "/.config/spicetify/Themes/CromFosc/color.ini",
+               HOME + "/.config/spicetify/Themes/CromFosc/user.css"]
+    llista += glob.glob(HOME + "/*/.obsidian/snippets/crom-fosc.css")
+    llista += glob.glob(ICONES + "/**/*.svg", recursive=True)
+    return [p for p in llista if os.path.isfile(p) and not os.path.islink(p)]
+
+
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def hls(h):
+    return colorsys.rgb_to_hls(*(c / 255 for c in rgb(h)))
+
+
+def traductor(desti):
+    base, nou = [c[1:] for c in PALETES[BASE]["colors"]], [c[1:] for c in PALETES[desti]["colors"]]
+    exactes = dict(zip(base, nou))
+    punts = []
+    for i in (0, 2, 1, 3):                                   # fons, fosc, principal, text: de menys a més clar
+        (h0, l0, s0), (h1, l1, s1) = hls(base[i]), hls(nou[i])
+        punts.append((l0, ((h1 - h0 + .5) % 1) - .5, s1 / s0, l1 - l0))
+    punts = [(0, punts[0][1], punts[0][2], 0)] + punts + [(1, punts[-1][1], punts[-1][2], 0)]
+
+    def color(c):                                            # "rrggbb" -> "rrggbb"
+        if c in exactes:
+            return exactes[c]
+        h, l, s = hls(c)
+        if c in FIXOS or not (h * 360 <= 50 and s > .08 and .01 < l < .985):
+            return c
+        for a, b in zip(punts, punts[1:]):
+            if a[0] <= l <= b[0]:
+                t = (l - a[0]) / ((b[0] - a[0]) or 1)
+                dh, sr, dl = (a[k] + (b[k] - a[k]) * t for k in (1, 2, 3))
+                break
+        r = colorsys.hls_to_rgb((h + dh) % 1, min(1, max(0, l + dl)), min(1, s * sr))
+        return "%02x%02x%02x" % tuple(round(x * 255) for x in r)
+    return color
+
+
+HEXA = re.compile(r"(#|rgba?\()([0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b")
+DECIMAL = re.compile(r"(rgba?\(\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})")
+ANSI = re.compile(r"((?:38|48);2;|=')(\d{1,3})(;)(\d{1,3})(;)(\d{1,3})")
+KDE = re.compile(r"(?m)(=)(\d{1,3})(,)(\d{1,3})(,)(\d{1,3})(?=\s*$)")
+SPICE = re.compile(r"(?m)(=\s*)([0-9a-fA-F]{6})(?=\s*$)")
+
+
+def patrons(p):
+    llista = [(HEXA, "hex")]
+    llista.append((DECIMAL, "dec"))
+    if p.endswith(("prompt.sh", ".jsonc")):
+        llista.append((ANSI, "dec"))
+    if p.endswith(".colors"):
+        llista.append((KDE, "dec"))
+    if p.endswith("color.ini"):
+        llista.append((SPICE, "hex"))
+    return llista
+
+
+def converteix(p, text, color):
+    """Torna el text amb els colors traduïts i el mapa invers (tros nou -> tros original)."""
+    invers = {}
+    alfa_davant = p.endswith((".qml", "crom-colors.conf"))
+    kitty = p.endswith("kitty.conf")
+
+    def un(m, mena):
+        if kitty:                                            # colors ANSI amb significat
+            ini = m.string.rfind("\n", 0, m.start()) + 1
+            if re.match(r"color(1|2|3|5|6|9|10|11|13|14)\s", m.string[ini:m.start()]):
+                return m[0]
+        if mena == "hex":
+            v = m[2]
+            i = 2 if len(v) == 8 and alfa_davant else 0
+            vell = v[i:i + 6]
+            n = color(vell.lower())
+            if n == vell.lower():
+                return m[0]
+            if vell.isupper():
+                n = n.upper()
+            r = m[1] + v[:i] + n + v[i + 6:]
+        else:
+            c = [int(m[k]) for k in (2, 4, 6)]
+            if max(c) > 255:
+                return m[0]
+            vell = "%02x%02x%02x" % tuple(c)
+            n = color(vell)
+            if n == vell:
+                return m[0]
+            a, b, d = rgb(n)
+            r = f"{m[1]}{a}{m[3]}{b}{m[5]}{d}"
+        invers[r] = m[0]
+        return r
+
+    for rx, mena in patrons(p):
+        text = rx.sub(lambda m: un(m, mena), text)
+    return text, invers
+
+
+def desfes(p, text, invers):
+    for rx, _ in patrons(p):
+        text = rx.sub(lambda m: invers.get(m[0], m[0]), text)
+    return text
+
+
+def empremta(t):
+    return hashlib.sha1(t.encode()).hexdigest()
+
+
+def escriu(p, t):                                            # al mateix fitxer, perquè qui el vigila ho noti
+    with open(p, "r+" if os.path.exists(p) else "w", encoding="utf-8", newline="") as f:
+        f.write(t)
+        f.truncate()
+
+
+def mapa_quickshell(desti):
+    """Quickshell no es reescriu (es recarregaria i tancaria els menús): rep {color original: color nou}."""
+    mapa, color = {}, traductor(desti)
+    if desti != BASE:
+        for p in glob.glob(RICE + "/quickshell/*.qml"):
+            for m in HEXA.finditer(open(p, encoding="utf-8").read()):
+                c = m[2][-6:].lower()
+                if color(c) != c:
+                    mapa[c] = color(c)
+    escriu(ESTAT + "/qml.json", json.dumps(mapa))
+
+
+def llegeix_estat():
+    try:
+        return json.load(open(ESTAT + "/estat.json"))
+    except (OSError, ValueError):
+        return {"actual": BASE, "fitxers": {}}
+
+
+def aplica(desti):
+    os.makedirs(ESTAT + "/original", exist_ok=True)
+    pany = open(ESTAT + "/pany", "w")
+    fcntl.flock(pany, fcntl.LOCK_EX)
+    estat = llegeix_estat()
+    mapa_quickshell(desti)
+    escriu(ESTAT + "/actual", desti + "\n")
+    color = traductor(desti)
+    canviats = 0
+    for p in fitxers():
+        try:
+            ara = open(p, encoding="utf-8", newline="").read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        desat = ESTAT + "/original/" + empremta(p)
+        info = estat["fitxers"].get(p)
+        if info and os.path.exists(desat):
+            original = open(desat, encoding="utf-8", newline="").read()
+            if empremta(ara) != info["sha"]:                 # editat a mà després del darrer canvi
+                original = desfes(p, ara, info["invers"])
+        else:
+            original = ara
+        nou, invers = (original, {}) if desti == BASE else converteix(p, original, color)
+        if nou == ara and not info:
+            continue
+        escriu(desat, original)
+        estat["fitxers"][p] = {"sha": empremta(nou), "invers": invers}
+        if nou != ara:
+            escriu(p, nou)
+            canviats += 1
+    estat["actual"] = desti
+    escriu(ESTAT + "/estat.json", json.dumps(estat))
+    return canviats
+
+
+def en_viu():
+    def fes(*c, **k):
+        try:
+            subprocess.run(c, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60, **k)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    if os.path.isdir(ICONES):
+        os.utime(ICONES)
+    fes("hyprctl", "reload")
+    fes("pkill", "-USR1", "-x", "kitty")
+    fes("swaync-client", "-rs")
+    fes("spicetify", "-n", "apply")
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        actual = llegeix_estat()["actual"]
+        for p in PALETES.values():
+            print("*" if p["id"] == actual else " ", p["id"].ljust(9), p["nom"])
+        return
+    if args[0] not in PALETES:
+        sys.exit("paleta desconeguda: " + args[0])
+    print(aplica(args[0]), "fitxers canviats")
+    en_viu()
+
+
+main()

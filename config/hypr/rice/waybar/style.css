@@ -1,0 +1,26 @@
+* { font-family: "JetBrainsMono Nerd Font", "Noto Sans"; font-size: 13px; min-height: 0; border: none; border-radius: 0; box-shadow: none; text-shadow: none; }
+window#waybar { background: transparent; color: #f8e9dc; }
+.modules-left, .modules-center, .modules-right { background: rgba(9, 6, 5, 0.84); border: 1px solid rgba(255, 211, 173, 0.14); }
+.modules-center { border-top: 2px solid #f2a66b; }
+#custom-tag { background: #2a180f; color: #f8e9dc; font-weight: 800; font-size: 15px; padding: 0 14px; margin-right: 6px; }
+#custom-menu, #custom-firefox, #custom-claude, #custom-term, #custom-files, #custom-notif, #custom-help, #custom-power,
+#clock, #tray, #pulseaudio, #backlight, #network, #bluetooth, #battery { padding: 0 10px; margin: 3px 0; }
+#custom-menu { background: #8c4a26; color: #ffffff; margin-right: 4px; }
+#custom-firefox:hover, #custom-claude:hover, #custom-term:hover, #custom-files:hover,
+#custom-notif:hover, #custom-help:hover, #custom-menu:hover { background: #5a321d; color: #ffffff; }
+#workspaces { margin-left: 8px; }
+#workspaces button { padding: 0 8px; margin: 7px 2px; color: #aa9183; border: 1px solid rgba(255, 211, 173, 0.22); background: transparent; font-size: 11px; }
+#workspaces button.empty { color: #796051; }
+#workspaces button:hover { background: rgba(242, 166, 107, 0.35); color: #ffffff; }
+#workspaces button.active { background: #8c4a26; border-color: #f2a66b; color: #ffffff; padding: 0 16px; }
+#workspaces button.urgent { background: #fbefe4; color: #130d0a; }
+#window { margin: 0 10px; color: #aa9183; font-size: 12px; }
+window#waybar.empty #window { margin: 0; }
+#clock { font-weight: 800; padding: 0 22px; }
+#pulseaudio, #backlight, #network, #bluetooth, #battery { color: #ffd3ad; border-left: 1px solid rgba(255, 211, 173, 0.16); }
+#battery.warning { color: #e6cf9a; }
+#battery.critical { color: #ff9db5; }
+#custom-power { margin: 0; padding: 0 14px; background: #2a180f; color: #f8e9dc; }
+#custom-power:hover { background: #f2a66b; color: #ffffff; }
+tooltip { background: rgba(19, 13, 10, 0.96); border: 1px solid #f2a66b; }
+tooltip label { color: #f8e9dc; }

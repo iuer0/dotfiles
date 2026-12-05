@@ -1,0 +1,27 @@
+//@ pragma UseQApplication
+//@ pragma IconTheme Tela-circle-sunset-dark
+import Quickshell
+import Quickshell.Io
+ShellRoot {
+    Wall {}
+    Desk {}
+    Bar { id: bar }
+    Panels { barWindow: bar }
+    Side { barWindow: bar }
+    Session {}
+    Ajustos {}
+    NetMenu { barWindow: bar }
+    BtMenu { barWindow: bar }
+    SoundMenu { barWindow: bar }
+    BatteryMenu { barWindow: bar }
+    Auth {}
+    TrayMenu { barWindow: bar }
+    IpcHandler {
+        target: "ui"
+        function toggle(name: string): void { St.toggle(name) }
+        function page(p: string): void { Aj.page = p }
+        function obre(p: string): void { Aj.show(p) }
+        function wall(path: string): void { St.setWall(path) }
+        function paleta(id: string): void { Paletes.apply(id) }
+    }
+}

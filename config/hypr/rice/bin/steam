@@ -1,0 +1,16 @@
+#!/bin/sh
+# Steam sempre amb la NVIDIA: els jocs que llança hereten les mateixes variables.
+# Si la gràfica dorm, l'arrencada pot anar tan lenta que Steam es creu que ja està obert i es tanca:
+# per això es manté desperta mentre arrenca i, si tot i així passa, es torna a provar una vegada.
+P='[s]teamrt64/steam -srt'
+LOG="$HOME/.local/share/Steam/logs/console-linux.txt"
+pgrep -f "$P" >/dev/null && exec /usr/bin/prime-run /usr/bin/steam "$@"   # ja obert: només li passa l'ordre
+timeout 40 nvidia-smi -l 1 >/dev/null 2>&1 &
+sleep 3
+n=$(wc -l < "$LOG" 2>/dev/null || echo 0)
+/usr/bin/prime-run /usr/bin/steam "$@"
+code=$?
+if ! pgrep -f "$P" >/dev/null && tail -n +$((n + 1)) "$LOG" 2>/dev/null | grep -q 'Steam is already running'; then
+    exec /usr/bin/prime-run /usr/bin/steam "$@"
+fi
+exit $code

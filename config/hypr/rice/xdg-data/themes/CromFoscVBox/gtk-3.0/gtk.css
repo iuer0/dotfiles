@@ -1,0 +1,23 @@
+/* només per a les finestres de màquina de VirtualBox: Qt en treu la paleta */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@define-color theme_bg_color #100c0a;
+@define-color theme_fg_color #f8e9dc;
+@define-color theme_base_color #0b0807;
+@define-color theme_text_color #f8e9dc;
+@define-color theme_selected_bg_color #8c4a26;
+@define-color theme_selected_fg_color #ffffff;
+@define-color insensitive_bg_color #100c0a;
+@define-color insensitive_fg_color #7d6b60;
+@define-color insensitive_base_color #0b0807;
+@define-color borders #2d221c;
+window, .background, dialog, box, grid { background-color: #100c0a; color: #f8e9dc; }
+label { color: #f8e9dc; }
+menubar, headerbar, toolbar, statusbar { background-color: #0f0c0a; background-image: none; color: #f8e9dc; }
+menu, .menu, .context-menu, tooltip { background-color: #0d0a08; color: #f8e9dc; }
+menuitem:hover, menubar > menuitem:hover { background-color: #8c4a26; color: #ffffff; }
+button { background-color: #1c1410; background-image: none; color: #f8e9dc; border-color: #43342b; }
+button:hover { background-color: #2d221c; }
+entry, textview text, .view, treeview.view { background-color: #0b0807; color: #f8e9dc; }
+*:selected, .view:selected, treeview.view:selected { background-color: #8c4a26; color: #ffffff; }
+scrollbar, scrollbar trough { background-color: #100c0a; }
+scrollbar slider { background-color: #6b574b; }

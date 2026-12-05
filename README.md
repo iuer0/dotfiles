@@ -1,0 +1,87 @@
+# dotfiles · crom fosc
+
+My Arch Linux desktop built on Hyprland (Lua config) and Quickshell: translucent black, white rims,
+rounded corners and colour palettes that switch live.
+
+> The interface itself, palette names and code comments are in Catalan.
+
+![Desktop](docs/escriptori.jpg)
+
+![Appearance menu](docs/aparenca.jpg)
+
+## Features
+
+- Single top bar, side panel, menus and desktop widgets, all written in Quickshell
+- Appearance menu (Super + W): still or video wallpapers, plus pastel, matte and vivid palettes
+- System settings window (Super + ,)
+- Spiral layout for workspaces that only hold terminals
+- Matching themes for kitty, GTK, Qt, swaync, Obsidian and Spotify (spicetify)
+
+![Settings](docs/configuracio.png)
+
+## Installation
+
+Made for **Arch Linux** with **Hyprland 0.55 or newer** (tested on 0.57), on an AMD + NVIDIA laptop with
+a 2560×1600 display. Other hardware will need some tweaking.
+
+```bash
+sudo pacman -S --needed - < packages.txt
+```
+
+```bash
+./install.sh
+```
+
+The installer copies `config/` into `~/.config`, backs up whatever it overwrites (`*.bak-<date>`) and
+fills in your home directory where needed. Then log out and back in.
+
+Optional:
+
+- Terminal prompt, at the end of `~/.bashrc`:
+  `[ "$TERM" = xterm-kitty ] && . ~/.config/hypr/rice/kitty/prompt.sh`
+- Spotify: `spicetify config current_theme CromFosc color_scheme night inject_theme_js 0 && spicetify backup apply`
+- Obsidian: copy `~/.config/hypr/rice/obsidian/crom-fosc.css` into your vault's `.obsidian/snippets`
+- Steam on the NVIDIA GPU: `rice/bin/steam` launches it through `prime-run` (package `nvidia-prime`)
+
+## Wallpapers and palettes
+
+Drop images or videos into `~/Imatges/Fons`. Only one sample photo is included.
+Palettes live in `rice/paletes.json`; you can also switch with `~/.config/hypr/rice/bin/paleta <id>`.
+The files in this repository are written in the `posta` palette, which is the reference one.
+
+The weather widget (Open-Meteo) sends nothing until you enter a city in the settings.
+
+## Keybindings
+
+| Keys | Action |
+| --- | --- |
+| Super + Tab / Space | Side panel: controls and system (type to search apps) |
+| Super + M | Media player |
+| Super + W | Appearance: wallpaper and palette |
+| Super + I | Desktop edit mode |
+| Super + , | System settings |
+| Super + Enter, Ctrl + Alt + T | Terminal |
+| Super + B | Firefox (workspace 2) |
+| Super + A | Claude Desktop (workspace 3) |
+| Super + E | Files |
+| Super + C | Close window |
+| Super + F | Fullscreen |
+| Super + V | Toggle floating |
+| Super + J | Make window the master |
+| Super + arrows | Move focus |
+| Super + Shift + arrows | Move window |
+| Super + 1..0 | Switch workspace |
+| Super + Shift + 1..0 | Send window to workspace |
+| Super + mouse | Move (left) / resize (right) |
+| Super + L | Lock |
+| Super + N | Notifications |
+| Super + Shift + V | Clipboard history |
+| Print Screen | Capture a region (saved to `Imatges/Captures`) |
+| Super + Esc | Session menu |
+| Super + H | Show keybindings |
+
+## Credits
+
+- Folder icons (`rice/xdg-data/icons`): derived from
+  [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme) by vinceliuice, GPL-3.0
+- Photographs: see `config/hypr/rice/walls/CREDITS.txt`

@@ -1,0 +1,7 @@
+config/hypr/rice/quickshell/state.json
+config/hypr/rice/quickshell/ajustos.json
+config/hypr/rice/ajustos.lua
+config/hypr/rice/paletes-estat/
+config/hypr/rice/wallpaper.png
+*.bak*
+__pycache__/

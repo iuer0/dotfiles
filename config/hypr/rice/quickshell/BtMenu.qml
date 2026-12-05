@@ -1,0 +1,23 @@
+import Quickshell.Bluetooth
+import QtQuick
+import QtQuick.Layouts
+Glass {
+    id: b
+    name: "bt"; title: "bluetooth"; w: 320
+    readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property var devices: Bluetooth.devices.values.filter(d => d.paired || d.connected).sort((x, y) => (y.connected - x.connected) || x.name.localeCompare(y.name))
+    function symbol(i) { return i.includes("audio") || i.includes("head") ? "󰋋" : i.includes("mouse") ? "󰍽" : i.includes("keyboard") ? "󰌌" : i.includes("phone") ? "󰄜" : i.includes("gaming") ? "󰊗" : "󰂯" }
+    Entry { icon: b.adapter?.enabled ? "󰂯" : "󰂲"; title: "Bluetooth"; detail: b.adapter?.enabled ? "activat" : "apagat"; on: b.adapter?.enabled ?? false; onClicked: if (b.adapter) b.adapter.enabled = !b.adapter.enabled }
+    Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
+    T { visible: b.devices.length === 0; text: "cap dispositiu aparellat"; color: Theme.muted; font.pixelSize: 11 }
+    Repeater {
+        model: b.adapter?.enabled ? b.devices : []
+        Entry {
+            required property var modelData
+            icon: b.symbol(modelData.icon ?? ""); title: modelData.name; on: modelData.connected
+            detail: modelData.connected && modelData.batteryAvailable ? Math.round(modelData.battery * 100) + "%" : modelData.connected ? "connectat" : ""
+            onClicked: modelData.connected ? modelData.disconnect() : modelData.connect()
+        }
+    }
+    Btn { Layout.fillWidth: true; framed: true; icon: "󰐕"; label: "aparella o gestiona"; onClicked: Aj.show("bt") }
+}
