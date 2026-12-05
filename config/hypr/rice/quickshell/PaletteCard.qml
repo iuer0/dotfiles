@@ -16,7 +16,7 @@ Item {
         border.width: card.on ? 2.5 : 1; border.color: card.on ? card.modelData.colors[1] : card.hovered ? Theme.relief : "#40ffffff"
         Behavior on border.color { ColorAnimation { duration: 180 } }
         transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -card.shear, 0, card.shear * card.height / 2, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
-        MouseArea { id: m; enabled: !card.passive; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Paletes.apply(card.modelData.id) }
+        MouseArea { id: m; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); enabled: !card.passive; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Paletes.apply(card.modelData.id) }
     }
     Column {
         anchors.centerIn: parent; spacing: 9; clip: false

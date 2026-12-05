@@ -29,6 +29,7 @@ Rectangle {
     }
     MouseArea {
         id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+        onContainsMouseChanged: if (containsMouse) St.sound("sobre")
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: e => b.clicked(e)
         onWheel: e => b.scrolled(e.angleDelta.y > 0 ? 1 : -1)

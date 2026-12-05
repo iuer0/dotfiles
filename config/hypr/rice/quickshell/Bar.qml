@@ -109,7 +109,7 @@ PanelWindow {
                         T { width: 116; text: St.player?.trackTitle || "sense música"; font.pixelSize: 11; font.bold: true; color: songArea.containsMouse ? "#ffffff" : Theme.text }
                         T { width: 116; text: St.player ? St.mmss(St.player.position) + " / " + St.mmss(St.player.length) : "// afk"; opacity: 0.75; font.pixelSize: 10 }
                     }
-                    MouseArea { id: songArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.toggleAt("music", song) }
+                    MouseArea { id: songArea; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.toggleAt("music", song) }
                 }
                 Btn { icon: "󰒮"; onClicked: St.player?.previous() }
                 Btn { icon: St.playing ? "󰏤" : "󰐊"; onClicked: St.player?.togglePlaying() }
@@ -167,7 +167,7 @@ PanelWindow {
                         Ic { anchors.centerIn: parent; visible: ti.glyph !== ""; text: ti.glyph; size: 19; scale: tm.containsMouse ? 1.2 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
                         AppIcon { anchors.centerIn: parent; width: 20; height: 20; visible: ti.glyph === ""; source: ti.themed ? Quickshell.iconPath(ti.themed, "application-x-executable") : ti.modelData.icon; scale: tm.containsMouse ? 1.2 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
                         MouseArea {
-                            id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            id: tm; anchors.fill: parent; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: e => {
                                 if (e.button === Qt.LeftButton && !ti.modelData.onlyMenu && ti.glyph === "") ti.modelData.activate()
                                 else if (ti.modelData.hasMenu) St.openTray(ti.modelData, ti)

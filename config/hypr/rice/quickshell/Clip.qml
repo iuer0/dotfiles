@@ -45,7 +45,7 @@ ColumnLayout {
                 x: 13; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 46; font.pixelSize: 11
                 text: c.copied === card.modelData ? "copiat" : c.hide && !m.containsMouse ? "••••••••••••" : c.label(card.modelData)
             }
-            MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            MouseArea { id: m; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                 onClicked: { c.copied = card.modelData; flash.restart(); c.act("printf '%s' \"$1\" | cliphist decode | wl-copy", card.modelData) } }
             Item {
                 anchors.right: parent.right; width: 34; height: parent.height; visible: m.containsMouse || x_.containsMouse

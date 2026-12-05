@@ -232,7 +232,7 @@ PanelWindow {
                 Ic { text: "󰍉"; size: 14; color: Theme.muted }
                 Ic { text: "󰘮"; size: 14; color: Theme.muted }
             }
-            MouseArea { id: grip; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.openSide() }
+            MouseArea { id: grip; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.openSide() }
         }
     }
 

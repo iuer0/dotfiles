@@ -18,6 +18,6 @@ Rectangle {
         T { width: parent.width; text: s.sub; font.pixelSize: 9; color: Theme.muted }
     }
     Ic { x: s.width - 32; y: 16; text: "󰅀"; size: 17; rotation: s.open ? 180 : 0; Behavior on rotation { NumberAnimation { duration: 200 } } }
-    MouseArea { id: head; width: parent.width; height: 50; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.open = !s.open }
+    MouseArea { id: head; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); width: parent.width; height: 50; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.open = !s.open }
     ColumnLayout { id: body; x: 10; y: 52; width: s.width - 20; spacing: 6; visible: s.open || s.implicitHeight > 52 }
 }

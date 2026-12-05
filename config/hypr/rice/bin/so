@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""so NOM VOLUM [--mira]: toca un so de l'escriptori adaptant-se a l'àudio de les aplicacions.
+
+VOLUM va de 0 a 1 amb la mateixa escala que els controls de volum (cúbica).
+ - Si hi ha música o vídeo sonant, l'efecte baixa si aquella aplicació està fluixa, però sempre se sent.
+ - En una trucada (el micròfon en ús) tot sona una mica més fluix.
+ - L'avís de bateria no es rebaixa.
+--mira només diu què faria.
+"""
+import json, os, subprocess, sys
+
+AQUI = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+nom, base = sys.argv[1], min(1.0, max(0.0, float(sys.argv[2])))
+fitxer = os.path.join(AQUI, "sons", os.path.basename(nom) + ".wav")
+
+
+def pactl(*què):
+    try:
+        return json.loads(subprocess.run(["pactl", "-f", "json", "list", *què], capture_output=True, timeout=1,
+                                         env={**os.environ, "LC_ALL": "C.UTF-8"}).stdout or b"[]")
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return []
+
+
+def nom_app(x):
+    p = x.get("properties", {})
+    return (p.get("application.name") or p.get("node.name") or "").lower()
+
+
+def volum(x):
+    v = [float(c["value_percent"].strip("% ")) for c in x.get("volume", {}).values()]
+    return max(v) / 100 if v else 1.0
+
+
+nivell, motiu = base, "normal"
+if nom != "bateria":
+    micros = {s["index"] for s in pactl("sources") if not s.get("name", "").endswith(".monitor")}
+    trucada = any(not o.get("corked") and o.get("source") in micros and "cava" not in nom_app(o)
+                  for o in pactl("source-outputs"))
+    musica = [volum(i) for i in pactl("sink-inputs")
+              if not i.get("corked") and not i.get("mute")
+              and not any(k in nom_app(i) for k in ("pw-play", "pw-cat", "speech-dispatcher", "webrtc"))]
+    if musica:
+        nivell, motiu = min(base, max(.42, max(musica) * 1.5)), "amb àudio d'aplicacions"
+    if trucada:
+        nivell, motiu = min(nivell, base * .8), "en trucada"
+
+if "--mira" in sys.argv:
+    print(f"{nom}: {nivell:.2f} ({motiu})")
+elif nivell > 0 and os.path.isfile(fitxer):
+    os.execvp("pw-play", ["pw-play", "--volume", f"{nivell ** 3:.4f}", fitxer])

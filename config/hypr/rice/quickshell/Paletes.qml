@@ -15,7 +15,7 @@ Singleton {
         const c = Qt.color(x.colors[1])
         return c.hslSaturation < 0.12 ? 2 : ((c.hslHue + 20 / 360) % 1)
     }
-    function apply(id) { wanted = id; run() }
+    function apply(id) { if (id !== (wanted || actual)) St.sound("paleta-posa"); wanted = id; run() }
     function step(n) {
         const i = list.findIndex(x => x.id === (wanted || actual))
         if (i >= 0) apply(list[(i + n + list.length) % list.length].id)

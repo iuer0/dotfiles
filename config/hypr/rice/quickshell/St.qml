@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
+import Quickshell.Hyprland
 import QtQuick
 Singleton {
     id: root
@@ -36,6 +38,52 @@ Singleton {
         if (n === "control" || n === "controls" || n === "system") { openSide(); return }
         if (open === n) { open = ""; return } open = ""; openX = x === undefined ? -1 : x; open = n
     }
+    // sons de l'escriptori (rice/sons). Els primers segons calla: en arrencar tot "canvia" de cop
+    property bool soundReady: false
+    Timer { interval: 4000; running: true; onTriggered: root.soundReady = true }
+    property var soundLast: ({})
+    property real soundBusy: 0
+    function sound(n) {
+        if (!cfg.sounds || !soundReady || !/^[a-z-]+$/.test(n)) return
+        const t = Date.now()
+        if (t - (soundLast[n] ?? 0) < (n === "avis" ? 900 : 90)) return
+        if (n === "sobre" && (!cfg.soundHover || t - soundBusy < 220)) return      // no trepitja els altres sons
+        soundLast[n] = t
+        if (n !== "sobre") soundBusy = t
+        Quickshell.execDetached([rice + "/bin/so", n, String(cfg.soundVol)])      // s'adapta a l'àudio de les apps
+    }
+    readonly property int space: Hyprland.focusedWorkspace?.id ?? 0
+    property int spaceBefore: 0
+    onSpaceChanged: { if (space > 0 && spaceBefore > 0) sound("escriptori"); if (space > 0) spaceBefore = space }
+    // terminals: el closewindow només porta l'adreça, per això es recorda quines ho són
+    readonly property var termClass: /^(kitty|foot|Alacritty|com\.mitchellh\.ghostty)$/
+    property var terms: ({})
+    Process {
+        running: true; command: ["hyprctl", "clients", "-j"]
+        stdout: StdioCollector { onStreamFinished: JSON.parse(text || "[]").forEach(c => { if (root.termClass.test(c.class)) root.terms[c.address.replace("0x", "")] = true }) }
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(e) {
+            if (e.name === "openwindow") {
+                const d = e.data.split(",")
+                if (root.termClass.test(d[2] ?? "")) { root.terms[d[0]] = true; root.sound("terminal") }
+            } else if (e.name === "closewindow" && root.terms[e.data]) { delete root.terms[e.data]; root.sound("terminal-tanca") }
+        }
+    }
+    onUnfoldChanged: sound(unfold ? "ginys-obre" : "ginys-tanca")
+    Connections { target: Aj; function onOpenChanged() { if (Aj.open) root.sound("finestra") } }
+    onVolumeChanged: volumeTick.restart()
+    onMutedChanged: if (!muted) volumeTick.restart()
+    Timer { id: volumeTick; interval: 90; onTriggered: if (!root.muted) root.sound("volum") }
+    readonly property bool onMains: !UPower.onBattery
+    onOnMainsChanged: sound(onMains ? "endollat" : "desendollat")
+    readonly property bool lowBattery: {
+        const raw = UPower.displayDevice?.percentage ?? 0
+        return UPower.onBattery && raw > 0 && (raw <= 1 ? raw * 100 : raw) <= 15
+    }
+    onLowBatteryChanged: if (lowBattery) sound("bateria")
+
     // actualitzacions pendents (repositoris i AUR), cada mitja hora
     property int updates: 0
     Process {
@@ -84,6 +132,8 @@ Singleton {
         const plain = t => String(t ?? "").replace(/<[^>]*>/g, "").trim()
         const note = { app: d[0] || "sistema", title: plain(d[3]), body: plain(d[4]), time: Qt.formatDateTime(new Date(), "HH:mm") }
         notes = [note].concat(notes).slice(0, 30)
+        // sense so amb "No molestar", si l'aplicació ho demana o si només actualitza un avís anterior
+        if (!dnd && !hints["suppress-sound"]?.data && !d[1]) sound("avis")
     }
     function dropNote(i) { notes = notes.filter((x, k) => k !== i) }
     function clearNotes() { notes = []; run("swaync-client -C -sw") }
@@ -164,8 +214,15 @@ Singleton {
     }
     Timer { interval: root.side || root.cfg.wGauges ? 2000 : root.cfg.barSys ? 4000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: quick.running = true }
     // el mode edició, el selector d'aparença i el menú d'apagada necessiten la pantalla: el panell es plega
-    onOpenChanged: if (open === "settings" || open === "walls" || open === "power") side = false
-    onSideChanged: if (side) quick.running = true
+    onOpenChanged: {
+        if (open && open !== "walls") sound(open === "settings" ? "edicio" : open === "power" ? "apagada" : "menu")      // el de fons el posa WallPicker
+        if (open === "settings" || open === "walls" || open === "power") side = false
+    }
+    onSideChanged: {
+        if (side) quick.running = true
+        // si es plega perquè s'obre una altra cosa, ja sona aquella
+        if (!["settings", "walls", "power"].includes(open)) sound(side ? "panell-obre" : "panell-tanca")
+    }
     function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]) }
 
     property alias cfg: adapter
@@ -198,6 +255,9 @@ Singleton {
             property bool vizMirror: true
             property bool clipHide: false
             property bool barMedia: true
+            property bool sounds: true
+            property bool soundHover: true
+            property real soundVol: 0.55
             property bool barApps: true
             property bool barUpdates: false
             property bool barSys: true

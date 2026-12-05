@@ -4,10 +4,12 @@
 rice=$(dirname "$(dirname "$(readlink -f "$0")")")
 dir="$HOME/Imatges/Captures"
 mkdir -p "$dir"
+# el so de l'obturador el fa l'escriptori, si els efectes estan activats
+so() { qs -p "$rice/quickshell" ipc call ui so captura >/dev/null 2>&1; true; }
 case "${1:-editar}" in
-    regio)    exec hyprshot -o "$dir" -m region ;;
-    finestra) exec hyprshot -o "$dir" -m window ;;
-    pantalla) exec hyprshot -o "$dir" -m output ;;
+    regio)    hyprshot -o "$dir" -m region && so; exit ;;
+    finestra) hyprshot -o "$dir" -m window && so; exit ;;
+    pantalla) hyprshot -o "$dir" -m output && so; exit ;;
     editar)   ;;
     *)        echo "ús: captura editar [segons] | regio | finestra | pantalla" >&2; exit 2 ;;
 esac
@@ -17,4 +19,5 @@ tmp=$(mktemp --suffix=.ppm "${XDG_RUNTIME_DIR:-/tmp}/captura.XXXXXX") || exit 1
 trap 'rm -f "$tmp"' EXIT INT TERM
 output=$(hyprctl monitors -j | python3 -I -c 'import json, sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))') || exit 1
 grim -o "$output" -t ppm "$tmp" || exit 1
+so
 XDG_CONFIG_HOME="$rice/xdg" ADW_DEBUG_COLOR_SCHEME=prefer-dark satty --filename "$tmp"

@@ -19,6 +19,7 @@ ShellRoot {
     IpcHandler {
         target: "ui"
         function toggle(name: string): void { St.toggle(name) }
+        function so(nom: string): void { St.sound(nom) }
         function page(p: string): void { Aj.page = p }
         function obre(p: string): void { Aj.show(p) }
         function wall(path: string): void { St.setWall(path) }

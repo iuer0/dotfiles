@@ -26,7 +26,7 @@ ColumnLayout {
                 T { width: parent.width; textFormat: Text.PlainText; elide: Text.ElideRight; text: card.modelData.title; font.pixelSize: 11; font.bold: true }
                 T { width: parent.width; visible: text !== ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: card.modelData.body; font.pixelSize: 10 }
             }
-            MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.dropNote(card.index) }
+            MouseArea { id: m; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.dropNote(card.index) }
             Ic { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: "󰅖"; size: 13; visible: m.containsMouse }
         }
         T { anchors.centerIn: parent; visible: !St.notes.length; text: "cap notificació"; color: Theme.muted; font.pixelSize: 11 }

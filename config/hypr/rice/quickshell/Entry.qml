@@ -19,5 +19,5 @@ Rectangle {
         T { visible: e.detail !== ""; text: e.detail; font.pixelSize: 10; color: Theme.muted }
         Ic { visible: e.on; text: "󰄬"; size: 14 }
     }
-    MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: e.clicked() }
+    MouseArea { id: m; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: e.clicked() }
 }

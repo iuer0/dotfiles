@@ -26,6 +26,9 @@ rounded corners and colour palettes that switch live.
 - Screenshot editor (Print): freeze, crop, draw, circle and annotate, using a themed satty
 - Matching SDDM login screen
 - Spiral layout for workspaces that only hold terminals
+- Soft, self-synthesised sound effects (notifications, panel, widgets, button hover, workspaces,
+  terminals, window resizing, wallpaper and palette picker) that follow the volume of whatever is playing;
+  switch them off or change their level in the sound settings
 - Matching themes for kitty, GTK, Qt, swaync, Obsidian and Spotify (spicetify)
 
 ![Settings](docs/configuracio.png)

@@ -38,7 +38,7 @@ Glass {
                         Ic { visible: row.modelData.hasChildren; text: "󰅂"; size: 14 }
                     }
                     MouseArea {
-                        id: m; anchors.fill: parent; hoverEnabled: true; enabled: !row.sep && row.modelData.enabled; cursorShape: Qt.PointingHandCursor
+                        id: m; anchors.fill: parent; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); hoverEnabled: true; enabled: !row.sep && row.modelData.enabled; cursorShape: Qt.PointingHandCursor
                         onClicked: { if (row.modelData.hasChildren) t.stack = t.stack.concat([row.modelData]); else { row.modelData.triggered(); St.open = "" } }
                     }
                 }

@@ -64,7 +64,7 @@ LazyLoader {
                                     Behavior on color { ColorAnimation { duration: 140 } }
                                     Ic { x: 10; anchors.verticalCenter: parent.verticalCenter; text: d.modelData.i; size: 15; scale: m.containsMouse ? 1.18 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
                                     T { x: 36; width: parent.width - 44; anchors.verticalCenter: parent.verticalCenter; text: d.modelData.t; font.pixelSize: 11 }
-                                    MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Aj.page = d.modelData.id }
+                                    MouseArea { id: m; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Aj.page = d.modelData.id }
                                 }
                             }
                         }

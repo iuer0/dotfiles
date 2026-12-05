@@ -57,7 +57,13 @@ ColumnLayout {
                 AppIcon { implicitWidth: 25; implicitHeight: 25; source: Quickshell.iconPath(row.modelData.icon, "application-x-executable") }
                 T { Layout.fillWidth: true; text: row.modelData.name }
             }
-            MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: list.currentIndex = row.index; onClicked: apps.launch(row.modelData) }
+            MouseArea {
+                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                property bool over: false           // només sona si és el cursor el que es mou, no la llista
+                onPositionChanged: { if (!over) { over = true; St.sound("sobre") } list.currentIndex = row.index }
+                onExited: over = false
+                onClicked: apps.launch(row.modelData)
+            }
         }
     }
 }

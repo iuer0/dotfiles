@@ -9,6 +9,13 @@ SPage {
     readonly property var ins: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && !n.isStream)
     readonly property var streams: Pipewire.nodes.values.filter(n => n.audio && n.isStream && n.isSink && !n.name.startsWith("speech-dispatcher"))
     PwObjectTracker { objects: p.streams }
+    SHead { name: "sons de l'escriptori" }
+    SSwitch { title: "Efectes de so"; sub: "suaus; segueixen el volum de les apps i en una trucada baixen una mica"; on: St.cfg.sounds; onToggled: v => { St.cfg.sounds = v; if (v) St.sound("finestra") } }
+    SSwitch { title: "So en passar per sobre dels botons"; on: St.cfg.soundHover; onToggled: v => St.cfg.soundHover = v }
+    SSlider { title: "Volum dels efectes"; from: 0; to: 100; step: 5; unit: "%"; value: Math.round(St.cfg.soundVol * 100); onMoved: v => { St.cfg.soundVol = v / 100; St.sound("menu") } }
+    SRow { title: "Escolta'ls"
+        Repeater { model: [{ n: "avis", t: "avís" }, { n: "panell-obre", t: "panell" }, { n: "ginys-obre", t: "ginys" }, { n: "captura", t: "captura" }]
+            Btn { required property var modelData; framed: true; label: modelData.t; onClicked: St.sound(modelData.n) } } }
     SHead { name: "sortida" }
     SSlider { title: "Volum"; from: 0; to: 100; unit: "%"; value: St.volume; onMoved: v => { if (St.sink?.audio) St.sink.audio.volume = v / 100 } }
     SSwitch { title: "Silencia"; on: St.muted; onToggled: v => { if (St.sink?.audio) St.sink.audio.muted = v } }

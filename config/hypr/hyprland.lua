@@ -256,3 +256,6 @@ dofile(rice .. "/zoom-proporcional.lua")
 
 -- els espais només amb terminals fan servir la disposició en espiral
 dofile(rice .. "/disposicio-terminals.lua")
+
+-- so en canviar de mida les finestres
+dofile(rice .. "/sons-finestres.lua")

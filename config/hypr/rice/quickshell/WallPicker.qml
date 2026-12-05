@@ -108,17 +108,26 @@ PanelWindow {
         }
         return -1
     }
-    function apply() { if (!file) return; St.setWall(file); close.restart() }
+    function apply() { if (!file) return; St.sound("fons-posa"); applied = true; St.setWall(file); close.restart() }
+    property bool applied: false             // en tancar després de posar-ne un ja ha sonat
     function number(f) { const m = f.split("/").pop().match(/^(\d+)-/); return m ? m[1] : "" }
     function size(b) { return b > 0 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : "" }
     function title(f) {
         const s = f.split("/").pop().replace(/\.[^.]+$/, "").replace(/^\d+-/, "").replace(/[-_]+/g, " ")
         return s.charAt(0).toUpperCase() + s.slice(1)
     }
-    onWantedChanged: if (wanted) { typed.text = ""; jump(); scan.running = true; keys.forceActiveFocus() }
+    onWantedChanged: {
+        if (wanted) { applied = false; St.sound("fons-obre"); typed.text = ""; jump(); scan.running = true; keys.forceActiveFocus() }
+        else if (!applied) St.sound("fons-tanca")
+    }
+    onHoverChanged: if (wanted && hover >= 0 && hover !== index) St.sound("sobre")
+    onPhoverChanged: if (wanted && phover >= 0) St.sound("sobre")
+    readonly property int pnear: Math.round(pscroll)      // la llengüeta que passa pel centre
+    onPnearChanged: if (wanted && moving) St.sound("paleta-passa")
     onIndexChanged: {
         if (!sliding) pos = index
         if (wanted && !sliding) intro.restart()
+        if (wanted && moving) St.sound("fons-passa")
     }
     onFileChanged: settle.restart()
     Timer { id: close; interval: 170; onTriggered: if (win.wanted) St.open = "" }

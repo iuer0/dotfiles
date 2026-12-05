@@ -66,7 +66,7 @@ PanelWindow {
                             Ic { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; size: 24; scale: parent.parent.cur ? 1.18 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
                             T { anchors.horizontalCenter: parent.horizontalCenter; text: s.armed === index ? "segur?" : modelData.text; font.pixelSize: 11 }
                         }
-                        MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: { if (s.sel !== index) { s.sel = index; s.armed = -1 } } onClicked: s.go(index) }
+                        MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: { St.sound("sobre"); if (s.sel !== index) { s.sel = index; s.armed = -1 } } onClicked: s.go(index) }
                     }
                 }
             }

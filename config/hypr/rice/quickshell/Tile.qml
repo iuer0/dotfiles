@@ -17,5 +17,5 @@ Rectangle {
         T { width: parent.width; text: t.title; font.pixelSize: 11; font.bold: true }
         T { width: parent.width; visible: t.sub !== ""; text: t.sub; font.pixelSize: 9; color: Theme.muted }
     }
-    MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: t.clicked() }
+    MouseArea { id: m; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: t.clicked() }
 }
