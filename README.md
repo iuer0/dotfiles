@@ -5,7 +5,9 @@ rounded corners and colour palettes that switch live.
 
 > The interface itself, palette names and code comments are in Catalan.
 
-![Desktop](docs/escriptori.jpg)
+![Desktop with folded widgets](docs/escriptori.jpg)
+
+![Unfolded widgets and side panel](docs/ginys.jpg)
 
 ![Appearance menu](docs/aparenca.jpg)
 
