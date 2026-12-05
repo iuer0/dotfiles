@@ -29,6 +29,7 @@ rounded corners and colour palettes that switch live.
 - Soft, self-synthesised sound effects (notifications, panel, widgets, button hover, workspaces,
   terminals, window resizing, wallpaper and palette picker) that follow the volume of whatever is playing;
   switch them off or change their level in the sound settings
+- Own cursor theme, drawn by `rice/bin/cursor` and recoloured with the active palette
 - Matching themes for kitty, GTK, Qt, swaync, Obsidian and Spotify (spicetify)
 - Multi-colour ASCII fastfetch logo (a large "i0." with a small Arch "A" as its exponent) that follows
   the active palette
@@ -55,6 +56,7 @@ Optional:
 
 - Login screen (SDDM): `~/.config/hypr/rice/sddm/instalar.sh` asks for your password; run it again after
   changing palette or wallpaper. `instalar.sh treure` reverts it
+- Cursor: the installer draws `CromCursor`; pick it in the settings window, under appearance
 - The updates page uses `paru`, `flatpak` and `snapper` if you have them
 - Terminal prompt, at the end of `~/.bashrc`:
   `[ "$TERM" = xterm-kitty ] && . ~/.config/hypr/rice/kitty/prompt.sh`

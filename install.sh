@@ -30,4 +30,5 @@ else
     echo "This machine doesn't have the same two GPUs: AQ_DRM_DEVICES has been disabled."
 fi
 mkdir -p "$HOME/Imatges/Fons"
+"$dst/hypr/rice/bin/cursor" || echo "The CromCursor theme could not be drawn (is librsvg installed?)."
 echo "Done. Log out and back into Hyprland."

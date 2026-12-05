@@ -209,6 +209,7 @@ def en_viu():
     fes("hyprctl", "reload")
     fes("pkill", "-USR1", "-x", "kitty")
     fes("swaync-client", "-rs")
+    fes(RICE + "/bin/cursor")
     # Quickshell no té ~/.local/bin al PATH: sense el camí sencer, el Spotify es quedava amb la paleta anterior
     fes(shutil.which("spicetify") or HOME + "/.local/bin/spicetify", "-n", "apply")
 

@@ -37,3 +37,4 @@ dolphin firefox
 xdg-desktop-portal-hyprland hyprshot satty
 kate fakeroot
 pipewire-audio libpulse
+librsvg
