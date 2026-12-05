@@ -1,6 +1,22 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
-  "logo": { "type": "builtin", "source": "arch" },
+  "logo": {
+    "type": "file",
+    "source": "~/.config/hypr/rice/fastfetch/arch-i0.txt",
+    "color": {
+      "1": "38;2;255;204;168",
+      "2": "38;2;242;166;107",
+      "3": "38;2;200;112;60",
+      "4": "38;2;248;233;220",
+      "5": "38;2;214;187;167",
+      "6": "38;2;224;169;154",
+      "7": "38;2;140;74;38"
+    },
+    "padding": {
+      "top": 3,
+      "right": 3
+    }
+  },
   "display": {
     "color": {
       "keys": "38;2;242;166;107",

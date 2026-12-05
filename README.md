@@ -30,6 +30,8 @@ rounded corners and colour palettes that switch live.
   terminals, window resizing, wallpaper and palette picker) that follow the volume of whatever is playing;
   switch them off or change their level in the sound settings
 - Matching themes for kitty, GTK, Qt, swaync, Obsidian and Spotify (spicetify)
+- Multi-colour ASCII fastfetch logo (a large "i0." with a small Arch "A" as its exponent) that follows
+  the active palette
 
 ![Settings](docs/configuracio.png)
 

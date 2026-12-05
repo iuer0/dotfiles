@@ -9,7 +9,7 @@ Els fitxers escrits amb la paleta "posta" són la referència: cada paleta es ca
 (es desen a rice/paletes-estat), així canviar moltes vegades no degrada els colors. Es poden continuar
 editant els fitxers amb qualsevol paleta posada.
 """
-import colorsys, fcntl, glob, hashlib, json, os, re, subprocess, sys
+import colorsys, fcntl, glob, hashlib, json, os, re, shutil, subprocess, sys
 
 HOME = os.path.expanduser("~")
 RICE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
@@ -209,7 +209,8 @@ def en_viu():
     fes("hyprctl", "reload")
     fes("pkill", "-USR1", "-x", "kitty")
     fes("swaync-client", "-rs")
-    fes("spicetify", "-n", "apply")
+    # Quickshell no té ~/.local/bin al PATH: sense el camí sencer, el Spotify es quedava amb la paleta anterior
+    fes(shutil.which("spicetify") or HOME + "/.local/bin/spicetify", "-n", "apply")
 
 
 def main():
