@@ -13,7 +13,7 @@ ColumnLayout {
         const hit = all.filter(a => !q || (a.name + " " + a.genericName + " " + a.id).toLowerCase().includes(q))
         return hit.sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name))
     }
-    function launch(e) { if (!e) return; St.open = ""; e.execute() }
+    function launch(e) { if (!e) return; St.side = false; e.execute() }
     function reset() { input.text = ""; browse = false; list.currentIndex = 0; list.positionViewAtBeginning(); input.forceActiveFocus() }
     Rectangle {
         Layout.fillWidth: true; implicitHeight: 40; radius: 20; color: Theme.card; border.width: 1; border.color: input.activeFocus ? Theme.relief : Theme.line
@@ -26,7 +26,7 @@ ColumnLayout {
             color: Theme.text; font.family: Theme.font; font.pixelSize: 14
             onTextChanged: list.currentIndex = 0
             onAccepted: if (apps.searching) apps.launch(apps.results[list.currentIndex])
-            Keys.onEscapePressed: if (apps.searching) apps.reset(); else St.open = ""
+            Keys.onEscapePressed: apps.reset()
             Keys.onTabPressed: if (apps.searching) list.incrementCurrentIndex()
             Keys.onBacktabPressed: if (apps.searching) list.decrementCurrentIndex()
             Keys.onUpPressed: list.decrementCurrentIndex()

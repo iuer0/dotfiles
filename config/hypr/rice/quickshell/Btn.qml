@@ -7,6 +7,7 @@ Rectangle {
     property int size: 12
     property int iconSize: 15
     property bool framed: false
+    property bool bold: false
     property alias hovered: m.containsMouse
     signal clicked(var mouse)
     signal scrolled(int dir)
@@ -24,7 +25,7 @@ Rectangle {
             scale: m.pressed ? 0.85 : m.containsMouse ? 1.2 : 1
             Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } }
         }
-        T { visible: b.label !== ""; text: b.label; font.pixelSize: b.size; height: 18; verticalAlignment: Text.AlignVCenter }
+        T { visible: b.label !== ""; text: b.label; font.pixelSize: b.size; font.bold: b.bold; height: 18; verticalAlignment: Text.AlignVCenter }
     }
     MouseArea {
         id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

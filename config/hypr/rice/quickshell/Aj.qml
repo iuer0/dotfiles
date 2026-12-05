@@ -8,7 +8,7 @@ Singleton {
     property bool open: false
     property string page: "mouse"
     function show(p) {
-        St.open = ""; page = p
+        St.open = ""; St.side = false; page = p
         if (!open) open = true
         else Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ window = \"title:^Configuració del sistema$\" })"])
     }

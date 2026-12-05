@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 rofi -theme "$HOME/.config/hypr/rice/rofi.rasi" -dmenu -i -p Dreceres >/dev/null <<'L'
 Super + Tab / Espai    Panell lateral: controls i sistema (escriu per cercar apps)
+Super + R              Desplega i plega els ginys
 Super + M              Reproductor
 Super + W              Aparença: fons i paleta
 Super + I              Mode edició de l'escriptori

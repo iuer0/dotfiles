@@ -8,16 +8,52 @@ Singleton {
     id: root
     readonly property string rice: Quickshell.env("HOME") + "/.config/hypr/rice"
     property string open: ""
-    readonly property var defaultCols: [["clock", "music", "calendar"], ["gauges", "levels", "notes"], ["weather", "clip"], []]
+    property bool unfold: false   // ginys desplegats: amb la seva pròpia drecera (Super+R)
+    property bool side: false     // panell de control: va a part, només es tanca expressament (Super+Tab o els seus botons)
+    // mides compartides per la graella de ginys i el panell de control, perquè quedin alineats
+    readonly property int gridHead: 64      // a sota de la barra
+    readonly property int gridSide: 16      // marge als costats i a baix
+    readonly property int gridGap: 12
+    readonly property int panelW: 440       // panell de control: a la dreta, amb el seu lloc reservat
+    readonly property var defaultCols: [["clock", "music", "calendar"], ["gauges", "levels", "notes"], ["weather", "clip"], ["horari", "github"], ["net", "disks", "viz"], ["procs"]]
+    // tots els ginys: clau de la graella, opció desada, nom i icona
+    readonly property var widgets: [
+        { key: "clock", k: "wClock", t: "rellotge", i: "󰅐" }, { key: "music", k: "wMusic", t: "música", i: "󰎇" },
+        { key: "weather", k: "wWeather", t: "temps", i: "󰖕" }, { key: "gauges", k: "wGauges", t: "mesuradors", i: "󰓅" },
+        { key: "levels", k: "wLevels", t: "nivells", i: "󰘮" }, { key: "calendar", k: "wCalendar", t: "calendari", i: "󰃭" },
+        { key: "notes", k: "wNotes", t: "notificacions", i: "󰂚" }, { key: "clip", k: "wClip", t: "porta-retalls", i: "󰅌" },
+        { key: "horari", k: "wSchedule", t: "horari", i: "󰑴" }, { key: "net", k: "wNet", t: "xarxa", i: "󰖩" },
+        { key: "procs", k: "wProcs", t: "processos", i: "󰍛" }, { key: "disks", k: "wDisks", t: "discs", i: "󰋊" },
+        { key: "viz", k: "wViz", t: "visualitzador", i: "󰺢" }, { key: "github", k: "wGithub", t: "github", i: "󰊤" }]
     property real openX: -1       // screen x under which the open menu unfolds; -1 = centred
     property var trayItem: null
     property int deskH: 0         // height of the desktop widgets, so the control panel can sit under them
-    function openSide() { open = open === "control" ? "" : "control" }
+    function openSide() { side = !side; if (side) open = "" }
     function toggle(n, x) {
+        if (n === "updates") { counter.running = true; return }
+        if (n === "ginys") { unfold = !unfold; return }
         if (n === "ajustos") { Aj.open = !Aj.open; return }
         if (n === "control" || n === "controls" || n === "system") { openSide(); return }
         if (open === n) { open = ""; return } open = ""; openX = x === undefined ? -1 : x; open = n
     }
+    // actualitzacions pendents (repositoris i AUR), cada mitja hora
+    property int updates: 0
+    Process {
+        id: counter
+        command: [root.rice + "/bin/actualitzacions"]
+        stdout: StdioCollector { onStreamFinished: { const v = text.trim().split(" ").map(Number); if (v.length === 2) root.updates = v[0] + v[1] } }
+    }
+    Timer { interval: 1800000; running: root.cfg.barUpdates; repeat: true; triggeredOnStart: true; onTriggered: counter.running = true }
+    function update() { run("exec kitty --title Actualització sh -c 'paru -Syu; echo; echo \"Prem Retorn per tancar\"; read x; qs -p \"" + rice + "/quickshell\" ipc call ui toggle updates'") }
+
+    // notificacions pendents al centre de swaync
+    property int pending: 0
+    Process {
+        running: true
+        command: ["swaync-client", "-s"]
+        stdout: SplitParser { onRead: d => { try { root.pending = JSON.parse(d).count } catch (e) {} } }
+    }
+
     // system figures for the gauges
     property int gpu: 0                  // AMD, integrated
     property string nvState: "off"        // NVIDIA: off, idle or on
@@ -35,7 +71,7 @@ Singleton {
         command: ["sh", "-c", "g=$(ip route show default | awk '{print $3; exit}'); [ -n \"$g\" ] && ping -n -c1 -W1 \"$g\" | sed -n 's/.*time=\\([0-9.]*\\).*/\\1/p'"]
         stdout: StdioCollector { onStreamFinished: root.ping = text.trim() ? Math.round(Number(text.trim()) * 10) / 10 + " ms" : "sense xarxa" }
     }
-    Timer { interval: 3000; running: root.open === "control"; repeat: true; triggeredOnStart: true; onTriggered: pinger.running = true }
+    Timer { interval: 3000; running: root.side; repeat: true; triggeredOnStart: true; onTriggered: pinger.running = true }
     // notification history for the panel, read from the session bus; kept only in memory
     property var notes: []
     function addNote(line) {
@@ -78,9 +114,9 @@ Singleton {
             }
         }
     }
-    Timer { interval: 2000; running: root.open === "control"; repeat: true; triggeredOnStart: true; onTriggered: traffic.running = true }
+    Timer { interval: 2000; running: root.side || root.cfg.barNet; repeat: true; triggeredOnStart: true; onTriggered: traffic.running = true }
 
-    function toggleAt(n, item) { toggle(n, item.mapToItem(null, item.width / 2, 0).x + 10) }
+    function toggleAt(n, item) { toggle(n, item.mapToItem(null, item.width / 2, 0).x + gridSide) }
     function openTray(it, item) { const same = open === "tray" && trayItem === it; open = ""; if (same) return; trayItem = it; toggleAt("tray", item) }
 
     // quick settings
@@ -126,8 +162,10 @@ Singleton {
             }
         }
     }
-    Timer { interval: root.open === "control" || root.cfg.wGauges ? 2000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: quick.running = true }
-    onOpenChanged: if (open === "control") quick.running = true
+    Timer { interval: root.side || root.cfg.wGauges ? 2000 : root.cfg.barSys ? 4000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: quick.running = true }
+    // el mode edició, el selector d'aparença i el menú d'apagada necessiten la pantalla: el panell es plega
+    onOpenChanged: if (open === "settings" || open === "walls" || open === "power") side = false
+    onSideChanged: if (side) quick.running = true
     function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]) }
 
     property alias cfg: adapter
@@ -150,11 +188,25 @@ Singleton {
             property bool wCalendar: true
             property bool wNotes: true
             property bool wClip: true
+            property bool wSchedule: true
+            property bool wNet: true
+            property bool wProcs: true
+            property bool wDisks: true
+            property bool wViz: true
+            property bool wGithub: true
+            property string github: ""      // usuari de GitHub del giny; buit: no es demana res
+            property bool vizMirror: true
             property bool clipHide: false
             property bool barMedia: true
+            property bool barApps: true
+            property bool barUpdates: false
+            property bool barSys: true
+            property bool barNet: false
+            property bool barCount: true
             property bool barTray: true
             property bool barKeyboard: true
             property var cols: root.defaultCols
+            property int ncols: 5          // columnes de la graella de ginys
         }
     }
 
@@ -181,7 +233,7 @@ Singleton {
     // visualiser: cava only runs while something that shows it is on screen and music plays
     property var bars: Array(28).fill(0)
     Process {
-        running: root.playing && (root.open === "music" || root.cfg.wMusic)
+        running: root.playing && (root.open === "music" || root.cfg.wMusic || root.cfg.wViz)
         command: ["cava", "-p", root.rice + "/quickshell/cava.conf"]
         stdout: SplitParser { onRead: d => root.bars = d.split(";").slice(0, 28).map(v => Number(v) / 100) }
         onRunningChanged: if (!running) root.bars = Array(28).fill(0)

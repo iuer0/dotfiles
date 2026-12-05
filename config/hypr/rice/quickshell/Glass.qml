@@ -30,7 +30,7 @@ PanelWindow {
             if (pop.fixedX >= 0) return pop.fixedX
             const sw = pop.screen?.width ?? 1600
             const x = St.openX >= 0 ? St.openX : pop.defaultX >= 0 ? pop.defaultX : sw / 2
-            return Math.round(Math.max(10, Math.min(sw - pop.w - 10, x - pop.w / 2)))
+            return Math.round(Math.max(St.gridSide, Math.min(sw - pop.w - St.gridSide, x - pop.w / 2)))
         }
     }
     implicitWidth: w; implicitHeight: col.implicitHeight + 52

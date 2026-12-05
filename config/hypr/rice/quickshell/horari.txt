@@ -1,0 +1,7 @@
+# Horari de classe. Una classe per línia:
+#   dia  inici-final  assignatura  ·  aula o professor (opcional)
+# Dies: dl dt dc dj dv ds dg. Les línies que comencen amb # no compten.
+# Exemple (treu el # i canvia-ho):
+#   dl 08:00-09:00 Matemàtiques · A1
+#   dl 09:00-10:00 Anglès
+#   dl 11:00-11:30 Pati

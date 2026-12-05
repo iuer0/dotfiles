@@ -11,7 +11,13 @@ rounded corners and colour palettes that switch live.
 
 ## Features
 
-- Single top bar, side panel, menus and desktop widgets, all written in Quickshell
+- Top bar, side panel, menus and desktop widgets, all written in Quickshell
+- Top bar in four blocks: launcher, workspaces (with the icons of their apps), status and session; system
+  figures and notification count included, pending updates and network speed optional
+- Desktop widgets folded into a square of tiles; Super + R unfolds them into a 4–6 column grid with a
+  page-turn animation: clock, music, weather, gauges, calendar, notifications, class timetable, network,
+  processes, disks, audio visualiser, GitHub contributions and more
+- Side panel (Super + Tab) that unrolls diagonally and stays open until you close it
 - Appearance menu (Super + W): still or video wallpapers, plus pastel, matte and vivid palettes
 - System settings window (Super + ,): displays, sound, network, sharing and capturing, updates and snapshots
 - Own screen-share picker with live window thumbnails, for xdg-desktop-portal-hyprland
@@ -55,13 +61,16 @@ Drop images or videos into `~/Imatges/Fons`. Only one sample photo is included.
 Palettes live in `rice/paletes.json`; you can also switch with `~/.config/hypr/rice/bin/paleta <id>`.
 The files in this repository are written in the `posta` palette, which is the reference one.
 
-The weather widget (Open-Meteo) sends nothing until you enter a city in the settings.
+The weather widget (Open-Meteo) sends nothing until you enter a city in the settings. The GitHub widget
+reads only the public contributions page, once you enter a username. The class timetable is a plain text
+file, `rice/quickshell/horari.txt` (one class per line).
 
 ## Keybindings
 
 | Keys | Action |
 | --- | --- |
 | Super + Tab / Space | Side panel: controls and system (type to search apps) |
+| Super + R | Unfold and fold the desktop widgets |
 | Super + M | Media player |
 | Super + W | Appearance: wallpaper and palette |
 | Super + I | Desktop edit mode |

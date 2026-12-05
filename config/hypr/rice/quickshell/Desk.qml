@@ -25,20 +25,32 @@ PanelWindow {
         opacity: St.open === "walls" ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: 180 } }
         Keys.onEscapePressed: St.open = ""
-        // the grid: four columns, the same gap everywhere
+        // the grid: the same gap everywhere
         readonly property int cw: 360
-        // widgets are drawn a bit larger; with the fourth column in use, only as much as four columns fit
-        readonly property real zoom: (St.cfg.cols[3]?.length ?? 0) ? Math.max(1, Math.min(1.15, (width - 68 - 3 * gap) / (4 * cw))) : 1.15
+        // graella plena: les columnes triades (4, 5 o 6) omplen l'amplada fins al lloc del panell de control, amb qualsevol resolució o escala.
+        // Només si una columna no hi cabés d'alt s'encongeix tot, i les columnes es reparteixen l'amplada.
+        readonly property int n: Math.max(4, Math.min(6, St.cfg.ncols))
+        readonly property real room: width - 2 * side - St.panelW - gap      // la resta és del panell de control: allà no hi van ginys
+        readonly property real zoom: Math.max(0.15, Math.min((room - (n - 1) * gap) / (n * cw), fitTall))
+        readonly property real fitTall: Math.min(...cols.map(col => { const u = units(col); return u.n ? (height - head - side - (u.n - 1) * gap) / u.h : 99 }))
+        // quants ginys visibles té una columna i quina alçada sumen sense escalar
+        function units(col) {
+            let n = 0, h = 0
+            for (const k of col) { const o = find(k); if (o && o.visible) { n++; h += o.fullHeight } }
+            return { n: n, h: h }
+        }
         readonly property real zw: cw * zoom
-        readonly property int gap: 12
-        readonly property int side: 16
-        readonly property int head: 64       // below the bar
-        function colX(c) { return c === 3 ? width - 52 - zw : side + c * (zw + gap) }   // the last one hugs the right edge
+        readonly property int gap: St.gridGap
+        readonly property int side: St.gridSide
+        readonly property int head: St.gridHead
+        function colX(c) { return side + c * (room - zw) / (n - 1) }
         // la distribució desada, més els ginys nous que encara no hi surten (a la seva columna per defecte)
         readonly property var cols: {
-            const cols = [0, 1, 2, 3].map(i => Array.from(St.cfg.cols[i] ?? []))
+            const cols = Array.from({ length: n }, (x, i) => Array.from(St.cfg.cols[i] ?? []))
+            for (let i = n; i < St.cfg.cols.length; i++) cols[n - 1].push(...Array.from(St.cfg.cols[i] ?? []))   // si se'n treuen columnes
             const known = [].concat(...cols)
-            St.defaultCols.forEach((col, i) => col.forEach(k => { if (!known.includes(k)) cols[i].push(k) }))
+            const emptiest = () => cols.reduce((best, c, i) => c.length < cols[best].length ? i : best, 0)
+            St.defaultCols.forEach((col, i) => col.forEach(k => { if (!known.includes(k)) cols[i < n ? i : emptiest()].push(k) }))
             return cols
         }
         function find(key) { for (let i = 0; i < children.length; i++) if (children[i].key === key) return children[i]; return null }
@@ -47,33 +59,69 @@ PanelWindow {
                 let y = head
                 for (const k of cols[c]) {
                     if (k === key) return { x: colX(c), y: y }
-                    const o = find(k); if (o && o.visible) y += o.height * zoom + gap
+                    const o = find(k); if (o && o.visible) y += o.targetHeight * zoom + gap
                 }
             }
             return { x: side, y: head }
         }
+        // plegats: els mateixos quadrats formen, encaixats, un quadrat a dalt a l'esquerra (sense cap caixa a fora).
+        // k×k caselles per a n ginys: a cada fila les caselles que sobren eixamplen els ginys amb més text
+        readonly property int ts: 100
+        readonly property var wideFirst: ["music", "horari", "viz", "net", "procs", "clock", "notes", "github", "weather", "calendar"]
+        readonly property var block: {
+            const shown = [].concat(...cols).filter(k => find(k)?.visible)
+            const k = Math.max(1, Math.ceil(Math.sqrt(shown.length))), rows = Math.min(k, shown.length)
+            const rank = key => { const i = wideFirst.indexOf(key); return i < 0 ? 99 : i }
+            const out = {}
+            let at = 0
+            for (let r = 0; r < rows; r++) {
+                const count = Math.floor(shown.length / rows) + (r < shown.length % rows ? 1 : 0)
+                const row = shown.slice(at, at + count).map(key => ({ key: key, w: 1 }))
+                at += count
+                for (let extra = k - count; extra > 0; extra--)
+                    row.slice().sort((a, b) => a.w - b.w || rank(a.key) - rank(b.key))[0].w++
+                let c = 0
+                for (const t of row) { out[t.key] = { col: c, row: r, w: t.w }; c += t.w }
+            }
+            return out
+        }
+        function tile(key) {
+            const t = block[key] ?? { col: 0, row: 0, w: 1 }, step = ts * zoom + 8
+            return { x: side + t.col * step, y: head + t.row * step, w: t.w * ts + (t.w - 1) * 8 / zoom }
+        }
         // a dropped widget joins the nearest column, between the widgets it was dropped between
         function drop(w) {
             let c = 0
-            for (let i = 1; i < 4; i++) if (Math.abs(colX(i) - w.x) < Math.abs(colX(c) - w.x)) c = i
-            const cols = [0, 1, 2, 3].map(i => canvas.cols[i].filter(k => k !== w.key))
-            const mid = w.y + w.height * zoom / 2
-            let y = head, at = cols[c].length, used = w.height * zoom, found = false
+            for (let i = 1; i < n; i++) if (Math.abs(colX(i) - w.x) < Math.abs(colX(c) - w.x)) c = i
+            const cols = canvas.cols.map(col => col.filter(k => k !== w.key))
+            const mid = w.y + w.targetHeight * zoom / 2
+            let y = head, at = cols[c].length, found = false
             for (let i = 0; i < cols[c].length; i++) {
                 const o = find(cols[c][i]); if (!o || !o.visible) continue
-                if (!found && mid < y + o.height * zoom / 2) { at = i; found = true }
-                y += o.height * zoom + gap; used += o.height * zoom + gap
+                if (!found && mid < y + o.targetHeight * zoom / 2) { at = i; found = true }
+                y += o.targetHeight * zoom + gap
             }
-            if (head + used > height - side) return      // no room: it goes back
+            const u = units(cols[c])                     // es pot encongir una mica per fer-hi lloc, no més
+            if (head + (u.h + w.fullHeight) * zoom * 0.8 + u.n * gap > height - side) return
             cols[c].splice(at, 0, w.key)
             St.cfg.cols = cols
         }
         Repeater {
-            model: 4
+            model: canvas.n
             Rectangle {
                 required property int index
                 visible: desk.editing; x: canvas.colX(index); y: canvas.head; width: canvas.zw; height: canvas.height - canvas.head - canvas.side
                 radius: Theme.r; color: "#14ffffff"; border.width: 1; border.color: "#50ffffff"
+            }
+        }
+        // el lloc del panell de control, marcat en mode edició
+        Rectangle {
+            visible: desk.editing; x: canvas.width - canvas.side - width; y: canvas.head; width: St.panelW; height: canvas.height - canvas.head - canvas.side
+            radius: Theme.r; color: "#66000000"; border.width: 1; border.color: "#30ffffff"
+            Column {
+                anchors.centerIn: parent; spacing: 8
+                Ic { anchors.horizontalCenter: parent.horizontalCenter; text: "󰘮"; size: 26; color: Theme.muted }
+                T { anchors.horizontalCenter: parent.horizontalCenter; text: "panell de control"; color: Theme.muted }
             }
         }
         transformOrigin: Item.TopLeft
@@ -86,13 +134,24 @@ PanelWindow {
 
         Widget {
             key: "clock"; visible: St.cfg.wClock
+            icon: "󰅐"; value: Qt.formatDateTime(St.now, "HH:mm"); note: St.locale.toString(St.now, "ddd d")
             T { text: Qt.formatDateTime(St.now, "HH:mm"); font.pixelSize: 64; font.bold: true }
             T { text: St.locale.toString(St.now, "dddd, d MMMM"); color: Theme.muted }
         }
-        Widget { key: "music"; visible: St.cfg.wMusic; Player { Layout.fillWidth: true } }
-        Widget { key: "weather"; visible: St.cfg.wWeather && (St.cfg.city !== "" || desk.editing); Weather { Layout.fillWidth: true } }
+        Widget {
+            key: "music"; visible: St.cfg.wMusic
+            icon: St.playing ? "󰎇" : "󰏤"; value: St.player?.trackTitle || "silenci"; note: St.player?.trackArtist ?? ""
+            Player { Layout.fillWidth: true }
+        }
+        Widget {
+            key: "weather"; visible: St.cfg.wWeather && (St.cfg.city !== "" || desk.editing)
+            icon: St.weather ? St.skyIcon(St.weather.code) : "󰖕"
+            value: St.weather ? St.weather.temp + "°" : "—"; note: St.weather ? St.sky(St.weather.code) : "temps"
+            Weather { Layout.fillWidth: true }
+        }
         Widget {
             key: "gauges"; visible: St.cfg.wGauges
+            icon: "󰓅"; value: St.cpu + "%"; note: "ram " + St.mem + "%"
             GridLayout {
                 Layout.fillWidth: true; columns: 2; columnSpacing: 6; rowSpacing: 10
                 Ring { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 128; implicitWidth: 128; label: "CPU"; value: St.cpu; sub: St.cpuTemp + " °C" }
@@ -103,6 +162,7 @@ PanelWindow {
         }
         Widget {
             key: "levels"; visible: St.cfg.wLevels
+            icon: St.muted ? "󰖁" : "󰕾"; value: St.volume + "%"; note: "llum " + St.bright + "%"
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter; spacing: 52
                 VFader { icon: St.muted ? "󰖁" : "󰕾"; value: St.volume / 100; onMoved: v => { if (St.sink?.audio) St.sink.audio.volume = v } onIconClicked: if (St.sink?.audio) St.sink.audio.muted = !St.muted }
@@ -110,9 +170,56 @@ PanelWindow {
                 VFader { icon: St.micMuted ? "󰍭" : "󰍬"; value: St.source?.audio?.volume ?? 0; onMoved: v => { if (St.source?.audio) St.source.audio.volume = v } onIconClicked: if (St.source?.audio) St.source.audio.muted = !St.micMuted }
             }
         }
-        Widget { key: "calendar"; visible: St.cfg.wCalendar; Month { Layout.fillWidth: true } }
-        Widget { key: "notes"; visible: St.cfg.wNotes; Notis { Layout.fillWidth: true; Layout.preferredHeight: 160 } }
-        Widget { key: "clip"; visible: St.cfg.wClip; Clip { Layout.fillWidth: true; Layout.preferredHeight: 320 } }
+        Widget {
+            key: "calendar"; visible: St.cfg.wCalendar
+            icon: "󰃭"; value: String(St.now.getDate()); note: St.locale.standaloneMonthName(St.now.getMonth())
+            Month { Layout.fillWidth: true }
+        }
+        Widget {
+            key: "notes"; visible: St.cfg.wNotes
+            icon: St.dnd ? "󰂛" : "󰂚"; value: String(St.notes.length); note: "avisos"
+            Notis { Layout.fillWidth: true; Layout.preferredHeight: 320 }
+        }
+        Widget {
+            key: "clip"; visible: St.cfg.wClip
+            icon: "󰅌"; note: "retalls"
+            Clip { Layout.fillWidth: true; Layout.preferredHeight: 320 }
+        }
+
+        Widget {
+            key: "horari"; visible: St.cfg.wSchedule
+            readonly property var c: hor.current ?? hor.next ?? hor.later
+            icon: "󰑴"; value: c ? hor.short(c.name) : "—"
+            note: hor.current ? hor.span(hor.current.b - hor.mins) : !c ? "horari" : (hor.over ? hor.days[c.day] + " " : "") + hor.hm(c.a)
+            WSchedule { id: hor; Layout.fillWidth: true }
+        }
+        Widget {
+            key: "net"; visible: St.cfg.wNet
+            icon: net.iface ? (net.iface.startsWith("w") ? "󰖩" : "󰈀") : "󰖪"
+            value: "↓" + net.brief(net.down[net.down.length - 1] ?? 0); note: "↑" + net.brief(net.up[net.up.length - 1] ?? 0)
+            WNet { id: net; Layout.fillWidth: true }
+        }
+        Widget {
+            key: "procs"; visible: St.cfg.wProcs
+            icon: "󰍛"; value: procs.rows[0] ? (procs.by === "CPU" ? procs.rows[0].cpu : procs.rows[0].mem).toFixed(0) + "%" : "—"; note: procs.rows[0]?.name ?? ""
+            WProcs { id: procs; Layout.fillWidth: true }
+        }
+        Widget {
+            key: "disks"; visible: St.cfg.wDisks
+            readonly property var v: disks.vols[0]
+            icon: "󰋊"; value: v ? Math.round(100 * v.used / Math.max(1, v.used + v.free)) + "%" : "—"; note: disks.temp
+            WDisks { id: disks; Layout.fillWidth: true }
+        }
+        Widget {
+            key: "viz"; visible: St.cfg.wViz
+            icon: "󰺢"; extra: Component { Bars { spacing: 1 } }
+            WViz { Layout.fillWidth: true }
+        }
+        Widget {
+            key: "github"; visible: St.cfg.wGithub
+            icon: "󰊤"; value: git.days.length ? String(git.days[git.days.length - 1].n) : "—"; note: git.days.length ? "ratxa " + git.streak + " d" : "github"
+            WGithub { id: git; Layout.fillWidth: true }
+        }
 
         // the side panel while folded: a slim handle on the right edge
         Frame {
@@ -150,22 +257,28 @@ PanelWindow {
                 }
                 Section {
                     icon: "󰕮"; title: "ginys"; open: true
-                    sub: [St.cfg.wClock, St.cfg.wMusic, St.cfg.wWeather, St.cfg.wGauges, St.cfg.wLevels, St.cfg.wCalendar, St.cfg.wNotes, St.cfg.wClip].filter(x => x).length + " de 8 actius"
+                    sub: St.widgets.filter(w => St.cfg[w.k]).length + " de " + St.widgets.length + " actius"
                     GridLayout {
                         columns: 2; columnSpacing: 6; rowSpacing: 6; Layout.fillWidth: true
-                        Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: "󰅐"; label: "rellotge"; on: St.cfg.wClock; onClicked: St.cfg.wClock = !St.cfg.wClock }
-                        Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: "󰎇"; label: "música"; on: St.cfg.wMusic; onClicked: St.cfg.wMusic = !St.cfg.wMusic }
-                        Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: "󰖕"; label: "temps"; on: St.cfg.wWeather; onClicked: St.cfg.wWeather = !St.cfg.wWeather }
-                        Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: "󰓅"; label: "mesuradors"; on: St.cfg.wGauges; onClicked: St.cfg.wGauges = !St.cfg.wGauges }
-                        Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: "󰘮"; label: "nivells"; on: St.cfg.wLevels; onClicked: St.cfg.wLevels = !St.cfg.wLevels }
-                        Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: "󰃭"; label: "calendari"; on: St.cfg.wCalendar; onClicked: St.cfg.wCalendar = !St.cfg.wCalendar }
-                        Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: "󰂚"; label: "notificacions"; on: St.cfg.wNotes; onClicked: St.cfg.wNotes = !St.cfg.wNotes }
-                        Btn { Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: "󰅌"; label: "porta-retalls"; on: St.cfg.wClip; onClicked: St.cfg.wClip = !St.cfg.wClip }
+                        Repeater {
+                            model: St.widgets
+                            Btn { required property var modelData; Layout.fillWidth: true; Layout.preferredWidth: 1; framed: true; icon: modelData.i; label: modelData.t; on: St.cfg[modelData.k]; onClicked: St.cfg[modelData.k] = !St.cfg[modelData.k] }
+                        }
+                    }
+                    RowLayout {
+                        spacing: 6
+                        T { Layout.fillWidth: true; text: "columnes"; color: Theme.muted; font.pixelSize: 11 }
+                        Repeater { model: [4, 5, 6]; Btn { required property int modelData; framed: true; label: String(modelData); on: canvas.n === modelData; onClicked: St.cfg.ncols = modelData } }
                     }
                     Btn { Layout.fillWidth: true; framed: true; icon: "󰑐"; label: "restableix posicions"; onClicked: St.cfg.cols = St.defaultCols }
                 }
                 Section {
                     icon: "󱔓"; title: "barra"; sub: "què s'hi mostra"
+                    Entry { icon: "󰀻"; title: "apps als espais"; on: St.cfg.barApps; onClicked: St.cfg.barApps = !St.cfg.barApps }
+                    Entry { icon: "󰚰"; title: "actualitzacions"; on: St.cfg.barUpdates; onClicked: St.cfg.barUpdates = !St.cfg.barUpdates }
+                    Entry { icon: "󰻠"; title: "sistema"; on: St.cfg.barSys; onClicked: St.cfg.barSys = !St.cfg.barSys }
+                    Entry { icon: "󰇚"; title: "velocitat de xarxa"; on: St.cfg.barNet; onClicked: St.cfg.barNet = !St.cfg.barNet }
+                    Entry { icon: "󰂚"; title: "nombre d'avisos"; on: St.cfg.barCount; onClicked: St.cfg.barCount = !St.cfg.barCount }
                     Entry { icon: "󰎇"; title: "reproductor"; on: St.cfg.barMedia; onClicked: St.cfg.barMedia = !St.cfg.barMedia }
                     Entry { icon: "󰀻"; title: "safata d'aplicacions"; on: St.cfg.barTray; onClicked: St.cfg.barTray = !St.cfg.barTray }
                     Entry { icon: "󰌌"; title: "idioma del teclat"; on: St.cfg.barKeyboard; onClicked: St.cfg.barKeyboard = !St.cfg.barKeyboard }

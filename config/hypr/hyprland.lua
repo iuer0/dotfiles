@@ -101,12 +101,14 @@ hl.animation({ leaf = "layers",      enabled = true, speed = 3,  bezier = "crom"
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.5, bezier = "rebot", style = "slide" })
 hl.animation({ leaf = "border",      enabled = true, speed = 5,  bezier = "crom" })
 
-for _, ns in ipairs({ "qs-bar", "qs-dock", "qs-panel", "waybar", "rofi", "swaync-control-center", "swaync-notification-window" }) do
+for _, ns in ipairs({ "qs-bar", "qs-dock", "qs-panel", "qs-side", "waybar", "rofi", "swaync-control-center", "swaync-notification-window" }) do
     hl.layer_rule({ name = "vidre-" .. ns, match = { namespace = ns }, blur = true, ignore_alpha = 0.2 })
 end
 
 -- el selector de fons porta les seves pròpies animacions
 hl.layer_rule({ name = "selector-fons", match = { namespace = "qs-walls" }, no_anim = true })
+-- el panell lateral es desenrotlla ell sol: sense l'animació de capa del compositor
+hl.layer_rule({ name = "panell-pergami", match = { namespace = "qs-side" }, no_anim = true })
 
 -- el terminal ja porta la seva transparència (només el fons, el text queda nítid)
 hl.window_rule({ name = "kitty-nitid", match = { class = "^(kitty)$" }, opacity = "1.0 override 0.95 override 1.0 override" })
@@ -128,7 +130,7 @@ local ui = "qs -p " .. rice .. "/quickshell ipc call ui toggle "
 run(mod .. " + Escape", ui .. "power")  -- menú de sessió
 run(mod .. " + Tab", ui .. "control")  -- panell lateral
 run(mod .. " + Space", ui .. "control")
-run(mod .. " + R", ui .. "control")
+run(mod .. " + R", ui .. "ginys")      -- desplega i plega els ginys de l'escriptori
 run(mod .. " + M", ui .. "music")
 run(mod .. " + D", ui .. "controls")  -- panell lateral, controls
 run(mod .. " + W", ui .. "walls")

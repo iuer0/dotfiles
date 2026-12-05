@@ -7,7 +7,7 @@ ShellRoot {
     Desk {}
     Bar { id: bar }
     Panels { barWindow: bar }
-    Side { barWindow: bar }
+    Side {}
     Session {}
     Ajustos {}
     NetMenu { barWindow: bar }

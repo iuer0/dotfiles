@@ -1,37 +1,41 @@
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Bluetooth
 import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Layouts
-// full height panel on the right: one page with quick controls and system figures; typing searches applications
+import QtQuick.Effects
+// full height panel on the right: one page with quick controls and system figures; typing searches applications.
+// No es tanca clicant a fora. S'obre com un pergamí que es desenrotlla en diagonal des de la cantonada de dalt a la dreta.
 PanelWindow {
     id: c
-    property var barWindow
-    visible: St.open === "control"
-    WlrLayershell.namespace: "qs-panel"
+    visible: St.side || k > 0
+    WlrLayershell.namespace: "qs-side"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // sota demanda: agafa el teclat en obrir-se, però es pot continuar treballant a les finestres
+    WlrLayershell.keyboardFocus: St.side ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     anchors { top: true; bottom: true; right: true }
-    margins { top: 6; bottom: 8; right: 10 }
-    implicitWidth: 440
+    exclusionMode: ExclusionMode.Ignore
+    margins { top: St.gridHead; bottom: St.gridSide; right: St.gridSide }
+    implicitWidth: St.panelW
     color: "transparent"
     readonly property var bt: Bluetooth.defaultAdapter
     readonly property int btN: Bluetooth.devices.values.filter(d => d.connected).length
     readonly property real raw: UPower.displayDevice?.percentage ?? 0
     readonly property int battery: Math.round(raw <= 1 ? raw * 100 : raw)
-    function later(cmd) { St.open = ""; St.run("sleep 0.4; " + cmd) }
-    onVisibleChanged: if (visible) { slide.restart(); Qt.callLater(finder.reset) }
-    property bool settled: false   // el focus es captura quan la finestra ja és a la pantalla; si no, es tanca sola
-    Timer { running: c.backingWindowVisible; interval: 250; onTriggered: c.settled = true; onRunningChanged: if (!running) c.settled = false }
-    HyprlandFocusGrab { windows: c.barWindow ? [c, c.barWindow] : [c]; active: c.visible && c.settled; onCleared: if (St.open === "control") St.open = "" }
-    NumberAnimation { id: slide; target: box; property: "k"; from: 0; to: 1; duration: 280; easing.type: Easing.OutCubic }
+    function later(cmd) { St.side = false; St.run("sleep 0.8; " + cmd) }
+    Connections { target: St; function onSideChanged() { if (St.side) Qt.callLater(finder.reset) } }
+    // 0 enrotllat, 1 obert del tot
+    property real k: St.side ? 1 : 0
+    Behavior on k { NumberAnimation { duration: 620; easing.type: Easing.InOutCubic } }
+    // distància, en diagonal, des de la cantonada fins a la vora que es desenrotlla
+    readonly property real edge: k * ((width + height) / Math.SQRT2 + 20)
+    UnrollMask { id: mask; anchors.fill: parent; edge: c.edge; layer.enabled: c.k < 1 }
     Frame {
         id: box
-        property real k: 1
-        x: Math.round((1 - k) * parent.width); width: parent.width; height: parent.height; radius: 26
-        Keys.onEscapePressed: St.open = ""
+        anchors.fill: parent; radius: Theme.r
+        layer.enabled: c.k < 1
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: mask; maskThresholdMin: 0.5; maskSpreadAtMin: 0.05 }
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 16; spacing: 12
             RowLayout {
@@ -42,11 +46,11 @@ PanelWindow {
                     T { Layout.fillWidth: true; text: St.locale.toString(St.now, "dddd, d MMMM"); font.pixelSize: 11 }
                     T { text: "bat " + c.battery + "%"; color: Theme.muted; font.pixelSize: 10 }
                 }
-                Btn { icon: St.dnd ? "󰂛" : "󰂚"; framed: true; onClicked: { St.open = ""; St.run("swaync-client -t -sw") } }
-                Btn { icon: "󰒓"; framed: true; onClicked: { St.open = ""; Aj.open = true } }
+                Btn { icon: St.dnd ? "󰂛" : "󰂚"; framed: true; onClicked: { St.side = false; St.run("swaync-client -t -sw") } }
+                Btn { icon: "󰒓"; framed: true; onClicked: { St.side = false; Aj.open = true } }
                 Btn { icon: "󰏫"; framed: true; onClicked: St.open = "settings" }
                 Btn { icon: "󰐥"; framed: true; onClicked: St.open = "power" }
-                Btn { icon: "󰅖"; framed: true; onClicked: St.open = "" }
+                Btn { icon: "󰅖"; framed: true; onClicked: St.side = false }
             }
             // search field; the list takes the page over while searching
             Apps { id: finder; Layout.fillWidth: true; Layout.fillHeight: searching }
@@ -103,7 +107,7 @@ PanelWindow {
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰈊"; onClicked: c.later("hyprpicker -a") }
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰅎"; onClicked: c.later("cliphist list | rofi -theme '" + St.rice + "/rofi.rasi' -dmenu -p Porta-retalls | cliphist decode | wl-copy") }
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰏘"; onClicked: St.open = "walls" }
-                    Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰌾"; onClicked: { St.open = ""; St.run("loginctl lock-session") } }
+                    Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰌾"; onClicked: { St.side = false; St.run("loginctl lock-session") } }
                 }
                 T { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; color: Theme.muted; font.pixelSize: 9; text: "captura · color · porta-retalls · fons · bloqueja" }
                 RowLayout {
@@ -117,4 +121,6 @@ PanelWindow {
             Notis { visible: !finder.searching; Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0 }
         }
     }
+    // el rotlle s'aprima a mesura que es desenrotlla
+    UnrollRoll { anchors.fill: parent; visible: c.k > 0 && c.k < 1; edge: c.edge; thick: 14 + 26 * (1 - c.k) }
 }

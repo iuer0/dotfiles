@@ -1,0 +1,10 @@
+#!/bin/sh
+# Quants paquets tenen versió nova (repositoris i AUR), sense tocar la base de dades del sistema:
+# se sincronitza una còpia pròpia a la memòria cau, com fa checkupdates.
+db="${XDG_CACHE_HOME:-$HOME/.cache}/crom-updates"
+mkdir -p "$db"
+[ -e "$db/local" ] || ln -s /var/lib/pacman/local "$db/local"
+fakeroot -- pacman -Sy --disable-sandbox --dbpath "$db" --logfile /dev/null >/dev/null 2>&1 || exit 1
+repo=$(pacman -Qu --dbpath "$db" 2>/dev/null | grep -vc '\[ignored\]')
+aur=$(paru -Qua 2>/dev/null | grep -vc '\[ignored\]')
+echo "$repo $aur"
