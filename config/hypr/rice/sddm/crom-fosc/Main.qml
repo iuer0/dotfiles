@@ -11,7 +11,7 @@ Rectangle {
     readonly property color ink: String(config.text || "#f8e9dc")
     readonly property color muted: String(config.apagat || "#d6bba7")
     readonly property color relief: "#d9ffffff"
-    readonly property string mono: "JetBrainsMono Nerd Font"
+    readonly property string mono: "GeistMono Nerd Font"
     // tot es dibuixa sobre una alçada de 1280: el greeter no aplica l'escala de la pantalla
     readonly property real u: height / 1280
 

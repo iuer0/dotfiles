@@ -68,12 +68,12 @@
       "clear-all-button": true
     },
     "title": {
-      "text": "Notificacions",
+      "text": "// notificacions",
       "clear-all-button": true,
-      "button-text": "Esborra-ho tot"
+      "button-text": "esborra-ho tot"
     },
     "dnd": {
-      "text": "No molestar"
+      "text": "no molestar"
     },
     "label": {
       "max-lines": 5,

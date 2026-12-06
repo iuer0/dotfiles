@@ -27,7 +27,7 @@ ColumnLayout {
     Component.onCompleted: refresh()
     RowLayout {
         Layout.fillWidth: true; spacing: 6
-        T { Layout.fillWidth: true; text: "porta-retalls"; color: Theme.muted; font.pixelSize: 11 }
+        T { Layout.fillWidth: true; text: "// porta-retalls"; color: Theme.muted; font.pixelSize: 10 }
         Btn { framed: true; implicitHeight: 24; icon: c.hide ? "󰈉" : "󰈈"; on: c.hide; onClicked: St.cfg.clipHide = !St.cfg.clipHide }
         Btn { framed: true; implicitHeight: 24; label: c.armed ? "segur?" : "buida"; visible: c.items.length > 0
             onClicked: { if (!c.armed) { c.armed = true; disarm.restart(); return } c.armed = false; c.act("cliphist wipe", "") } }
@@ -39,8 +39,9 @@ ColumnLayout {
         delegate: Rectangle {
             id: card
             required property string modelData
-            width: view.width; height: 34; radius: 17
-            color: m.containsMouse ? "#24ffffff" : Theme.card; border.width: 1; border.color: c.copied === modelData ? Theme.hot : m.containsMouse ? Theme.relief : Theme.line
+            width: view.width; height: 34; radius: 13
+            Behavior on color { ColorAnimation { duration: 140 } }
+            color: m.pressed ? "#55ffffff" : m.containsMouse ? "#24ffffff" : Theme.card; border.width: 1; border.color: c.copied === modelData ? Theme.hot : m.containsMouse ? Theme.relief : Theme.line
             T {
                 x: 13; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 46; font.pixelSize: 11
                 text: c.copied === card.modelData ? "copiat" : c.hide && !m.containsMouse ? "••••••••••••" : c.label(card.modelData)
@@ -53,6 +54,6 @@ ColumnLayout {
                 MouseArea { id: x_; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.act("printf '%s' \"$1\" | cliphist delete", card.modelData) }
             }
         }
-        T { anchors.centerIn: parent; visible: !c.items.length; text: "res copiat"; color: Theme.muted; font.pixelSize: 11 }
+        Empty { anchors.centerIn: parent; width: parent.width; visible: !c.items.length; icon: "󰅌"; text: "res copiat"; hint: "el que copiïs apareixerà aquí" }
     }
 }

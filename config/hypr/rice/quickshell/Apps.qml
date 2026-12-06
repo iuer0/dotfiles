@@ -26,7 +26,7 @@ ColumnLayout {
             color: Theme.text; font.family: Theme.font; font.pixelSize: 14
             onTextChanged: list.currentIndex = 0
             onAccepted: if (apps.searching) apps.launch(apps.results[list.currentIndex])
-            Keys.onEscapePressed: apps.reset()
+            Keys.onEscapePressed: if (apps.searching || apps.browse) apps.reset(); else St.side = false
             Keys.onTabPressed: if (apps.searching) list.incrementCurrentIndex()
             Keys.onBacktabPressed: if (apps.searching) list.decrementCurrentIndex()
             Keys.onUpPressed: list.decrementCurrentIndex()

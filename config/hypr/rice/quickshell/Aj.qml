@@ -64,6 +64,7 @@ Singleton {
         const out = ["-- Escrit per la finestra de configuració (rice/quickshell/Aj.qml). No cal editar-lo a mà."]
         for (const k in cfg.hypr) out.push("hl.config(" + table(k, cfg.hypr[k]) + ")")
         out.push(...animLines())
+        out.push(...padLines())
         if (cfg.monitor.name && !(cfg.monitors || {})[cfg.monitor.name]) out.push(monitorLine(cfg.monitor))
         for (const n in cfg.monitors || {}) out.push(monitorLine(cfg.monitors[n]))
         if (cfg.cursor !== def.cursor || cfg.cursorSize !== def.cursorSize) {
@@ -74,6 +75,16 @@ Singleton {
         if (auto.length) out.push("hl.on(\"hyprland.start\", function()", ...auto, "end)")
         return out.join("\n") + "\n"
     }
+    // el panell tàctil té la seva pròpia configuració de dispositiu, així "Velocitat del punter" només mou el ratolí
+    property var pads: []
+    Process {
+        running: true
+        command: ["sh", "-c", "hyprctl devices -j"]
+        stdout: StdioCollector { onStreamFinished: { try { a.pads = JSON.parse(text).mice.map(m => m.name).filter(n => /touchpad/i.test(n)) } catch (e) {} } }
+    }
+    function padLines() { return a.pads.map(n => "hl.device({ name = " + lua(n) + ", sensitivity = " + Number(cfg.padSens).toFixed(2) + " })") }
+    onPadsChanged: if (pads.length) { for (const l of padLines()) Quickshell.execDetached(["hyprctl", "eval", l]); save() }
+    function setPad(v) { cfg.padSens = v; for (const l of padLines()) Quickshell.execDetached(["hyprctl", "eval", l]); save() }
     function save() { writer.restart() }
     Timer { id: writer; interval: 300; onTriggered: out.setText(a.script()) }
     FileView { id: out; path: St.rice + "/ajustos.lua"; preload: false; printErrors: false; atomicWrites: true }
@@ -142,6 +153,7 @@ Singleton {
             property string cursor: "Adwaita"
             property int cursorSize: 24
             property int nightTemp: 4000
+            property real padSens: 0          // velocitat pròpia del panell tàctil: la del ratolí no l'afecta
         }
     }
 }

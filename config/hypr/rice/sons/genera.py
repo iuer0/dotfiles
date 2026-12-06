@@ -83,9 +83,45 @@ def so(nom, dur, pic, *parts):
 
 # notificació: dues notes de vidre
 so("avis", .62, .72, (0, campana(987.8, .36, .9)), (.1, campana(1318.5, .52, 1)))
-# pergamí del panell: el frec puja mentre es desenrotlla i acaba amb un toc
-so("panell-obre", .68, .6, (0, paper(500, 2200, .6, .7)), (.02, llisca(260, 620, .5, .16)), (.56, campana(1568, .11, .34)))
-so("panell-tanca", .58, .5, (0, paper(2000, 450, .5, .7, llavor=2)), (.0, llisca(560, 240, .42, .15)), (.47, clic(900, .03, .3)))
+# panell lateral: un sol "flap" de paper, net. Tres parts molt curtes:
+#  - el fregament d'aire mentre el full gira (soroll agut que creix, 0,12 s)
+#  - l'espetec sec quan el full queda tibant (atac instantani, 1-2 ms d'esclat ample i un cos de paper a ~1,8 kHz)
+#  - una cua de 4 o 5 vibracions del full que s'apaguen de pressa
+# Sense greus ni reverberació perquè quedi nítid.
+def espetec(vol, f=1800, llavor=60):
+    rnd = random.Random(llavor)
+    out, y1, y2 = [], 0.0, 0.0
+    r = .965
+    c = 2 * r * math.cos(2 * math.pi * f / R)
+    for i in range(int(R * .03)):
+        t = i / R
+        x = rnd.uniform(-1, 1) * (math.exp(-t / .0012) + .25 * math.exp(-t / .006))
+        y = x + c * y1 - r * r * y2
+        y2, y1 = y1, y
+        out.append(vol * (.55 * x + .09 * y))
+    return out
+
+
+def flap(dur_aire, vol, llavor, f=1800, cua=5, puja=True):
+    rnd = random.Random(llavor)
+    total = dur_aire + .09
+    out = buit(total)
+    fr = (1500, 4800) if puja else (4200, 1600)
+    mescla(out, 0, paper(fr[0], fr[1], dur_aire, .32 * vol, 2.0, lambda k: k ** 2.2, llavor))
+    mescla(out, dur_aire, espetec(vol, f, llavor + 1))
+    t = dur_aire
+    for j in range(cua):                                # el full que vibra un instant després del cop
+        t += rnd.uniform(.0075, .0105) * (1 + .18 * j)
+        mescla(out, t, espetec(vol * .42 * .6 ** j, f * rnd.uniform(.85, 1.15), llavor + 2 + j))
+    xp = yp = 0.0
+    for i, v in enumerate(out):                        # passa-alts a ~700 Hz: res de fang
+        yp = .91 * (yp + v - xp)
+        xp, out[i] = v, yp
+    return out
+
+
+so("panell-obre", .26, .66, (0, flap(.12, 1.0, 61, 1900)))
+so("panell-tanca", .24, .5, (0, flap(.1, .8, 70, 1500, 3, False)))
 # pàgines dels ginys: quatre fulls, un per columna
 rapid = lambda k: min(1, k / .08) * (1 - k) ** 2.2
 so("ginys-obre", .46, .6, *[(i * .062, paper(900 + 250 * i, 2000 + 300 * i, .13, .65, 1.9, rapid, 10 + i)) for i in range(4)],
@@ -94,6 +130,8 @@ so("ginys-tanca", .44, .5, *[(i * .058, paper(2500 - 330 * i, 1000 - 140 * i, .1
    *[(i * .058 + .01, campana(1244.5 * 2 ** (-i * 4 / 12), .09, .14)) for i in range(4)])
 # menús, finestres i mode edició
 so("menu", .07, .34, (0, clic(1500, .014, .35)), (.002, campana(1174.7, .065, .7)))
+# el mateix gest a la inversa: més greu i més suau, una quarta per sota
+so("menu-tanca", .065, .28, (0, clic(1150, .012, .28)), (.002, campana(880, .058, .6)))
 so("finestra", .17, .4, (0, campana(1174.7, .1, .8)), (.05, campana(1760, .115, .8)))
 so("edicio", .2, .42, (0, clic(1500, .025)), (.06, clic(2400, .025, .9)), (.065, campana(1568, .12, .4)))
 so("apagada", .42, .5, (0, campana(880, .26, .9)), (.12, campana(587.3, .3, 1)))

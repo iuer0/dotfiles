@@ -52,7 +52,7 @@ Item {
     Frame {
         id: page
         width: w.fullWidth; height: w.fullHeight
-        color: "#a6000000"      // més fosc que els menús: sobre el fons clar el text s'ha de llegir bé
+        color: Theme.panel      // el mateix vidre que la barra i els menús
         enabled: !w.folded; opacity: Math.min(1, w.p * 4)
         transform: [Rotation { origin.x: w.fullWidth / 2; origin.y: 0; axis { x: 1; y: 0; z: 0 } angle: -88 * (1 - w.p) },
             Scale { xScale: w.width / w.fullWidth }]
@@ -66,7 +66,7 @@ Item {
     Frame {
         id: cover
         width: w.tileWidth; height: w.tileSize
-        color: "#a6000000"
+        color: Theme.panel
         opacity: Math.max(0, 1 - w.p * 1.8); visible: opacity > 0
         transform: Rotation { origin.x: w.tileWidth / 2; origin.y: 0; axis { x: 1; y: 0; z: 0 } angle: 100 * w.p }
         Column {

@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 ColumnLayout {
     spacing: 8
-    T {
-        visible: !St.weather; Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.muted
-        text: St.weatherError || (St.cfg.city ? "carregant el temps…" : "temps desactivat\nescriu la ciutat a ajustos (Super+I)")
+    Empty {
+        visible: !St.weather; icon: St.weatherError ? "󰖪" : "󰖐"
+        text: St.weatherError || (St.cfg.city ? "carregant el temps…" : "temps desactivat")
+        hint: St.cfg.city ? "" : "escriu la ciutat a ajustos (Super+I)"
     }
     RowLayout {
         visible: !!St.weather
@@ -17,6 +18,24 @@ ColumnLayout {
             T { Layout.alignment: Qt.AlignRight; text: "sensació " + (St.weather?.feels ?? "") + "°"; color: Theme.muted; font.pixelSize: 11 }
         }
     }
+    // màxima i mínima d'avui, vent i humitat
+    RowLayout {
+        visible: !!St.weather && St.weather.max !== undefined; spacing: 6
+        Repeater {
+            model: St.weather ? [{ i: "󰔏", v: St.weather.max + "° / " + St.weather.min + "°", l: "màx / mín" }, { i: "󰖝", v: St.weather.wind + " km/h", l: "vent" }, { i: "󰖎", v: St.weather.hum + "%", l: "humitat" }] : []
+            Rectangle {
+                required property var modelData
+                Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 44; radius: 13; color: Theme.card; border.width: 1; border.color: Theme.line
+                Ic { x: 10; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.i; size: 16; color: Theme.hot }
+                Column {
+                    x: 34; anchors.verticalCenter: parent.verticalCenter
+                    T { text: parent.parent.modelData.v; font.pixelSize: 11; font.bold: true }
+                    T { text: parent.parent.modelData.l; font.pixelSize: 9; color: Theme.muted }
+                }
+            }
+        }
+    }
+    Sec { visible: !!St.weather; name: "properes hores" }
     RowLayout {
         visible: !!St.weather; spacing: 6
         Repeater {

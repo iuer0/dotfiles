@@ -8,9 +8,10 @@ Rectangle {
     property string detail: ""
     property bool on: false
     signal clicked()
-    Layout.fillWidth: true; implicitHeight: 36; radius: Theme.rs
-    color: m.pressed ? "#55ffffff" : on ? Theme.deep : m.containsMouse ? "#24ffffff" : "transparent"
-    border.width: 1; border.color: m.containsMouse ? Theme.relief : on ? Theme.hot : "transparent"
+    Layout.fillWidth: true; implicitHeight: 38; radius: 13
+    color: m.pressed ? "#55ffffff" : on ? Theme.deep : m.containsMouse ? "#24ffffff" : Theme.card
+    border.width: 1; border.color: m.containsMouse ? Theme.relief : on ? Theme.hot : Theme.line
+    Behavior on border.color { ColorAnimation { duration: 140 } }
     Behavior on color { ColorAnimation { duration: 140 } }
     RowLayout {
         anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10; spacing: 9

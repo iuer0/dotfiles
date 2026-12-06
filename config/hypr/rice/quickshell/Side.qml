@@ -6,14 +6,19 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 // full height panel on the right: one page with quick controls and system figures; typing searches applications.
-// No es tanca clicant a fora. S'obre com un pergamí que es desenrotlla en diagonal des de la cantonada de dalt a la dreta.
+// No es tanca clicant a fora. S'obre des de la pestanya de la barra: un rectangle que neix amb la seva amplada i es desplega cap avall i cap a l'esquerra.
 PanelWindow {
     id: c
-    visible: St.side || k > 0
+    // sempre muntada (crear i destruir la finestra a cada cop és el que feia anar a salts); plegada, és buida i no agafa el ratolí
+    visible: true
+    readonly property bool shown: St.side || k > 0
+    mask: shown ? null : nothing
+    Region { id: nothing }
     WlrLayershell.namespace: "qs-side"
     WlrLayershell.layer: WlrLayer.Overlay
     // sota demanda: agafa el teclat en obrir-se, però es pot continuar treballant a les finestres
-    WlrLayershell.keyboardFocus: St.side ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // mentre és obert el teclat és del panell, encara que el ratolí sigui fora (Esc o Super+Tab el tanquen)
+    WlrLayershell.keyboardFocus: St.side ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors { top: true; bottom: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     margins { top: St.gridHead; bottom: St.gridSide; right: St.gridSide }
@@ -24,20 +29,25 @@ PanelWindow {
     readonly property real raw: UPower.displayDevice?.percentage ?? 0
     readonly property int battery: Math.round(raw <= 1 ? raw * 100 : raw)
     function later(cmd) { St.side = false; St.run("sleep 0.8; " + cmd) }
-    Connections { target: St; function onSideChanged() { if (St.side) Qt.callLater(finder.reset) } }
+    Connections { target: St; function onSideOpenChanged() { if (St.sideOpen) finder.reset() } }
+    // la capa de la màscara només existeix mentre es mou (i uns instants després), així no es crea i destrueix a cada cop
+    property bool moving: false
+    Timer { id: settle; interval: 700; onTriggered: c.moving = false }
     // 0 enrotllat, 1 obert del tot
     property real k: St.side ? 1 : 0
-    Behavior on k { NumberAnimation { duration: 620; easing.type: Easing.InOutCubic } }
-    // distància, en diagonal, des de la cantonada fins a la vora que es desenrotlla
-    readonly property real edge: k * ((width + height) / Math.SQRT2 + 20)
-    UnrollMask { id: mask; anchors.fill: parent; edge: c.edge; layer.enabled: c.k < 1 }
+    onKChanged: { St.sideK = k; moving = true; settle.restart() }
+    Behavior on k { NumberAnimation { duration: 520; easing.type: Easing.InOutCubic } }
+    // el forat visible: neix a sota de la pestanya (amb la seva amplada) i creix fins al panell sencer
+    readonly property real revW: St.sessionW + (width - St.sessionW) * Math.min(1, k * 1.25)
+    readonly property real revH: Math.max(12, height * Math.max(0, (k - 0.05) / 0.95))
+    // la fletxa de la pestanya, mentre encara es veu com a tal
+    Ic { z: 2; visible: opacity > 0 && !St.ccOpen; opacity: Math.max(0, 1 - k * 6); anchors.right: parent.right; anchors.rightMargin: (c.revW - width) / 2; y: 6 - height / 2; text: "󰅀"; size: 12 }
     Frame {
         id: box
-        anchors.fill: parent; radius: Theme.r
-        layer.enabled: c.k < 1
-        layer.effect: MultiEffect { maskEnabled: true; maskSource: mask; maskThresholdMin: 0.5; maskSpreadAtMin: 0.05 }
+        // el marc creix i retalla (sense capes ni ombrejadors); el contingut té mida fixa, així no es torna a maquetar
+        anchors.top: parent.top; anchors.right: parent.right; width: c.revW; height: c.revH; radius: Theme.r; clip: true; visible: c.shown
         ColumnLayout {
-            anchors.fill: parent; anchors.margins: 16; spacing: 12
+            anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 16; width: c.width - 32; height: c.height - 32; spacing: 12
             RowLayout {
                 spacing: 10
                 T { text: Qt.formatDateTime(St.now, "HH:mm"); font.pixelSize: 30; font.bold: true }
@@ -121,6 +131,4 @@ PanelWindow {
             Notis { visible: !finder.searching; Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0 }
         }
     }
-    // el rotlle s'aprima a mesura que es desenrotlla
-    UnrollRoll { anchors.fill: parent; visible: c.k > 0 && c.k < 1; edge: c.edge; thick: 14 + 26 * (1 - c.k) }
 }

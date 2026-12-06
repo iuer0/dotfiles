@@ -47,3 +47,10 @@ body { --radius-s: 8px; --radius-m: 13px; --radius-l: 18px; --button-radius: 999
 .theme-dark .nav-file-title.is-active, .theme-dark .nav-folder-title.is-active {
   background: #8c4a26; color: #ffffff; box-shadow: inset 0 0 0 1px #f2a66b;
 }
+
+/* la lletra de l'escriptori a tot Obsidian */
+body {
+  --font-interface-theme: 'GeistMono Nerd Font';
+  --font-text-theme: 'GeistMono Nerd Font';
+  --font-monospace-theme: 'GeistMono Nerd Font';
+}

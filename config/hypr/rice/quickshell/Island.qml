@@ -5,7 +5,7 @@ Frame {
     id: group
     default property alias items: row.data
     radius: 14
-    color: "#a6000000"
+    color: Theme.panel
     implicitWidth: row.implicitWidth + 14; implicitHeight: 40
     RowLayout { id: row; anchors.centerIn: parent; spacing: 4 }
 }

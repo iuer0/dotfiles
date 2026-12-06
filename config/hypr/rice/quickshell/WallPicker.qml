@@ -360,9 +360,9 @@ PanelWindow {
                         ["tipus", St.isVideo(win.file) ? "󰕧  vídeo animat" : "imatge fixa"], ["posició", (win.index + 1) + " de " + win.files.length],
                         ["estat", St.cfg.wall === win.file ? "󰄬  posat" : "Retorn per posar-lo"]]
                 }
-                Rectangle {
+                Frame {      // com el panell: vidre negre amb relleu blanc i filet interior
                     required property var modelData
-                    width: 190; height: 66; radius: Theme.r; color: "#73000000"; border.width: 1; border.color: "#40ffffff"
+                    width: 190; height: 66
                     Column {
                         anchors.centerIn: parent; spacing: 6
                         T { anchors.horizontalCenter: parent.horizontalCenter; text: modelData[0]; color: Theme.muted; font.pixelSize: 10; font.letterSpacing: 2 }

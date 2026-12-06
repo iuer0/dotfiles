@@ -1,10 +1,10 @@
 @import url("/etc/xdg/swaync/style.css");
 /* crom fosc: negre translúcid, relleu blanc, arrodonit, com la barra i els menús */
 :root {
-  --cc-bg: rgba(8, 6, 5, 0.86);
+  --cc-bg: rgba(8, 6, 5, 0.45);
   --noti-border-color: rgba(255, 255, 255, 0.85);
   --noti-bg: 14, 9, 6;
-  --noti-bg-alpha: 0.84;
+  --noti-bg-alpha: 0.8;
   --noti-bg-darker: #0a0705;
   --noti-bg-hover: rgba(255, 211, 173, 0.10);
   --noti-bg-focus: transparent;
@@ -21,7 +21,7 @@
   --font-size-body: 12px;
   --notification-shadow: none;
 }
-* { font-family: "JetBrainsMono Nerd Font", "Noto Sans"; text-shadow: none; outline: none; }
+* { font-family: "GeistMono Nerd Font", "Noto Sans"; text-shadow: none; outline: none; }
 
 .control-center, .notification-row .notification-background .notification {
   border: var(--border); border-radius: 18px;
@@ -58,7 +58,7 @@
 
 /* capçalera del centre */
 .widget { margin: 4px 8px; padding: 6px 4px; }
-.widget-title > label { font-size: 15px; font-weight: bold; color: #ffffff; }
+.widget-title > label { font-size: 11px; font-weight: normal; color: #d6bba7; }
 .widget-dnd { border-bottom: 1px solid rgba(255, 211, 173, 0.14); border-radius: 0; padding-bottom: 12px; }
 .widget-dnd label { font-size: 12px; color: #d6bba7; }
 .widget-dnd switch { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; min-width: 44px; min-height: 22px; }
@@ -80,3 +80,21 @@ progressbar progress { background: #f2a66b; border-radius: 999px; min-height: 6p
   background: transparent; box-shadow: none; border: none;
 }
 .notification-row:hover, .notification-row:focus { background: transparent; }
+
+/* el centre, igual que el panell lateral: vidre negre, relleu blanc amb filet interior, targetes fines */
+window, .control-center-window, .control-center scrolledwindow, .control-center viewport, .control-center list, .control-center row,
+.control-center box, .control-center stack, .control-center .control-center-list, .control-center .notification-group { background: transparent; }
+.control-center {
+  background: rgba(0, 0, 0, 0.45); border: 1.5px solid rgba(255, 255, 255, 0.85); border-radius: 18px; padding: 8px;
+  box-shadow: inset 0 0 0 1px transparent, inset 0 0 0 2.5px rgba(255, 255, 255, 0.18);
+}
+.control-center .control-center-list .notification-row .notification-background { padding: 3px 6px; }
+.control-center .control-center-list .notification-row .notification-background .notification {
+  background: rgba(255, 211, 173, 0.07); border: 1px solid rgba(255, 211, 173, 0.14); border-radius: 13px; box-shadow: none; padding: 2px;
+}
+.control-center .control-center-list .notification-row .notification-background .notification.critical { border-color: #f2a66b; }
+.control-center .control-center-list .notification .notification-default-action:hover { background: rgba(255, 255, 255, 0.08); }
+.control-center .notification-row .notification-background .notification .notification-default-action .notification-content .image { border-radius: 9px; }
+/* grups plegats: targetes opaques apilades, que no es transparentin les de sota */
+.control-center .notification-group.collapsed .notification-row .notification { background: rgb(23, 22, 13); }
+.control-center .widget-dnd { border-bottom: 1px solid rgba(255, 211, 173, 0.14); }

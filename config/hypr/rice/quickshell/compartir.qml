@@ -107,7 +107,7 @@ ShellRoot {
             property real k: 1
             anchors.centerIn: parent
             width: Math.min(940, parent.width - 80); height: Math.min(660, parent.height - 80)
-            radius: 22; color: "#b3000000"; opacity: k; scale: 0.96 + 0.04 * k
+            radius: 22; color: Theme.panel; opacity: k; scale: 0.96 + 0.04 * k
             NumberAnimation { id: unfold; target: box; property: "k"; from: 0; to: 1; duration: 240; easing.type: Easing.OutCubic }
             MouseArea { anchors.fill: parent }
             Item {

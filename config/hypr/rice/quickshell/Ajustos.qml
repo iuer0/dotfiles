@@ -35,7 +35,7 @@ LazyLoader {
         readonly property var shown: { const q = search.text.trim().toLowerCase(); return pages.filter(p => !q || (p.t + " " + p.g + " " + p.k).toLowerCase().includes(q)) }
         Frame {
             anchors.fill: parent; focus: true; radius: 22
-            color: "#a6000000"
+            color: Theme.panel
             Keys.onEscapePressed: Aj.open = false
             T { x: 20; y: 14; text: "// configuració del sistema"; color: Theme.muted; font.pixelSize: 11 }
             Btn { anchors.right: parent.right; anchors.rightMargin: 12; y: 9; icon: "󰅖"; iconSize: 12; implicitHeight: 24; implicitWidth: 24; onClicked: Aj.open = false }

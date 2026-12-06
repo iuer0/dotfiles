@@ -12,6 +12,11 @@ Singleton {
     property string open: ""
     // hi ha alguna finestra a l'espai actual: els ginys s'amaguen i passen a la barra
     readonly property bool covered: (Hyprland.focusedWorkspace?.toplevels?.values?.length ?? 0) > 0
+    // les mesures i ordres del panell esperen que s'hagi desplegat del tot: així el moviment no competeix amb la feina
+    readonly property bool sideOpen: side && sideK >= 1
+    readonly property bool sideMoving: side ? sideK < 1 : sideK > 0      // el vídeo de fons s'atura mentre el panell es mou
+    property real sideK: 0        // 0 panell plegat, 1 obert: la pestanya de l'escriptori s'hi fon mentre es desplega
+    property real sessionW: 140   // amplada del bloc de sessió de la barra (la pestanya del panell hi queda centrada a sota)
     property var deskItems: []    // els ginys de l'escriptori, perquè la barra en pugui mostrar el resum
     property bool unfold: false   // ginys desplegats: amb la seva pròpia drecera (Super+R)
     property bool side: false     // panell de control: va a part, només es tanca expressament (Super+Tab o els seus botons)
@@ -75,7 +80,7 @@ Singleton {
         }
     }
     onUnfoldChanged: sound(unfold ? "ginys-obre" : "ginys-tanca")
-    Connections { target: Aj; function onOpenChanged() { if (Aj.open) root.sound("finestra") } }
+    Connections { target: Aj; function onOpenChanged() { root.sound(Aj.open ? "finestra" : "menu-tanca") } }
     onVolumeChanged: volumeTick.restart()
     onMutedChanged: if (!muted) volumeTick.restart()
     Timer { id: volumeTick; interval: 90; onTriggered: if (!root.muted) root.sound("volum") }
@@ -99,10 +104,12 @@ Singleton {
 
     // notificacions pendents al centre de swaync
     property int pending: 0
+    property bool ccOpen: false          // el centre de swaync és obert: la pestanya del panell s'amaga per no trepitjar-lo
+    onCcOpenChanged: { sound(ccOpen ? "menu" : "menu-tanca"); if (ccOpen && side) side = false }      // sona com els altres menús; i no es trepitgen: obrir-ne un tanca l'altre
     Process {
         running: true
         command: ["swaync-client", "-s"]
-        stdout: SplitParser { onRead: d => { try { root.pending = JSON.parse(d).count } catch (e) {} } }
+        stdout: SplitParser { onRead: d => { try { const j = JSON.parse(d); root.pending = j.count; root.ccOpen = j.visible } catch (e) {} } }
     }
 
     // system figures for the gauges
@@ -122,7 +129,7 @@ Singleton {
         command: ["sh", "-c", "g=$(ip route show default | awk '{print $3; exit}'); [ -n \"$g\" ] && ping -n -c1 -W1 \"$g\" | sed -n 's/.*time=\\([0-9.]*\\).*/\\1/p'"]
         stdout: StdioCollector { onStreamFinished: root.ping = text.trim() ? Math.round(Number(text.trim()) * 10) / 10 + " ms" : "sense xarxa" }
     }
-    Timer { interval: 3000; running: root.side; repeat: true; triggeredOnStart: true; onTriggered: pinger.running = true }
+    Timer { interval: 3000; running: root.sideOpen; repeat: true; triggeredOnStart: true; onTriggered: pinger.running = true }
     // notification history for the panel, read from the session bus; kept only in memory
     property var notes: []
     function addNote(line) {
@@ -133,7 +140,14 @@ Singleton {
         const hints = d[6] ?? {}
         if (hints.transient?.data || hints["x-canonical-private-synchronous"]) return
         const plain = t => String(t ?? "").replace(/<[^>]*>/g, "").trim()
-        const note = { app: d[0] || "sistema", title: plain(d[3]), body: plain(d[4]), time: Qt.formatDateTime(new Date(), "HH:mm") }
+        // la mateixa icona que mostra swaync: la imatge de l'avís, la icona que demana l'aplicació o la de la seva entrada d'escriptori
+        const file = p => p.startsWith("file://") ? p : p.startsWith("/") ? "file://" + p : ""
+        const named = n => n ? (file(n) || Quickshell.iconPath(n, true)) : ""
+        const entry = hints["desktop-entry"]?.data || d[0]
+        const de = entry && DesktopEntries.applications.values.length ? DesktopEntries.heuristicLookup(entry) : null
+        const icon = named(hints["image-path"]?.data ?? hints["image_path"]?.data ?? "") || named(d[2] ?? "") || named(de?.icon ?? "")
+        const note = { app: d[0] || "sistema", title: plain(d[3]), body: plain(d[4]), time: Qt.formatDateTime(new Date(), "HH:mm"),
+                       icon: icon, critical: (hints.urgency?.data ?? 1) >= 2 }
         notes = [note].concat(notes).slice(0, 30)
         // sense so amb "No molestar", si l'aplicació ho demana o si només actualitza un avís anterior
         if (!dnd && !hints["suppress-sound"]?.data && !d[1]) sound("avis")
@@ -167,7 +181,7 @@ Singleton {
             }
         }
     }
-    Timer { interval: 2000; running: root.side || root.cfg.barNet; repeat: true; triggeredOnStart: true; onTriggered: traffic.running = true }
+    Timer { interval: 2000; running: root.sideOpen || root.cfg.barNet; repeat: true; triggeredOnStart: true; onTriggered: traffic.running = true }
 
     function toggleAt(n, item) { toggle(n, item.mapToItem(null, item.width / 2, 0).x + gridSide) }
     function openTray(it, item) { const same = open === "tray" && trayItem === it; open = ""; if (same) return; trayItem = it; toggleAt("tray", item) }
@@ -215,17 +229,27 @@ Singleton {
             }
         }
     }
-    Timer { interval: root.side || root.cfg.wGauges ? 2000 : root.cfg.barSys ? 4000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: quick.running = true }
+    Timer { interval: root.sideOpen || root.cfg.wGauges ? 2000 : root.cfg.barSys ? 4000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: quick.running = true }
     // el mode edició, el selector d'aparença i el menú d'apagada necessiten la pantalla: el panell es plega
+    property string openBefore: ""
     onOpenChanged: {
+        if (!open && openBefore && openBefore !== "walls") menuClose.restart()      // el de fons també el posa WallPicker
+        openBefore = open
+        if (open) menuClose.stop()
         if (open && open !== "walls") sound(open === "settings" ? "edicio" : open === "power" ? "apagada" : "menu")      // el de fons el posa WallPicker
         if (open === "settings" || open === "walls" || open === "power") side = false
     }
+    // en tancar, el mateix gest a la inversa; s'espera un instant per no sonar si només se salta d'un menú a un altre
+    Timer { id: menuClose; interval: 60; onTriggered: if (!root.open) root.sound("menu-tanca") }
+    onSideOpenChanged: if (sideOpen) quick.running = true
     onSideChanged: {
-        if (side) quick.running = true
+        // amb el panell obert, els avisos ja surten a la seva llista: res de finestretes a sobre
+        run(side ? "swaync-client -Ia qs-panell; swaync-client --hide-all; swaync-client -cp" : "swaync-client -Ir qs-panell")
         // si es plega perquè s'obre una altra cosa, ja sona aquella
-        if (!["settings", "walls", "power"].includes(open)) sound(side ? "panell-obre" : "panell-tanca")
+        if (!["settings", "walls", "power"].includes(open)) panelSound.restart()
     }
+    // el so es dóna només quan el gest s'ha aturat: si es plega i desplega de pressa no s'amunteguen processos
+    Timer { id: panelSound; interval: 45; onTriggered: if (!["settings", "walls", "power"].includes(root.open)) root.sound(root.side ? "panell-obre" : "panell-tanca") }
     function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]) }
 
     property alias cfg: adapter
@@ -274,11 +298,13 @@ Singleton {
     }
 
     SystemClock { id: clk; precision: SystemClock.Seconds }
-    readonly property date now: clk.date
+    readonly property date now: clk.date ?? new Date()      // el primer instant encara no té hora
     readonly property var locale: Qt.locale("ca_ES")
 
     readonly property var player: {
-        const l = Mpris.players.values
+        // les trucades de Discord també surten com a reproductor: es descarten perquè els ginys i la barra segueixin amb la música
+        const call = p => /discord|vesktop|webcord|legcord/i.test((p.dbusName ?? "") + " " + (p.identity ?? "") + " " + (p.desktopEntry ?? ""))
+        const l = Mpris.players.values.filter(p => !call(p))
         // browser tabs often expose a player with no real metadata; prefer one that has some
         const rich = p => !!(p.trackArtist || p.trackArtUrl)
         return l.find(p => p.isPlaying && rich(p)) ?? l.find(p => p.isPlaying) ?? l.find(rich) ?? l[0] ?? null
@@ -286,6 +312,23 @@ Singleton {
     readonly property bool playing: player?.isPlaying ?? false
     function mmss(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") }
     Timer { interval: 1000; repeat: true; running: root.playing; onTriggered: root.player.positionChanged() }
+
+    // el volum de la font de la música (els fluxos de PipeWire de l'aplicació que fa de reproductor), no el del sistema
+    readonly property var playerStreams: {
+        const words = ((player?.identity ?? "") + " " + (player?.desktopEntry ?? "")).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && w !== "mozilla")
+        if (!words.length) return []
+        return Pipewire.nodes.values.filter(n => n.isStream && n.audio && words.some(w =>
+            ((n.properties["application.name"] ?? "") + " " + (n.properties["application.process.binary"] ?? "") + " " + (n.name ?? "")).toLowerCase().includes(w)))
+    }
+    PwObjectTracker { objects: root.playerStreams }
+    readonly property bool playerHasVol: playerStreams.length > 0 || (player?.volumeSupported ?? false)
+    readonly property real playerVol: playerStreams.length ? playerStreams[0].audio.volume : player?.volumeSupported ? player.volume : 0
+    readonly property bool playerMuted: playerStreams.length ? playerStreams[0].audio.muted : false
+    function setPlayerVol(v) {
+        if (playerStreams.length) playerStreams.forEach(n => n.audio.volume = v)
+        else if (player?.canControl && player?.volumeSupported) player.volume = v
+    }
+    function mutePlayer() { const m = !playerMuted; playerStreams.forEach(n => n.audio.muted = m) }
 
     readonly property var sink: Pipewire.defaultAudioSink
     PwObjectTracker { objects: [root.sink, root.source] }
@@ -297,7 +340,8 @@ Singleton {
     property var bars: Array(28).fill(0)
     Process {
         running: root.playing && (root.open === "music" || root.cfg.wMusic || root.cfg.wViz)
-        command: ["cava", "-p", root.rice + "/quickshell/cava.conf"]
+        // només el flux del reproductor de música: les trucades i la resta d'àudio no hi entren
+        command: [root.rice + "/bin/cava-musica", root.player?.identity ?? ""]
         stdout: SplitParser { onRead: d => root.bars = d.split(";").slice(0, 28).map(v => Number(v) / 100) }
         onRunningChanged: if (!running) root.bars = Array(28).fill(0)
     }
@@ -337,9 +381,10 @@ Singleton {
         get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=ca&name=" + encodeURIComponent(c), g => {
             if (!g.results) { root.weather = null; root.weatherError = "ciutat no trobada"; return }
             const p = g.results[0]
-            get("https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=2&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code&latitude=" + p.latitude + "&longitude=" + p.longitude, w => {
+            get("https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=2&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weather_code&latitude=" + p.latitude + "&longitude=" + p.longitude, w => {
                 const i = w.hourly.time.findIndex(t => t > w.current.time)
                 root.weather = { name: p.name, temp: Math.round(w.current.temperature_2m), feels: Math.round(w.current.apparent_temperature), code: w.current.weather_code,
+                    hum: w.current.relative_humidity_2m, wind: Math.round(w.current.wind_speed_10m), max: Math.round(w.daily.temperature_2m_max[0]), min: Math.round(w.daily.temperature_2m_min[0]),
                     hours: [0, 3, 6, 9].map(k => ({ h: w.hourly.time[i + k].slice(11, 16), t: Math.round(w.hourly.temperature_2m[i + k]), code: w.hourly.weather_code[i + k] })) }
             })
         })

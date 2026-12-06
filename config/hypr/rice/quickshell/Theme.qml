@@ -25,5 +25,5 @@ Singleton {
     readonly property int r: 18      // panels and cards
     readonly property int rs: 11     // rows and small boxes
     readonly property color relief: "#d9ffffff"
-    readonly property string font: "JetBrainsMono Nerd Font"
+    readonly property string font: "GeistMono Nerd Font"
 }

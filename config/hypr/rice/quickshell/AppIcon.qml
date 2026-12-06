@@ -8,6 +8,7 @@ import QtQuick.Window
 Item {
     id: a
     property alias source: img.source
+    readonly property alias status: img.status
     readonly property real real_: QsWindow.window?.devicePixelRatio ?? Screen.devicePixelRatio
     readonly property bool pixmap: String(img.source).startsWith("image://qspixmap")
     readonly property int ask: Math.round(width * 2 / (pixmap ? 1 : Screen.devicePixelRatio))

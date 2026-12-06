@@ -10,6 +10,7 @@ SPage {
     SSwitch { title: "Desplaçament natural"; sub: "roda del ratolí"; on: Aj.get("input:natural_scroll", false); onToggled: v => Aj.set("input:natural_scroll", v) }
     SChoice { title: "Focus de les finestres"; options: [{ v: 1, t: "segueix el punter" }, { v: 0, t: "només en clicar" }]; value: Aj.get("input:follow_mouse", 1); onPicked: v => Aj.set("input:follow_mouse", v) }
     SHead { name: "panell tàctil" }
+    SSlider { title: "Velocitat del punter"; sub: "independent de la del ratolí"; from: -1; to: 1; step: 0.05; value: Aj.cfg.padSens; onMoved: v => Aj.setPad(v) }
     SSwitch { title: "Desplaçament natural"; on: Aj.get("input:touchpad:natural_scroll", true); onToggled: v => Aj.set("input:touchpad:natural_scroll", v) }
     SSwitch { title: "Toc per clicar"; on: Aj.get("input:touchpad:tap_to_click", true); onToggled: v => Aj.set("input:touchpad:tap_to_click", v) }
     SSwitch { title: "Desactiva'l mentre escrius"; on: Aj.get("input:touchpad:disable_while_typing", true); onToggled: v => Aj.set("input:touchpad:disable_while_typing", v) }

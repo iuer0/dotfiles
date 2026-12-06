@@ -1,21 +1,21 @@
 configuration {
     show-icons: true;
     icon-theme: "Tela-circle-sunset-dark";
-    display-drun: "RUN";
+    display-drun: "󰀻";
     drun-display-format: "{name}";
 }
-* { font: "JetBrainsMono Nerd Font 12"; background-color: transparent; text-color: #f8e9dc; }
-window { width: 600px; background-color: #09060580; border: 2px; border-color: #ffffffd9; border-radius: 18px; }
-mainbox { spacing: 0px; children: [ header, message, listview ]; }
-header { orientation: vertical; expand: false; padding: 14px; background-image: url("@HOME@/.config/hypr/rice/rofi-header.png", width); children: [ spacer, inputbar ]; }
+* { font: "GeistMono Nerd Font 12"; background-color: transparent; text-color: #f8e9dc; }
+window { width: 600px; background-color: #00000073; border: 2px; border-color: #ffffffd9; border-radius: 18px; padding: 2px; }
+mainbox { border: 1px; border-color: #ffffff2e; border-radius: 15px; spacing: 0px; children: [ header, message, listview ]; }
+header { orientation: vertical; expand: false; padding: 14px; border-radius: 14px 14px 0px 0px; background-image: url("@HOME@/.config/hypr/rice/rofi-header.png", width); children: [ spacer, inputbar ]; }
 spacer { expand: false; padding: 54px 0px 0px 0px; }
-inputbar { border-radius: 14px; background-color: #090605f0; border: 1px; border-color: #ffd3ad2e; spacing: 10px; children: [ prompt, entry ]; }
-prompt { border-radius: 12px; background-color: #8c4a26; text-color: #ffffff; padding: 8px 12px; }
-entry { padding: 8px 0px; cursor: text; placeholder: "cerca…"; placeholder-color: #aa9183; }
+inputbar { border-radius: 20px; padding: 2px 4px; background-color: #0a0906cc; border: 1px; border-color: #ffffffd9; spacing: 10px; children: [ prompt, entry ]; }
+prompt { border-radius: 16px; background-color: transparent; text-color: #949157; padding: 8px 4px 8px 12px; }
+entry { padding: 8px 0px; cursor: text; placeholder: "escriu per cercar aplicacions…"; placeholder-color: #aa9183; }
 message { padding: 8px 14px 0px 14px; }
-listview { lines: 8; scrollbar: false; padding: 10px 14px 14px 14px; spacing: 2px; fixed-height: false; }
-element { border-radius: 11px; padding: 7px 10px; spacing: 12px; }
-element selected { background-color: #8c4a26; text-color: #ffffff; }
+listview { lines: 8; scrollbar: false; padding: 10px 14px 14px 14px; spacing: 5px; fixed-height: false; }
+element { border-radius: 13px; padding: 7px 10px; spacing: 12px; border: 1px; border-color: transparent; }
+element selected { background-color: #4b4e27b3; border-color: #949157; text-color: #ffffff; }
 element-text { text-color: inherit; vertical-align: 0.5; }
 element-icon { size: 22px; }
 textbox { text-color: #f8e9dc; }

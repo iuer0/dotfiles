@@ -221,28 +221,25 @@ PanelWindow {
             WGithub { id: git; Layout.fillWidth: true }
         }
 
-        Component.onCompleted: St.deskItems = children.filter(c => c.key !== undefined && c.fullHeight !== undefined)
-
-        // the side panel while folded: a slim handle on the right edge
+        // el panell de control, plegat: una pestanya prima i horitzontal, tan ampla com el bloc de sessió i just a sota
         Frame {
-            visible: !desk.editing
-            x: canvas.width - 40; y: Math.round(canvas.height / 2 - 70); width: 30; height: 140; radius: 15
+            id: tab
+            visible: !desk.editing && St.sideK <= 0.001 && !St.ccOpen      // quan el panell neix, ell n'és el començament; amb el centre de notificacions obert, s'amaga (es veuria a través del vidre)
+            width: St.sessionW; height: 12; radius: 6      // tan ampla com el bloc de sessió, que és just a sobre
+            x: canvas.width - St.gridSide - width; y: St.gridHead      // just on comença el panell
             color: grip.pressed ? "#55ffffff" : grip.containsMouse ? Theme.c("#8c181310") : Theme.panel
-            Column {
-                anchors.centerIn: parent; spacing: 14
-                Ic { text: "󰅁"; size: 17; scale: grip.containsMouse ? 1.25 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
-                Ic { text: "󰍉"; size: 14; color: Theme.muted }
-                Ic { text: "󰘮"; size: 14; color: Theme.muted }
-            }
-            MouseArea { id: grip; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.openSide() }
+            Ic { anchors.centerIn: parent; text: St.side ? "󰅃" : "󰅀"; size: 12; scale: grip.containsMouse ? 1.25 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
+            MouseArea { id: grip; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.openSide() }
         }
+
+        Component.onCompleted: St.deskItems = children.filter(c => c.key !== undefined && c.fullHeight !== undefined)
     }
 
     Frame {
         id: column
         visible: desk.editing
         x: 10; y: 8; width: 308; height: parent.height - 16; radius: 26
-        color: "#eb000000"      // solid enough to read over the wallpaper
+        color: Theme.panel
         Flickable {
             anchors.fill: parent; anchors.margins: 12; clip: true; boundsBehavior: Flickable.StopAtBounds
             contentHeight: edit.implicitHeight

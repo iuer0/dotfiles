@@ -5,7 +5,7 @@ import QtQuick.Layouts
 SPage {
     id: p
     property var all: []
-    SCmd { command: ["sed", "-n", "/<<'L'$/,/^L$/{//!p}", St.rice + "/../scripts/ajuda.sh"]; onDone: t => p.all = t.trim().split("\n").map(l => l.split(/\s{2,}/)) }
+    SCmd { command: ["sed", "-n", "/<<'L'$/,/^L$/{//!p}", St.rice + "/../scripts/ajuda.sh"]; onDone: t => p.all = t.trim().split("\n").filter(l => l.trim() && !l.startsWith("## ")).map(l => l.split(/\s{2,}/)) }
     SField { id: q; hint: "cerca una drecera…" }
     Repeater {
         model: p.all.filter(r => r.join(" ").toLowerCase().includes(q.text.toLowerCase()))

@@ -26,7 +26,7 @@ Scope {
             y: Math.round((parent.height - full) / 2)
             readonly property int full: col.implicitHeight + 40
             width: 440; height: Math.round(46 + (full - 46) * k); clip: true
-            color: "#b3000000"
+            color: Theme.panel
             NumberAnimation { id: unfold; target: box; property: "k"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic }
             ColumnLayout {
                 id: col; x: 20; y: 20; width: parent.width - 40; spacing: 12; opacity: box.k

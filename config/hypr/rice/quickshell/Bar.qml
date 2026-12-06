@@ -98,7 +98,7 @@ PanelWindow {
     readonly property real middle: width - leftRow.width - sessionRow.width - 12
     Frame {
         x: leftRow.width + 6; width: bar.middle; height: parent.height; radius: 14
-        color: "#a6000000"
+        color: Theme.panel
         // l'hora, al centre de la pantalla sempre que hi càpiga
         RowLayout {
             id: clockBox
@@ -208,6 +208,7 @@ PanelWindow {
 
     RowLayout {
         id: sessionRow
+        onWidthChanged: St.sessionW = width
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 6
         Island {      // sessió: panell, notificacions i apagada
             Btn { id: bCtl; icon: "󰘮"; framed: true; on: St.side; onClicked: St.openSide() }

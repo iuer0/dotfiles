@@ -31,7 +31,7 @@ cava
 fastfetch
 nwg-look
 tela-circle-icon-theme-blue
-ttf-jetbrains-mono-nerd
+otf-geist-mono-nerd ttf-jetbrains-mono-nerd
 noto-fonts
 dolphin firefox
 xdg-desktop-portal-hyprland hyprshot satty

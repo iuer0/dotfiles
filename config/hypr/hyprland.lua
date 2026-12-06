@@ -101,7 +101,7 @@ hl.animation({ leaf = "layers",      enabled = true, speed = 3,  bezier = "crom"
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.5, bezier = "rebot", style = "slide" })
 hl.animation({ leaf = "border",      enabled = true, speed = 5,  bezier = "crom" })
 
-for _, ns in ipairs({ "qs-bar", "qs-dock", "qs-panel", "qs-side", "waybar", "rofi", "swaync-control-center", "swaync-notification-window" }) do
+for _, ns in ipairs({ "qs-bar", "qs-desk", "qs-dock", "qs-panel", "qs-side", "waybar", "rofi", "swaync-control-center", "swaync-notification-window" }) do
     hl.layer_rule({ name = "vidre-" .. ns, match = { namespace = ns }, blur = true, ignore_alpha = 0.2 })
 end
 
@@ -137,7 +137,7 @@ run(mod .. " + W", ui .. "walls")
 run(mod .. " + I", ui .. "settings")
 run(mod .. " + L", "hyprlock")
 run(mod .. " + N", "swaync-client -t -sw")
-run(mod .. " + SHIFT + V", "cliphist list | " .. rofi .. " -dmenu -p Porta-retalls | cliphist decode | wl-copy")
+run(mod .. " + SHIFT + V", ui:gsub("toggle $", "so menu; ") .. "cliphist list | " .. rofi .. [[ -dmenu -p 󰅌 -theme-str 'entry { placeholder: "cerca al porta-retalls…"; }' | cliphist decode | wl-copy; ]] .. ui:gsub("toggle $", "so menu-tanca"))
 -- captures: es desen a ~/Imatges/Captures i queden al porta-retalls
 -- Impr Pant obre l'editor (retallar, dibuixar, encerclar); amb Ctrl o Maj es fan directes
 local captura = rice .. "/bin/captura "
