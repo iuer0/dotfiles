@@ -233,6 +233,9 @@ hl.config({ misc = { vrr = 2 } })
 local jocs = "^(steam_app_.*|gamescope|deadlock|cs2)$"
 hl.window_rule({ name = "jocs", match = { class = jocs }, idle_inhibit = "focus", no_blur = true, opacity = "1.0 override 1.0 override 1.0 override" })
 
+-- diàlegs d'obrir i desar fitxers (portal GTK): centrats i prou grans perquè es vegin els botons
+hl.window_rule({ name = "triar-fitxers", match = { class = "^(xdg-desktop-portal-gtk)$" }, float = true, center = true, size = { 1000, 700 } })
+
 -- selector de compartir pantalla: finestra flotant, centrada i més petita
 hl.window_rule({ name = "compartir", match = { class = "^(hyprland-share-picker)$" }, float = true, center = true, size = { 760, 520 } })
 
