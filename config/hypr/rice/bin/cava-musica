@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Visualitzador amb cava només del reproductor de música (no de les trucades ni de la resta).
+
+    cava-musica NOM    NOM és l'aplicació del reproductor (per exemple "Spotify")
+
+Busca el flux d'àudio d'aquesta aplicació, el grava amb pw-record cap a una canonada i hi passa cava.
+"""
+import os, re, json, subprocess, sys, tempfile, time, signal
+
+import ctypes
+_libc = ctypes.CDLL(None, use_errno=True)
+
+
+def mor_amb_el_pare(sig=signal.SIGTERM):
+    """PR_SET_PDEATHSIG: si el pare mor (fins i tot amb SIGKILL, com quan es reinicia Quickshell), aquest procés rep sig"""
+    _libc.prctl(1, int(sig), 0, 0, 0)
+
+
+mor_amb_el_pare()            # aquest script mor amb Quickshell
+RICE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+nom = (sys.argv[1] if len(sys.argv) > 1 else "").lower()
+trucada = re.compile(r"discord|vesktop|webcord|legcord|webrtc|zoom|teams|voiceengine")
+
+
+def flux():
+    try:
+        dades = json.loads(subprocess.run(["pactl", "-f", "json", "list", "sink-inputs"], capture_output=True, text=True, timeout=5).stdout)
+    except Exception:
+        return None
+    for s in dades:
+        p = s.get("properties", {})
+        text = " ".join(str(p.get(k, "")) for k in ("application.name", "application.process.binary", "node.name", "media.name")).lower()
+        if nom and nom in text and not trucada.search(text) and p.get("object.serial"):
+            return str(p["object.serial"])
+    return None
+
+
+# el flux apareix quan comença la música: s'espera una estona
+serial = None
+for _ in range(20):
+    serial = flux()
+    if serial or not nom:
+        break
+    time.sleep(0.5)
+if not serial:
+    sys.exit(0)
+
+dir_ = tempfile.mkdtemp(prefix="cava-musica-", dir=os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
+fifo = dir_ + "/in"
+os.mkfifo(fifo)
+conf = open(RICE + "/quickshell/cava.conf").read().replace("[general]", "[general]", 1)
+conf += f"\n[input]\nmethod = fifo\nsource = {fifo}\nsample_rate = 44100\nsample_bits = 16\nchannels = 2\n"
+open(dir_ + "/cava.conf", "w").write(conf)
+
+rec = subprocess.Popen(["pw-record", "--target", serial, "--rate", "44100", "--format", "s16", "--channels", "2", "--raw", fifo],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=lambda: mor_amb_el_pare(signal.SIGKILL))
+cava = subprocess.Popen(["cava", "-p", dir_ + "/cava.conf"], preexec_fn=lambda: mor_amb_el_pare(signal.SIGKILL))   # i cava i pw-record amb aquest script
+
+
+def fi(*_):
+    for p in (cava, rec):
+        try: p.terminate()
+        except OSError: pass
+    try:
+        os.unlink(fifo); os.unlink(dir_ + "/cava.conf"); os.rmdir(dir_)
+    except OSError: pass
+    sys.exit(0)
+
+
+signal.signal(signal.SIGTERM, fi); signal.signal(signal.SIGINT, fi)
+cava.wait()
+fi()
