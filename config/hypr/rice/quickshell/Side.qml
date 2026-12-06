@@ -41,7 +41,8 @@ PanelWindow {
     readonly property real revW: St.sessionW + (width - St.sessionW) * Math.min(1, k * 1.25)
     readonly property real revH: Math.max(12, height * Math.max(0, (k - 0.05) / 0.95))
     // la fletxa de la pestanya, mentre encara es veu com a tal
-    Ic { z: 2; visible: opacity > 0 && !St.ccOpen; opacity: Math.max(0, 1 - k * 6); anchors.right: parent.right; anchors.rightMargin: (c.revW - width) / 2; y: 6 - height / 2; text: "󰅀"; size: 12 }
+    // només mentre el panell es mou: plegat, la pestanya (i la fletxa) són a l'escriptori, sota les finestres
+    Ic { z: 2; visible: opacity > 0 && c.shown && !St.ccOpen; opacity: Math.max(0, 1 - k * 6); anchors.right: parent.right; anchors.rightMargin: (c.revW - width) / 2; y: 6 - height / 2; text: "󰅀"; size: 12 }
     Frame {
         id: box
         // el marc creix i retalla (sense capes ni ombrejadors); el contingut té mida fixa, així no es torna a maquetar
