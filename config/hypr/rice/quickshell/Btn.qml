@@ -12,7 +12,7 @@ Rectangle {
     signal clicked(var mouse)
     signal scrolled(int dir)
     radius: height / 2
-    implicitWidth: Math.max(28, row.implicitWidth + (label ? 18 : 10)); implicitHeight: 28
+    implicitWidth: label ? Math.max(28, row.implicitWidth + 18) : 28; implicitHeight: 28      // només icona: una rodona
     color: m.pressed ? "#55ffffff" : on ? Theme.deep : m.containsMouse ? "#24ffffff" : framed ? Theme.card : "transparent"
     border.width: 1; border.color: m.containsMouse ? Theme.relief : on ? Theme.hot : framed ? Theme.line : "transparent"
     Behavior on color { ColorAnimation { duration: 140 } }
