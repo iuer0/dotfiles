@@ -21,7 +21,7 @@ Item {
     readonly property int tileSize: parent?.ts ?? 100
     readonly property int foldedHeight: tileSize
     readonly property real tileWidth: parent?.tile ? parent.tile(key).w : tileSize
-    readonly property int fullWidth: parent?.cw ?? 360
+    readonly property real fullWidth: parent?.cw ?? 360
     readonly property int targetHeight: folded ? foldedHeight : fullHeight
     // 0 plegat, 1 desplegat; cada columna comença una mica més tard que la de la seva esquerra
     property real p: folded ? 0 : 1
@@ -31,7 +31,16 @@ Item {
     readonly property bool away: St.covered && !editing
     property real fly: away ? 1 : 0
     Behavior on fly { SequentialAnimation { PauseAnimation { duration: w.wait * 0.6 } NumberAnimation { duration: 420; easing.type: Easing.InOutCubic } } }
-    opacity: Math.max(0, 1 - w.fly * 1.3)
+    // si un menú de la barra s'obre a sobre, el giny s'aparta (s'esvaeix) en lloc de quedar-hi trepitjat
+    readonly property bool shadowed: {
+        const r = St.popRect
+        if (!r || editing) return false
+        const ww = width * scale, hh = height * scale
+        return x < r.x + r.w + St.gridGap && x + ww > r.x - St.gridGap && y < r.y + r.h + St.gridGap && y + hh > r.y - St.gridGap
+    }
+    property real veil: shadowed ? 1 : 0
+    Behavior on veil { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+    opacity: Math.max(0, 1 - w.fly * 1.3) * (1 - veil)
     enabled: !away
     transform: [Scale { xScale: 1 - 0.75 * w.fly; yScale: 1 - 0.75 * w.fly },
         Translate { y: -w.fly * (w.y / Math.max(0.2, w.scale) + 34) }]

@@ -36,6 +36,9 @@ Singleton {
         { key: "procs", k: "wProcs", t: "processos", i: "󰍛" }, { key: "disks", k: "wDisks", t: "discs", i: "󰋊" },
         { key: "viz", k: "wViz", t: "visualitzador", i: "󰺢" }, { key: "github", k: "wGithub", t: "github", i: "󰊤" }]
     property real openX: -1       // screen x under which the open menu unfolds; -1 = centred
+    property var gridCols: []     // les columnes de ginys ({x, w}, pantalla): els menús s'hi alineen
+    property var popRect: null    // on és el menú obert ({x, y, w, h}, pantalla): els ginys de sota s'aparten
+    property var popOwner: null
     property var trayItem: null
     property int deskH: 0         // height of the desktop widgets, so the control panel can sit under them
     function openSide() { side = !side; if (side) open = "" }
@@ -238,6 +241,7 @@ Singleton {
         if (open) menuClose.stop()
         if (open && open !== "walls") sound(open === "settings" ? "edicio" : open === "power" ? "apagada" : "menu")      // el de fons el posa WallPicker
         if (open === "settings" || open === "walls" || open === "power") side = false
+        if (!open) { popRect = null; popOwner = null }      // cap menú obert: cap giny tapat
     }
     // en tancar, el mateix gest a la inversa; s'espera un instant per no sonar si només se salta d'un menú a un altre
     Timer { id: menuClose; interval: 60; onTriggered: if (!root.open) root.sound("menu-tanca") }
@@ -400,6 +404,24 @@ Singleton {
     // els fons també poden ser vídeos en bucle; el primer fotograma es desa a la memòria cau
     function isVideo(p) { return /\.(mp4|webm|mkv)$/i.test(p) }
     function poster(p) { return Quickshell.env("HOME") + "/.cache/crom-walls/" + p.replace(/\//g, "_") + ".jpg" }
+
+    // vidre fals: el fons ja desenfocat (bin/fons-vidre) que mostren els Frame en lloc del desenfocament d'Hyprland.
+    // Així la barra i els ginys no fan treballar la gràfica a cada fotograma. Si és un vídeo, el seu primer fotograma.
+    property string glassWall: ""
+    readonly property string glassSrc: cfg.wall && cfg.wall !== "live" ? cfg.wall : ""
+    readonly property int barReserve: 48       // l'espai que la barra es reserva a dalt (marge 8 + alçada 40)
+    onGlassSrcChanged: makeGlass()
+    function makeGlass() {
+        glassMake.running = false
+        if (!glassSrc) { glassWall = ""; return }
+        const sc = Quickshell.screens[0]
+        const k = sc?.devicePixelRatio ?? 1
+        glassMake.out = Quickshell.env("HOME") + "/.cache/crom-walls/vidre-" + glassSrc.replace(/\//g, "_") + ".jpg"
+        glassMake.command = [rice + "/bin/fons-vidre", glassSrc, glassMake.out, String(Math.round((sc?.width ?? 1920) * k)), String(Math.round((sc?.height ?? 1080) * k))]
+        glassMake.running = true
+    }
+    Process { id: glassMake; property string out: ""; onExited: code => { if (code === 0) root.glassWall = "file://" + out } }
+    Timer { running: true; interval: 1500; onTriggered: if (!root.glassWall) root.makeGlass() }      // a l'arrencada, quan ja s'ha llegit el fons desat
     function applyWall() {
         if (!cfg.wall || cfg.wall === "live") setWall(defaultWall)
         run("pkill -x fons; pkill -x hyprpaper; true")

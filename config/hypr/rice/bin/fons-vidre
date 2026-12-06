@@ -1,0 +1,23 @@
+#!/bin/sh
+# Vidre fals: el fons de pantalla ja desenfocat, perquè la barra, els ginys i els menús de Quickshell
+# en mostrin el tros que tenen darrere sense que Hyprland hagi de desenfocar res a cada fotograma.
+#
+#   fons-vidre ORIGEN DESTÍ AMPLADA ALÇADA
+#
+# ORIGEN és la foto del fons o, si és un vídeo, el seu primer fotograma (el mateix que fa fons-poster).
+# Es retalla com el fons (omplint la pantalla, centrat) i s'hi aplica el mateix que feia Hyprland
+# (decoration.blur): desenfocament, brillantor 0.70 i una mica més de saturació (vibrancy 0.2).
+# Només es refà si el destí no hi és o l'origen és més nou.
+
+SIGMA=12         # el desenfocament, en píxels reals de la pantalla (equival a blur size 3, passes 2)
+LLUM=0.62        # decoration.blur.brightness
+SAT=1.12         # decoration.blur.vibrancy, aproximat
+
+[ $# -eq 4 ] || { echo "ús: fons-vidre ORIGEN DESTÍ AMPLADA ALÇADA" >&2; exit 2; }
+src=$1 dst=$2 w=$3 h=$4
+[ -s "$dst" ] && [ ! "$src" -nt "$dst" ] && exit 0
+mkdir -p "$(dirname "$dst")"
+tmp="$dst.tmp.jpg"
+ffmpeg -y -loglevel error -i "$src" -frames:v 1 \
+    -vf "scale=$w:$h:force_original_aspect_ratio=increase:flags=lanczos,crop=$w:$h,gblur=sigma=$SIGMA:steps=3,eq=saturation=$SAT,colorchannelmixer=rr=$LLUM:gg=$LLUM:bb=$LLUM" \
+    -q:v 3 "$tmp" && mv -f "$tmp" "$dst"

@@ -101,7 +101,8 @@ hl.animation({ leaf = "layers",      enabled = true, speed = 3,  bezier = "crom"
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.5, bezier = "rebot", style = "slide" })
 hl.animation({ leaf = "border",      enabled = true, speed = 5,  bezier = "crom" })
 
-for _, ns in ipairs({ "qs-bar", "qs-desk", "qs-dock", "qs-panel", "qs-side", "waybar", "rofi", "swaync-control-center", "swaync-notification-window" }) do
+-- Quickshell (qs-*) porta el seu propi vidre fals (Vidre.qml: el fons ja desenfocat), així la gràfica no el refà a cada fotograma
+for _, ns in ipairs({ "waybar", "rofi", "swaync-control-center", "swaync-notification-window" }) do
     hl.layer_rule({ name = "vidre-" .. ns, match = { namespace = ns }, blur = true, ignore_alpha = 0.2 })
 end
 

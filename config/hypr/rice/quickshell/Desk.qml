@@ -26,12 +26,14 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: 180 } }
         Keys.onEscapePressed: St.open = ""
         // the grid: the same gap everywhere
-        readonly property int cw: 360
+        readonly property int cw0: 360      // amplada de disseny d'un giny; l'amplada real (cw) l'eixampla perquè les columnes omplin la fila
         // graella plena: les columnes triades (4, 5 o 6) omplen l'amplada fins al lloc del panell de control, amb qualsevol resolució o escala.
         // Només si una columna no hi cabés d'alt s'encongeix tot, i les columnes es reparteixen l'amplada.
         readonly property int n: Math.max(4, Math.min(6, St.cfg.ncols))
         readonly property real room: width - 2 * side - St.panelW - gap      // la resta és del panell de control: allà no hi van ginys
-        readonly property real zoom: Math.max(0.15, Math.min((room - (n - 1) * gap) / (n * cw), fitTall))
+        readonly property real zoom: Math.max(0.15, Math.min((room - (n - 1) * gap) / (n * cw0), fitTall))
+        // si l'alçada obliga a encongir, els ginys s'eixamplen (no s'escampen): així l'espai entre columnes és sempre gap
+        readonly property real cw: (room - (n - 1) * gap) / (n * zoom)
         readonly property real fitTall: Math.min(...cols.map(col => { const u = units(col); return u.n ? (height - head - side - (u.n - 1) * gap) / u.h : 99 }))
         // quants ginys visibles té una columna i quina alçada sumen sense escalar
         function units(col) {
@@ -43,7 +45,9 @@ PanelWindow {
         readonly property int gap: St.gridGap
         readonly property int side: St.gridSide
         readonly property int head: St.gridHead
-        function colX(c) { return side + c * (room - zw) / (n - 1) }
+        function colX(c) { return side + c * (zw + gap) }
+        // les columnes, en coordenades de pantalla: els menús que s'obren de la barra s'hi alineen
+        Binding { target: St; property: "gridCols"; value: Array.from({ length: canvas.n }, (x, c) => ({ x: canvas.colX(c), w: canvas.zw })) }
         // la distribució desada, més els ginys nous que encara no hi surten (a la seva columna per defecte)
         readonly property var cols: {
             const cols = Array.from({ length: n }, (x, i) => Array.from(St.cfg.cols[i] ?? []))
