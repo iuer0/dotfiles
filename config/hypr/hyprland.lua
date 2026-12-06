@@ -79,7 +79,7 @@ hl.config({
         active_opacity     = 1.0,
         inactive_opacity   = 1.0,
         fullscreen_opacity = 1.0,
-        blur   = { enabled = true, size = 6, passes = 3, noise = 0.0, contrast = 1.0, brightness = 0.70, vibrancy = 0.2, popups = true },
+        blur   = { enabled = true, size = 3, passes = 2, noise = 0.0, contrast = 1.0, brightness = 0.70, vibrancy = 0.2, popups = true },
         shadow = { enabled = true, range = 24, render_power = 3, color = "rgba(0a0706cc)" },
     },
     animations = { enabled = true },
@@ -112,6 +112,8 @@ hl.layer_rule({ name = "panell-pergami", match = { namespace = "qs-side" }, no_a
 
 -- el terminal ja porta la seva transparència (només el fons, el text queda nítid)
 hl.window_rule({ name = "kitty-nitid", match = { class = "^(kitty)$" }, opacity = "1.0 override 0.95 override 1.0 override" })
+-- Spotify de vidre: es veu el fons desenfocat a través de la finestra
+hl.window_rule({ name = "spotify-vidre", match = { class = "^([Ss]potify)$" }, opacity = "0.86 override 0.80 override 1.0 override" })
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 

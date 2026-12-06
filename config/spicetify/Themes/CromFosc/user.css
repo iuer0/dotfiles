@@ -41,8 +41,8 @@ button[aria-checked="true"] [data-encore-id="chipInnerComponent"], button[aria-s
 .playback-bar, .volume-bar { --progress-bar-height: 8px; --progress-bar-radius: 8px; --fg-color: #f8e9dc; --is-active-fg-color: #ffffff; --bg-color: rgba(255,255,255,.14); }
 .progress-bar__slider, .x-progressBar-sliderArea + button { width: 7px !important; height: 18px !important; border-radius: 4px !important; background: #fff !important; }
 
-/* ---------- com l'escriptori: el fons del llac desenfocat i, al damunt, vidre negre ---------- */
-body { background: linear-gradient(rgba(10,7,5,.22), rgba(10,7,5,.45)), url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7") center / cover fixed #0a0705 !important; }
+/* ---------- com l'escriptori: vidre negre sobre el fons, sense imatge pròpia ---------- */
+body { background: #080a07 !important; }   /* sense imatge: el vidre el fa Hyprland (transparència + desenfocament de la finestra) */
 #main, #main > div, #main > div > div, #main > div > div > div, .Root, .Root__top-container { background: transparent !important; }
 #global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, #Desktop_PanelContainer_Id, [data-testid="now-playing-bar"] {
   background: rgba(0,0,0,.52) !important;

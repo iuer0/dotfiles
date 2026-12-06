@@ -49,7 +49,7 @@ PanelWindow {
         PauseAnimation { duration: 150 }
         PropertyAction { target: wipe; property: "width"; value: 0 }
     }
-    // el vídeo va a sobre de la seva imatge fixa i comença quan acaba la transició; es pausa a pantalla completa
+    // el vídeo va a sobre de la seva imatge fixa i comença quan acaba la transició; es pausa quan hi ha alguna finestra a l'escriptori (estalvia la gràfica: si no, Hyprland repinta el vidre a cada fotograma)
     Loader {
         anchors.fill: parent
         active: win.video && win.wanted !== "" && win.shown === win.wanted
@@ -58,7 +58,7 @@ PanelWindow {
             fillMode: VideoOutput.PreserveAspectCrop
             opacity: player.position > 0 ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 400 } }
-            readonly property bool covered: (Hyprland.focusedWorkspace?.hasFullscreen ?? false)      // abans també es pausava mentre el panell es movia (St.sideMoving): feia veure el fons aturat
+            readonly property bool covered: St.covered || (Hyprland.focusedWorkspace?.hasFullscreen ?? false)      // abans també es pausava mentre el panell es movia (St.sideMoving): feia veure el fons aturat
             onCoveredChanged: covered ? player.pause() : player.play()
             MediaPlayer {
                 id: player
