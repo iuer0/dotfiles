@@ -23,7 +23,7 @@ ColumnLayout {
             id: input
             anchors.fill: parent; anchors.leftMargin: 38; anchors.rightMargin: 44
             verticalAlignment: TextInput.AlignVCenter; clip: true; focus: true
-            color: Theme.text; font.family: Theme.font; font.pixelSize: 14
+            color: Theme.text; font.family: Theme.sans; font.pixelSize: 14
             onTextChanged: list.currentIndex = 0
             onAccepted: if (apps.searching) apps.launch(apps.results[list.currentIndex])
             Keys.onEscapePressed: if (apps.searching || apps.browse) apps.reset(); else St.side = false

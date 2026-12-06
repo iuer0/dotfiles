@@ -46,6 +46,12 @@ a 2560×1600 display. Other hardware will need some tweaking.
 sudo pacman -S --needed - < packages.txt
 ```
 
+The interface font, Geist, comes from the AUR (Geist Mono, for the terminal and code, is in `packages.txt`):
+
+```bash
+paru -S otf-geist
+```
+
 ```bash
 ./install.sh
 ```

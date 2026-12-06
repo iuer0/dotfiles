@@ -32,7 +32,7 @@ Glass {
             id: q
             anchors.fill: parent; anchors.leftMargin: 40; anchors.rightMargin: 16
             verticalAlignment: TextInput.AlignVCenter; clip: true; focus: true
-            color: Theme.text; font.family: Theme.font; font.pixelSize: 14
+            color: Theme.text; font.family: Theme.sans; font.pixelSize: 14
             Keys.onEscapePressed: if (text) text = ""; else St.open = ""
         }
     }

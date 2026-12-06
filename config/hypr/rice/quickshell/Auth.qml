@@ -47,7 +47,7 @@ Scope {
                         anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
                         verticalAlignment: TextInput.AlignVCenter; clip: true; focus: true
                         echoMode: win.flow?.responseVisible ? TextInput.Normal : TextInput.Password
-                        color: Theme.text; font.family: Theme.font; font.pixelSize: 14
+                        color: Theme.text; font.family: Theme.sans; font.pixelSize: 14
                         onAccepted: win.send()
                         Keys.onEscapePressed: win.cancel()
                     }

@@ -1,6 +1,6 @@
 /* CromFosc — Spotify amb l'aspecte dels menús de l'escriptori */
 :root { --cf-rim: rgba(255,255,255,.82); --cf-soft: rgba(255,211,173,.16); --cf-card: rgba(255,211,173,.07); --cf-deep: #8c4a26; --cf-hot: #f2a66b; }
-#main, #main *, [data-tippy-root] * { font-family: 'JetBrainsMono Nerd Font', 'JetBrains Mono', monospace !important; }
+#main, #main *, [data-tippy-root] * { font-family: 'Geist', 'GeistMono Nerd Font', sans-serif !important; }
 
 /* panells arrodonits amb vora clara, com la barra de dalt (aquesta versió de Spotify els marca amb identificadors) */
 #global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, #Desktop_PanelContainer_Id, [data-testid="now-playing-bar"] {

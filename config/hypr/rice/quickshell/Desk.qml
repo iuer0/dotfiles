@@ -292,7 +292,7 @@ PanelWindow {
                         Layout.fillWidth: true; implicitHeight: 32; radius: 16; color: "#8c000000"; border.width: 1; border.color: city.activeFocus ? Theme.relief : Theme.line
                         TextInput {
                             id: city; anchors.fill: parent; anchors.margins: 8; clip: true
-                            color: Theme.text; font.family: Theme.font; font.pixelSize: 13; text: St.cfg.city
+                            color: Theme.text; font.family: Theme.sans; font.pixelSize: 13; text: St.cfg.city
                             onAccepted: { St.cfg.city = text.trim(); St.refreshWeather() }
                             Keys.onEscapePressed: St.open = ""
                         }

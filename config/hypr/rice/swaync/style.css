@@ -21,7 +21,7 @@
   --font-size-body: 12px;
   --notification-shadow: none;
 }
-* { font-family: "GeistMono Nerd Font", "Noto Sans"; text-shadow: none; outline: none; }
+* { font-family: "Geist", "GeistMono Nerd Font"; text-shadow: none; outline: none; }
 
 .control-center, .notification-row .notification-background .notification {
   border: var(--border); border-radius: 18px;

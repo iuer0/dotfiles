@@ -34,7 +34,7 @@ large = 45
 opacity = 40
 
 [font]
-family = "GeistMono Nerd Font"
+family = "Geist"
 style = "Bold"
 
 # colors per a la feina de classe: vermell, groc, verd, blau, lila, blanc i negre (tecles 1-7)

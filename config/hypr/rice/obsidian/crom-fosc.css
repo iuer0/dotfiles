@@ -50,7 +50,7 @@ body { --radius-s: 8px; --radius-m: 13px; --radius-l: 18px; --button-radius: 999
 
 /* la lletra de l'escriptori a tot Obsidian */
 body {
-  --font-interface-theme: 'GeistMono Nerd Font';
-  --font-text-theme: 'GeistMono Nerd Font';
+  --font-interface-theme: 'Geist';
+  --font-text-theme: 'Geist';
   --font-monospace-theme: 'GeistMono Nerd Font';
 }

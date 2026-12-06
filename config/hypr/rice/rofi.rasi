@@ -4,7 +4,7 @@ configuration {
     display-drun: "󰀻";
     drun-display-format: "{name}";
 }
-* { font: "GeistMono Nerd Font 12"; background-color: transparent; text-color: #f8e9dc; }
+* { font: "Geist 12"; background-color: transparent; text-color: #f8e9dc; }
 window { width: 600px; background-color: #00000073; border: 2px; border-color: #ffffffd9; border-radius: 18px; padding: 2px; }
 mainbox { border: 1px; border-color: #ffffff2e; border-radius: 15px; spacing: 0px; children: [ header, message, listview ]; }
 header { orientation: vertical; expand: false; padding: 14px; border-radius: 14px 14px 0px 0px; background-image: url("@HOME@/.config/hypr/rice/rofi-header.png", width); children: [ spacer, inputbar ]; }

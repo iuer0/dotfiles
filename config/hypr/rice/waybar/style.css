@@ -1,4 +1,4 @@
-* { font-family: "GeistMono Nerd Font", "Noto Sans"; font-size: 13px; min-height: 0; border: none; border-radius: 0; box-shadow: none; text-shadow: none; }
+* { font-family: "Geist", "GeistMono Nerd Font"; font-size: 13px; min-height: 0; border: none; border-radius: 0; box-shadow: none; text-shadow: none; }
 window#waybar { background: transparent; color: #f8e9dc; }
 .modules-left, .modules-center, .modules-right { background: rgba(9, 6, 5, 0.84); border: 1px solid rgba(255, 211, 173, 0.14); }
 .modules-center { border-top: 2px solid #f2a66b; }
