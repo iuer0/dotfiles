@@ -27,7 +27,7 @@ PanelWindow {
     visible: St.open === name
     WlrLayershell.namespace: "qs-panel"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: !visible ? WlrKeyboardFocus.None : typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: !visible || St.selecting ? WlrKeyboardFocus.None : typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
     anchors { top: true; left: true }
     margins {
         // never lower than what still fits on the screen

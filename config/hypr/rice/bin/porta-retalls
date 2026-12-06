@@ -4,29 +4,31 @@
 #   porta-retalls [opcions de rofi…]   obre el menú; el que triïs torna al porta-retalls
 #   porta-retalls llista [N]           les N últimes línies de cliphist (per al giny), amb les miniatures fetes
 #
-# Les miniatures (192 px, PNG) es desen a ~/.cache/crom-clip/<id>; les dels retalls esborrats se'n van.
+# Les miniatures (192 px, PNG) es desen a ~/.cache/crom-clip/<id> i la imatge sencera a ~/.cache/crom-clip/sencera/<id>.<ext>
+# (la que s'arrossega des del menú de Quickshell); les dels retalls esborrats se'n van.
 
 RICE=$(dirname "$(dirname "$(realpath "$0")")")
 D="${XDG_CACHE_HOME:-$HOME/.cache}/crom-clip"
 TAB=$(printf '\t')
-mkdir -p "$D"
+mkdir -p "$D/sencera"
 
-# fa la miniatura de la línia $1 si encara no hi és
+# fa la miniatura i la còpia sencera de la línia $1 si encara no hi són
 miniatura() {
     id=${1%%"$TAB"*}; f="$D/$id"
-    [ -s "$f" ] && return
-    tmp=$(mktemp "$D/.XXXXXX") || return
-    printf '%s' "$1" | cliphist decode > "$tmp" 2>/dev/null &&
-        vipsthumbnail "$tmp" -s 192 -o "$f.png" >/dev/null 2>&1 && mv -f "$f.png" "$f"
-    rm -f "$tmp"
+    ext=$(printf '%s' "$1" | sed -E 's/.* ([a-z]+) [0-9]+x[0-9]+ \]\]$/\1/; s/^jpeg$/jpg/')
+    gran="$D/sencera/$id.$ext"
+    [ -s "$f" ] && [ -s "$gran" ] && return
+    printf '%s' "$1" | cliphist decode > "$gran.tmp" 2>/dev/null && mv -f "$gran.tmp" "$gran" || { rm -f "$gran.tmp"; return; }
+    [ -s "$f" ] || { vipsthumbnail "$gran" -s 192 -o "$f.png" >/dev/null 2>&1 && mv -f "$f.png" "$f"; }
 }
 
 # treu les miniatures de retalls que ja no hi són
 neteja() {
     ids=$(printf '%s\n' "$1" | cut -f1)
-    for f in "$D"/*; do
-        [ -e "$f" ] || continue
-        printf '%s\n' "$ids" | grep -qx "${f##*/}" || rm -f "$f"
+    for f in "$D"/* "$D"/sencera/*; do
+        [ -f "$f" ] || continue
+        n=${f##*/}; n=${n%%.*}
+        printf '%s\n' "$ids" | grep -qx "$n" || rm -f "$f"
     done
 }
 

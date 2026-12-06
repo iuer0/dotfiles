@@ -6,9 +6,12 @@ dir="$HOME/Imatges/Captures"
 mkdir -p "$dir"
 # el so de l'obturador el fa l'escriptori, si els efectes estan activats
 so() { qs -p "$rice/quickshell" ipc call ui so captura >/dev/null 2>&1; true; }
+# mentre es tria la regió o la finestra, el panell i els menús oberts deixen el teclat (Esc cancel·la) però surten a la captura
+tria() { qs -p "$rice/quickshell" ipc call ui tria "$1" >/dev/null 2>&1; true; }
+tria_i() { tria true; trap 'tria false' EXIT; trap 'exit 1' INT TERM HUP; hyprshot -o "$dir" -m "$1" && so; }
 case "${1:-editar}" in
-    regio)    hyprshot -o "$dir" -m region && so; exit ;;
-    finestra) hyprshot -o "$dir" -m window && so; exit ;;
+    regio)    tria_i region; exit ;;
+    finestra) tria_i window; exit ;;
     pantalla) hyprshot -o "$dir" -m output && so; exit ;;
     editar)   ;;
     *)        echo "ús: captura editar [segons] | regio | finestra | pantalla" >&2; exit 2 ;;
@@ -16,8 +19,16 @@ esac
 pgrep -x satty >/dev/null && exit 0
 [ -n "$2" ] && sleep "$2"
 tmp=$(mktemp --suffix=.ppm "${XDG_RUNTIME_DIR:-/tmp}/captura.XXXXXX") || exit 1
-trap 'rm -f "$tmp"' EXIT INT TERM
+trap 'rm -f "$tmp"' EXIT
+trap 'exit 1' INT TERM HUP
 output=$(hyprctl monitors -j | python3 -I -c 'import json, sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))') || exit 1
 grim -o "$output" -t ppm "$tmp" || exit 1
 so
+# ja és a la captura el que hi havia obert; ara fora de davant tot el que prendria el teclat a l'editor:
+# els menús i el panell de Quickshell (en mode captura no se'n poden obrir fins que es tanqui) i rofi
+ui() { qs -p "$rice/quickshell" ipc call ui captura "$1" >/dev/null 2>&1; true; }
+trap 'rm -f "$tmp"; ui false' EXIT
+trap 'exit 1' INT TERM HUP
+ui true
+pkill -x rofi 2>/dev/null
 XDG_CONFIG_HOME="$rice/xdg" ADW_DEBUG_COLOR_SCHEME=prefer-dark satty --filename "$tmp"

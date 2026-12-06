@@ -14,6 +14,20 @@ Scope {
         Fader { Layout.fillWidth: true; visible: St.playerHasVol; icon: St.playerMuted ? "󰝟" : "󰝚"; value: St.playerVol; onMoved: v => St.setPlayerVol(v); onIconClicked: St.mutePlayer() }
     }
 
+    // porta-retalls (Super+Shift+V): cerca, miniatures, clic copia; les imatges s'arrosseguen a qualsevol aplicació
+    // ocupa el lloc del panell de control (a la dreta, d'alt a baix), que es tanca si era obert
+    Glass { id: clipMenu; name: "clip"; title: "porta-retalls"; barWindow: panels.barWindow; typing: true
+        w: St.panelW
+        fixedX: (screen?.width ?? 1920) - St.gridSide - St.panelW
+        fixedY: St.gridHead - St.barReserve
+        readonly property real tall: (screen?.height ?? 1080) - St.gridHead - St.gridSide
+        onVisibleChanged: if (visible) { cq.text = ""; Qt.callLater(cq.focusIn) }
+        SField { id: cq; hint: "cerca al porta-retalls…"; handleEscape: true
+            onEscaped: if (text) text = ""; else St.open = ""
+            onAccepted: if (cl.shown.length) cl.copy(cl.shown[0]) }
+        Clip { id: cl; Layout.fillWidth: true; Layout.preferredHeight: clipMenu.tall - 52 - cq.implicitHeight - 10; limit: 40; titled: false; closeOnCopy: true; query: cq.text }
+    }
+
     Glass { name: "weather"; title: "temps"; barWindow: panels.barWindow
         Weather { Layout.fillWidth: true }
     }

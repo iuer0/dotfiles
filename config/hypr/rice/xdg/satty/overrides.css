@@ -1,15 +1,67 @@
-/* el mateix vidre fosc amb relleu blanc que la barra i els menús */
+/* l'editor de captures amb l'aspecte dels menús de Quickshell (Frame.qml): negre translúcid, relleu blanc,
+   un filet interior i les cantonades del mateix radi (Theme.r = 18). Satty no desenfoca, per això és més opac. */
 .outer_box, .inner_box { background-color: #100c0a; }
-.toolbar { color: #f8e9dc; background-color: rgba(16, 12, 10, 0.92); padding: 6px 10px; }
+
+.toolbar {
+    color: #f8e9dc;
+    background-color: rgba(16, 12, 10, 0.86);
+    padding: 6px 8px;
+    border-spacing: 2px;
+}
 .overlay .toolbar-top, .overlay .toolbar-bottom,
 .outer_box .toolbar-top, .outer_box .toolbar-bottom {
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    border-radius: 20px;
-    margin: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.45);
 }
-.toolbar button { color: #f8e9dc; border-radius: 12px; border: 1px solid transparent; min-width: 34px; min-height: 34px; }
-.toolbar button:hover { background-color: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.85); }
-.toolbar button:checked, .toolbar button:active, button.editing { color: #f8e9dc; background-color: #8c4a26; border-color: #f2a66b; }
-.toolbar spinbutton, .toolbar entry { color: #f8e9dc; border-radius: 12px; }
-.toast, toast { color: #f8e9dc; background-color: rgba(16, 12, 10, 0.92); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 14px; }
-tooltip { background-color: rgba(16, 12, 10, 0.95); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 10px; }
+/* la de dalt, a sota d'on hi ha la barra (que surt congelada a la captura), alineada amb els ginys (St.gridHead) */
+.overlay .toolbar-top, .outer_box .toolbar-top { margin: 64px 16px 0 16px; }
+.overlay .toolbar-bottom, .outer_box .toolbar-bottom { margin: 0 16px 16px 16px; }
+/* mentre els canvis d'estil van a l'anotació seleccionada: el filet de dalt en l'accent */
+.toolbar-bottom.styling-selection { border-top-color: #f2a66b; }
+
+.toolbar separator { background-color: rgba(255, 255, 255, 0.16); min-width: 1px; margin: 8px 6px; }
+
+.toolbar button {
+    color: #f8e9dc;
+    background: none;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    box-shadow: none;
+    min-width: 36px; min-height: 36px;
+    padding: 0;
+    transition: background-color 120ms, border-color 120ms;
+}
+.toolbar button:hover { background-color: rgba(255, 255, 255, 0.10); }
+.toolbar button:active { background-color: rgba(255, 255, 255, 0.16); }
+.toolbar button:checked, button.editing { color: #f8e9dc; background-color: #8c4a26; border-color: #f2a66b; }
+.toolbar button:disabled { color: rgba(248, 233, 220, 0.35); }
+image.grouped-tools-menu-indicator-hover { color: #f2a66b; }
+
+.toolbar spinbutton, .toolbar entry { color: #f8e9dc; background: none; box-shadow: none; border: none; border-radius: 12px; }
+.toolbar label { font-weight: 600; }
+
+popover > contents, popover.menu > contents {
+    color: #f8e9dc;
+    background-color: rgba(16, 12, 10, 0.96);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    padding: 6px;
+}
+popover > arrow { background-color: rgba(16, 12, 10, 0.96); border-color: rgba(255, 255, 255, 0.85); }
+popover button { border-radius: 10px; }
+popover button:hover { background-color: rgba(255, 255, 255, 0.10); }
+
+.toast, toast {
+    color: #f8e9dc;
+    background-color: rgba(16, 12, 10, 0.92);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    padding: 8px 16px;
+}
+tooltip, tooltip.background {
+    color: #f8e9dc;
+    background-color: rgba(16, 12, 10, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 10px;
+}

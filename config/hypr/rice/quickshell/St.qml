@@ -41,8 +41,19 @@ Singleton {
     property var popOwner: null
     property var trayItem: null
     property int deskH: 0         // height of the desktop widgets, so the control panel can sit under them
-    function openSide() { side = !side; if (side) open = "" }
+    function openSide() { if (capturing) return; side = !side; if (side) open = "" }
+    // l'editor de captures (bin/captura) és obert: res de menús ni panell a sobre, que li prendrien el teclat.
+    // En acabar, el panell torna si hi era.
+    property bool capturing: false
+    property bool sideBeforeCapture: false
+    // s'està triant una regió o finestra per capturar (hyprshot): el que hi ha obert es queda, però sense prendre el teclat
+    property bool selecting: false
+    onCapturingChanged: {
+        if (capturing) { sideBeforeCapture = side; open = ""; side = false; unfold = false }
+        else if (sideBeforeCapture) { sideBeforeCapture = false; side = true }
+    }
     function toggle(n, x) {
+        if (capturing && n !== "updates") return
         if (n === "updates") { counter.running = true; return }
         if (n === "ginys") { unfold = !unfold; return }
         if (n === "ajustos") { Aj.open = !Aj.open; return }
@@ -241,7 +252,7 @@ Singleton {
         openBefore = open
         if (open) menuClose.stop()
         if (open && open !== "walls") sound(open === "settings" ? "edicio" : open === "power" ? "apagada" : "menu")      // el de fons el posa WallPicker
-        if (open === "settings" || open === "walls" || open === "power") side = false
+        if (open === "settings" || open === "walls" || open === "power" || open === "clip") side = false
         if (!open) { popRect = null; popOwner = null }      // cap menú obert: cap giny tapat
     }
     // en tancar, el mateix gest a la inversa; s'espera un instant per no sonar si només se salta d'un menú a un altre
@@ -251,7 +262,7 @@ Singleton {
         // amb el panell obert, els avisos ja surten a la seva llista: res de finestretes a sobre
         run(side ? "swaync-client -Ia qs-panell; swaync-client --hide-all; swaync-client -cp" : "swaync-client -Ir qs-panell")
         // si es plega perquè s'obre una altra cosa, ja sona aquella
-        if (!["settings", "walls", "power"].includes(open)) panelSound.restart()
+        if (!capturing && !["settings", "walls", "power"].includes(open)) panelSound.restart()      // en capturar ja sona l'obturador
     }
     // el so es dóna només quan el gest s'ha aturat: si es plega i desplega de pressa no s'amunteguen processos
     Timer { id: panelSound; interval: 45; onTriggered: if (!["settings", "walls", "power"].includes(root.open)) root.sound(root.side ? "panell-obre" : "panell-tanca") }

@@ -18,7 +18,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     // sota demanda: agafa el teclat en obrir-se, però es pot continuar treballant a les finestres
     // mentre és obert el teclat és del panell, encara que el ratolí sigui fora (Esc o Super+Tab el tanquen)
-    WlrLayershell.keyboardFocus: St.side ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: St.side && !St.selecting ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None      // en triar una regió de captura, el teclat és per a slurp
     anchors { top: true; bottom: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     margins { top: St.gridHead; bottom: St.gridSide; right: St.gridSide }
@@ -116,7 +116,7 @@ PanelWindow {
                     spacing: 6
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰆞"; onClicked: c.later("'" + St.rice + "/bin/captura' editar") }
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰈊"; onClicked: c.later("hyprpicker -a") }
-                    Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰅎"; onClicked: c.later("'" + St.rice + "/bin/porta-retalls' -p Porta-retalls") }
+                    Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰅎"; onClicked: c.later("qs -p '" + St.rice + "/quickshell' ipc call ui toggle clip") }
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰏘"; onClicked: St.open = "walls" }
                     Btn { Layout.fillWidth: true; framed: true; implicitHeight: 34; icon: "󰌾"; onClicked: { St.side = false; St.run("loginctl lock-session") } }
                 }

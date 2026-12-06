@@ -140,7 +140,8 @@ run(mod .. " + W", ui .. "walls")
 run(mod .. " + I", ui .. "settings")
 run(mod .. " + L", "hyprlock")
 run(mod .. " + N", "swaync-client -t -sw")
-run(mod .. " + SHIFT + V", ui:gsub("toggle $", "so menu; ") .. rice .. [[/bin/porta-retalls -p 󰅌 -theme-str 'entry { placeholder: "cerca al porta-retalls…"; }'; ]] .. ui:gsub("toggle $", "so menu-tanca"))
+-- porta-retalls: el menú de Quickshell (cerca, miniatures, arrossegar imatges); bin/porta-retalls encara l'obre amb rofi
+run(mod .. " + SHIFT + V", ui .. "clip")
 -- captures: es desen a ~/Imatges/Captures i queden al porta-retalls
 -- Impr Pant obre l'editor (retallar, dibuixar, encerclar); amb Ctrl o Maj es fan directes
 local captura = rice .. "/bin/captura "
