@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
-// historial del porta-retalls (cliphist): clic = torna a copiar, creu = treu
+// historial del porta-retalls (cliphist): clic = torna a copiar, creu = treu; les imatges es veuen en miniatura
 ColumnLayout {
     id: c
     spacing: 6
@@ -12,12 +12,20 @@ ColumnLayout {
     readonly property bool hide: St.cfg.clipHide
     function refresh() { list.running = false; list.running = true }
     function act(script, line) { Quickshell.execDetached(["sh", "-c", script, "clip", line]); soon.restart() }
+    readonly property string thumbs: Quickshell.env("HOME") + "/.cache/crom-clip"
+    function isImage(line) { return line.indexOf("\t[[ binary data ") > 0 }
+    function thumb(line) { return "file://" + thumbs + "/" + line.slice(0, line.indexOf("\t")) }
     function label(line) {
         const t = line.slice(line.indexOf("\t") + 1)
         const img = t.match(/^\[\[ binary data (.+?) (\w+) (\d+x\d+) \]\]$/)
-        return img ? "󰋩  imatge " + img[3].replace("x", "×") + " · " + img[1] : t
+        return img ? "imatge " + img[3].replace("x", "×") + " · " + img[1] : t
     }
-    Process { id: list; command: ["sh", "-c", "cliphist list | head -n 12"]; stdout: StdioCollector { onStreamFinished: c.items = text.split("\n").filter(x => x) } }
+    // bin/porta-retalls fa les miniatures de les imatges a ~/.cache/crom-clip/<id> i esborra les velles
+    Process {
+        id: list
+        command: [St.rice + "/bin/porta-retalls", "llista", "12"]
+        stdout: StdioCollector { onStreamFinished: c.items = text.split("\n").filter(x => x) }
+    }
     // wl-paste avisa de cada còpia; s'espera un moment perquè cliphist l'hagi desada
     Process { running: c.visible; command: ["wl-paste", "--watch", "echo", "copiat"]; stdout: SplitParser { onRead: soon.restart() } }
     Timer { id: soon; interval: 350; onTriggered: c.refresh() }
@@ -39,11 +47,24 @@ ColumnLayout {
         delegate: Rectangle {
             id: card
             required property string modelData
-            width: view.width; height: 34; radius: 13
+            readonly property bool img: c.isImage(modelData)
+            width: view.width; height: img ? 76 : 34; radius: 13
             Behavior on color { ColorAnimation { duration: 140 } }
             color: m.pressed ? "#55ffffff" : m.containsMouse ? "#24ffffff" : Theme.card; border.width: 1; border.color: c.copied === modelData ? Theme.hot : m.containsMouse ? Theme.relief : Theme.line
+            // miniatura: amagada també quan el porta-retalls està en mode privat
+            Rectangle {
+                id: pic
+                visible: card.img; x: 6; anchors.verticalCenter: parent.verticalCenter; width: 92; height: parent.height - 12; radius: 9
+                color: "#8c000000"; border.width: 1; border.color: Theme.line; clip: true
+                Image {
+                    anchors.fill: parent; anchors.margins: 1; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
+                    sourceSize.width: 184; source: card.img ? c.thumb(card.modelData) : ""
+                    visible: !(c.hide && !m.containsMouse)
+                }
+                Ic { anchors.centerIn: parent; text: "󰋩"; size: 18; color: Theme.muted; visible: c.hide && !m.containsMouse }
+            }
             T {
-                x: 13; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 46; font.pixelSize: 11
+                x: card.img ? pic.width + 18 : 13; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - 33; font.pixelSize: 11
                 text: c.copied === card.modelData ? "copiat" : c.hide && !m.containsMouse ? "••••••••••••" : c.label(card.modelData)
             }
             MouseArea { id: m; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

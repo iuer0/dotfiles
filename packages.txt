@@ -13,6 +13,7 @@ rofi
 waybar
 swaync
 cliphist
+libvips
 wl-clipboard
 grim
 slurp

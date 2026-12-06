@@ -1,0 +1,56 @@
+#!/bin/sh
+# Porta-retalls amb miniatures (cliphist): les imatges copiades es veuen petites al costat.
+#
+#   porta-retalls [opcions de rofi…]   obre el menú; el que triïs torna al porta-retalls
+#   porta-retalls llista [N]           les N últimes línies de cliphist (per al giny), amb les miniatures fetes
+#
+# Les miniatures (192 px, PNG) es desen a ~/.cache/crom-clip/<id>; les dels retalls esborrats se'n van.
+
+RICE=$(dirname "$(dirname "$(realpath "$0")")")
+D="${XDG_CACHE_HOME:-$HOME/.cache}/crom-clip"
+TAB=$(printf '\t')
+mkdir -p "$D"
+
+# fa la miniatura de la línia $1 si encara no hi és
+miniatura() {
+    id=${1%%"$TAB"*}; f="$D/$id"
+    [ -s "$f" ] && return
+    tmp=$(mktemp "$D/.XXXXXX") || return
+    printf '%s' "$1" | cliphist decode > "$tmp" 2>/dev/null &&
+        vipsthumbnail "$tmp" -s 192 -o "$f.png" >/dev/null 2>&1 && mv -f "$f.png" "$f"
+    rm -f "$tmp"
+}
+
+# treu les miniatures de retalls que ja no hi són
+neteja() {
+    ids=$(printf '%s\n' "$1" | cut -f1)
+    for f in "$D"/*; do
+        [ -e "$f" ] || continue
+        printf '%s\n' "$ids" | grep -qx "${f##*/}" || rm -f "$f"
+    done
+}
+
+llista=$(cliphist list | tr -d '\000')
+
+if [ "$1" = llista ]; then
+    printf '%s\n' "$llista" | head -n "${2:-12}" | while IFS= read -r l; do
+        case "$l" in *"$TAB[[ binary data "*) miniatura "$l" ;; esac
+        printf '%s\n' "$l"
+    done
+    neteja "$llista"
+    exit 0
+fi
+
+tria=$(printf '%s\n' "$llista" | while IFS= read -r l; do
+    t=${l#*"$TAB"}
+    case "$t" in
+        "[[ binary data "*)
+            miniatura "$l"
+            nom=$(printf '%s' "$t" | sed -E 's/^\[\[ binary data (.+) [a-z]+ ([0-9]+)x([0-9]+) \]\]$/imatge \2×\3 · \1/')
+            printf '%s\0icon\037%s\n' "$nom" "$D/${l%%"$TAB"*}" ;;
+        *) printf '%s\n' "$t" ;;
+    esac
+done | rofi -theme "$RICE/rofi.rasi" -theme-str 'element-icon { size: 44px; border-radius: 8px; }' -dmenu -i -show-icons -format i "$@")
+
+[ -n "$tria" ] && printf '%s\n' "$llista" | sed -n "$((tria + 1))p" | cliphist decode | wl-copy
+neteja "$llista" &
