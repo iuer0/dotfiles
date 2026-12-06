@@ -1,0 +1,23 @@
+/* el fons de les rodones de colors de satty, en l'ordre de [color-palette] de config.toml.
+   Fora d'overrides.css perquè `paleta` no els canviï: han de ser els colors amb què es dibuixa. */
+.toolbar-bottom > overlay:nth-child(1) > button,
+.toolbar-bottom > overlay:nth-child(1) > button:hover,
+.toolbar-bottom > overlay:nth-child(1) > button:checked { background-color: #ff3b30; }
+.toolbar-bottom > overlay:nth-child(2) > button,
+.toolbar-bottom > overlay:nth-child(2) > button:hover,
+.toolbar-bottom > overlay:nth-child(2) > button:checked { background-color: #ffd60a; }
+.toolbar-bottom > overlay:nth-child(3) > button,
+.toolbar-bottom > overlay:nth-child(3) > button:hover,
+.toolbar-bottom > overlay:nth-child(3) > button:checked { background-color: #30d158; }
+.toolbar-bottom > overlay:nth-child(4) > button,
+.toolbar-bottom > overlay:nth-child(4) > button:hover,
+.toolbar-bottom > overlay:nth-child(4) > button:checked { background-color: #0a84ff; }
+.toolbar-bottom > overlay:nth-child(5) > button,
+.toolbar-bottom > overlay:nth-child(5) > button:hover,
+.toolbar-bottom > overlay:nth-child(5) > button:checked { background-color: #bf5af2; }
+.toolbar-bottom > overlay:nth-child(6) > button,
+.toolbar-bottom > overlay:nth-child(6) > button:hover,
+.toolbar-bottom > overlay:nth-child(6) > button:checked { background-color: #ffffff; }
+.toolbar-bottom > overlay:nth-child(7) > button,
+.toolbar-bottom > overlay:nth-child(7) > button:hover,
+.toolbar-bottom > overlay:nth-child(7) > button:checked { background-color: #000000; }

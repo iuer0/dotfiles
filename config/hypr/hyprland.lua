@@ -42,8 +42,9 @@ local browser     = "firefox"
 hl.on("hyprland.start", function()
     -- barra, dock, ginys i fons (Quickshell); si no arrenca, la barra antiga
     hl.exec_cmd("qs -p " .. rice .. "/quickshell || (systemctl --user start hyprpolkitagent; hyprpaper & waybar -c " .. rice .. "/waybar/config.jsonc -s " .. rice .. "/waybar/style.css)")
-    -- si una notificació arriba abans, systemd engega swaync sense el nostre estil: l'aturem primer
-    hl.exec_cmd("systemctl --user stop swaync.service; swaync -c " .. rice .. "/swaync/config.json -s " .. rice .. "/swaync/style.css")
+    -- swaync és el servei de systemd, amb la config i l'estil del rice (~/.config/systemd/user/swaync.service.d/crom.conf):
+    -- així és igual si l'engega Hyprland, D-Bus en arribar una notificació o un client
+    hl.exec_cmd("systemctl --user restart swaync.service")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("udiskie --tray")

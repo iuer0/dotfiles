@@ -1,3 +1,5 @@
+@import url("file://@HOME@/.config/hypr/rice/xdg/satty/colors-rodones.css");      /* els colors de les rodones: a part, perquè `paleta` no els tradueixi */
+
 /* l'editor de captures amb l'aspecte dels menús de Quickshell (Frame.qml): negre translúcid, relleu blanc,
    un filet interior i les cantonades del mateix radi (Theme.r = 18). Satty no desenfoca, per això és més opac. */
 .outer_box, .inner_box { background-color: #100c0a; }
@@ -65,3 +67,51 @@ tooltip, tooltip.background {
     border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: 10px;
 }
+
+/* els colors: rodones amb un filet blanc. Satty els dibuixa com un quadrat dins d'un botó sense classe, i GTK no
+   sap retallar-lo en rodó: s'amaga el quadrat i el botó mateix és la rodona, del color de [color-palette] de
+   config.toml (si s'hi canvien els colors, s'han de canviar també aquí, en el mateix ordre) */
+.toolbar-bottom > overlay:nth-child(1) > button,
+.toolbar-bottom > overlay:nth-child(2) > button,
+.toolbar-bottom > overlay:nth-child(3) > button,
+.toolbar-bottom > overlay:nth-child(4) > button,
+.toolbar-bottom > overlay:nth-child(5) > button,
+.toolbar-bottom > overlay:nth-child(6) > button,
+.toolbar-bottom > overlay:nth-child(7) > button {
+    min-width: 22px; min-height: 22px;
+    margin: 6px 5px;
+    padding: 0;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: none;
+}
+.toolbar-bottom > overlay:nth-child(1) > button image,
+.toolbar-bottom > overlay:nth-child(2) > button image,
+.toolbar-bottom > overlay:nth-child(3) > button image,
+.toolbar-bottom > overlay:nth-child(4) > button image,
+.toolbar-bottom > overlay:nth-child(5) > button image,
+.toolbar-bottom > overlay:nth-child(6) > button image,
+.toolbar-bottom > overlay:nth-child(7) > button image { opacity: 0; -gtk-icon-size: 10px; }
+.toolbar-bottom > overlay:nth-child(1) > button:hover,
+.toolbar-bottom > overlay:nth-child(2) > button:hover,
+.toolbar-bottom > overlay:nth-child(3) > button:hover,
+.toolbar-bottom > overlay:nth-child(4) > button:hover,
+.toolbar-bottom > overlay:nth-child(5) > button:hover,
+.toolbar-bottom > overlay:nth-child(6) > button:hover,
+.toolbar-bottom > overlay:nth-child(7) > button:hover { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18); }
+/* el triat: un segon anell blanc, separat per un filet fosc */
+.toolbar-bottom > overlay:nth-child(1) > button:checked,
+.toolbar-bottom > overlay:nth-child(2) > button:checked,
+.toolbar-bottom > overlay:nth-child(3) > button:checked,
+.toolbar-bottom > overlay:nth-child(4) > button:checked,
+.toolbar-bottom > overlay:nth-child(5) > button:checked,
+.toolbar-bottom > overlay:nth-child(6) > button:checked,
+.toolbar-bottom > overlay:nth-child(7) > button:checked { border-color: #ffffff; box-shadow: 0 0 0 2px #100c0a, 0 0 0 4px #ffffff; }
+/* el color propi (després del separador): també una rodona amb filet, amb el seu color en petit a dins */
+.toolbar-bottom > overlay:nth-child(9) > button {
+    min-width: 22px; min-height: 22px; margin: 6px 5px; padding: 0;
+    border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.9); background: none; box-shadow: none;
+}
+.toolbar-bottom > overlay:nth-child(9) > button:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18); }
+.toolbar-bottom > overlay:nth-child(9) > button:checked { background: none; border-color: #ffffff; box-shadow: 0 0 0 2px #100c0a, 0 0 0 4px #ffffff; }
+.toolbar-bottom > overlay:nth-child(9) > button image { -gtk-icon-size: 10px; border-radius: 3px; }

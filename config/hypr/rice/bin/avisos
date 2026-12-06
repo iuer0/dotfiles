@@ -5,7 +5,7 @@ Treu una línia JSON per avís, com `busctl monitor --json=short`. Si l'avís po
 (el hint image-data, com la foto de perfil que envia Discord), la desa en PNG a
 ~/.cache/crom-avisos/ i la passa com a image-path, que és el que sap mostrar el giny.
 """
-import ctypes, json, os, signal, struct, subprocess, sys, time, zlib
+import ctypes, json, os, shutil, signal, struct, subprocess, sys, time, zlib
 
 # mor amb Quickshell (i busctl amb aquest script), com cava-musica: així no queden processos penjats en reiniciar-lo
 _libc = ctypes.CDLL(None)
@@ -63,6 +63,27 @@ def imatge(hints):
     return None
 
 
+def conserva(hints):
+    """Si la imatge de l'avís és un fitxer temporal (/tmp, com fan Spotify i altres), en guarda una còpia:
+    l'aplicació l'esborra al cap de poc i a l'historial del panell quedaria sense icona."""
+    for clau in ("image-path", "image_path"):
+        v = hints.get(clau)
+        cami = (v or {}).get("data") if isinstance(v, dict) else None
+        if not isinstance(cami, str):
+            continue
+        local = cami[7:] if cami.startswith("file://") else cami
+        if not local.startswith(("/tmp/", "/var/tmp/")) or not os.path.isfile(local):
+            continue
+        try:
+            os.makedirs(DIR, exist_ok=True)
+            nou = os.path.join(DIR, f"{time.time_ns()}{os.path.splitext(local)[1] or '.png'}")
+            shutil.copyfile(local, nou)
+            v["data"] = nou
+            neteja()
+        except OSError:
+            pass
+
+
 ordre = ["busctl", "--user", "monitor", "--json=short", "--match",
          "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"]
 with subprocess.Popen(ordre, stdout=subprocess.PIPE, text=True, preexec_fn=lambda: mor_amb_el_pare(signal.SIGKILL)) as p:
@@ -74,6 +95,7 @@ with subprocess.Popen(ordre, stdout=subprocess.PIPE, text=True, preexec_fn=lambd
         except Exception:
             continue
         cami = imatge(hints)
+        conserva(hints)
         for clau in ("image-data", "image_data", "icon_data"):     # els píxels no cal passar-los: són molt grans
             hints.pop(clau, None)
         if cami and not (hints.get("image-path") or hints.get("image_path")):

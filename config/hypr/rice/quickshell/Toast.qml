@@ -16,7 +16,8 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true }
     margins.top: St.gridHead
-    implicitWidth: 420; implicitHeight: box.implicitHeight + 4
+    implicitWidth: St.notifW;      // com les finestretes d'avís, que surten al mateix lloc
+    implicitHeight: box.implicitHeight + 4
     color: "transparent"
     mask: Region { item: box }
     Connections {

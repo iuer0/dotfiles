@@ -163,17 +163,47 @@ Singleton {
         const note = { app: d[0] || "sistema", title: plain(d[3]), body: plain(d[4]), time: Qt.formatDateTime(new Date(), "HH:mm"),
                        icon: icon, critical: (hints.urgency?.data ?? 1) >= 2 }
         notes = [note].concat(notes).slice(0, 30)
+        // una finestreta més a dalt (si no és que només n'actualitza una que ja hi és)
+        if (!dnd && !side && !d[1]) {
+            const urg = hints.urgency?.data ?? 1, exp = Number(d[7] ?? -1)
+            const ms = urg >= 2 ? Infinity : exp > 0 ? exp : (urg === 0 ? 5000 : 10000)
+            notifUntil = notifUntil.concat([Date.now() + ms + 500])
+        }
         // sense so amb "No molestar", si l'aplicació ho demana o si només actualitza un avís anterior
         if (!dnd && !hints["suppress-sound"]?.data && !d[1]) sound("avis")
+    }
+    // les finestretes de swaync surten centrades a dalt, a gridHead (swaync/style.css): els ginys de sota s'aparten
+    // mentre hi són, com amb els menús. Hyprland diu quan la capa s'obre i es tanca; quantes n'hi ha ho comptem
+    // amb el temps de cada avís (els de swaync: 5 s els baixos, 10 s els normals, els crítics fins que es tanquen)
+    property bool notifOpen: false
+    property var notifUntil: []        // quan caduca cada finestreta visible (ms; Infinity els crítics)
+    readonly property int notifW: 460  // la targeta, com Toast.qml
+    readonly property var notifRect: notifOpen && notifUntil.length
+        ? { x: ((Quickshell.screens[0]?.width ?? 1920) - notifW) / 2, y: gridHead, w: notifW, h: Math.min(notifUntil.length, 4) * 110 - 8 }
+        : null
+    Connections {
+        target: Hyprland
+        function onRawEvent(ev) {
+            if (ev.data !== "swaync-notification-window") return
+            if (ev.name === "openlayer") root.notifOpen = true
+            else if (ev.name === "closelayer") { root.notifOpen = false; root.notifUntil = [] }
+        }
+    }
+    Timer {
+        interval: 1000; repeat: true; running: root.notifUntil.length > 0
+        onTriggered: { const t = Date.now(); root.notifUntil = root.notifUntil.filter(u => u > t) }
     }
     function dropNote(i) { notes = notes.filter((x, k) => k !== i) }
     function clearNotes() { notes = []; run("swaync-client -C -sw") }
     Process {
+        id: avisos
         running: true
         // bin/avisos: busctl monitor, però les imatges que venen dins l'avís (la foto de Discord) ja desades en fitxer
         command: [root.rice + "/bin/avisos"]
         stdout: SplitParser { onRead: d => root.addNote(d) }
+        onExited: avisosTorna.restart()      // si s'atura (el bus es reinicia...), l'historial no s'ha de quedar sord
     }
+    Timer { id: avisosTorna; interval: 2000; onTriggered: avisos.running = true }
 
     // network speed and uptime, only while the panel is open
     property string down: "…"

@@ -15,10 +15,10 @@
   --bg-selected: #f2a66b;
   --border: 1.5px solid rgba(255, 255, 255, 0.85);
   --border-radius: 18px;
-  --notification-icon-size: 58px;
+  --notification-icon-size: 64px;
   --notification-group-icon-size: 22px;
-  --font-size-summary: 13px;
-  --font-size-body: 12px;
+  --font-size-summary: 14px;
+  --font-size-body: 13px;
   --notification-shadow: none;
 }
 * { font-family: "Geist", "GeistMono Nerd Font"; text-shadow: none; outline: none; }
@@ -29,7 +29,9 @@
 }
 .control-center { background: var(--cc-bg); padding: 6px; }
 .control-center .control-center-list .notification { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25), inset 0 0 0 3px rgba(255, 255, 255, 0.18); }
-.floating-notifications { margin-top: 46px; margin-right: 4px; }
+/* centrades a dalt, com l'avís de Quickshell (Toast.qml): la targeta comença a St.gridHead (64), alineada amb els ginys; la finestra fa 476 perquè, tret del farciment de 8 de cada costat, la targeta faci 460 com aquell */
+.floating-notifications .notification-row .notification-background .notification .notification-default-action { padding: 11px 13px; }
+.floating-notifications { margin: 11px 0 16px 0; }      /* la finestra ja comença sota la barra (48): 48 + 11 + 5 de farciment = 64 */
 
 /* targeta */
 .notification-row .notification-background { padding: 5px 8px; }

@@ -32,13 +32,15 @@ Item {
     property real fly: away ? 1 : 0
     Behavior on fly { SequentialAnimation { PauseAnimation { duration: w.wait * 0.6 } NumberAnimation { duration: 420; easing.type: Easing.InOutCubic } } }
     // si un menú de la barra s'obre a sobre, el giny s'aparta (s'esvaeix) en lloc de quedar-hi trepitjat
-    readonly property bool shadowed: {
-        const r = St.popRect
+    // amb les finestretes d'avís de swaync (centrades a dalt) en canvi només es fa transparent: l'avís marxa sol
+    function under(r) {
         if (!r || editing) return false
         const ww = width * scale, hh = height * scale
         return x < r.x + r.w + St.gridGap && x + ww > r.x - St.gridGap && y < r.y + r.h + St.gridGap && y + hh > r.y - St.gridGap
     }
-    property real veil: shadowed ? 1 : 0
+    readonly property bool shadowed: under(St.popRect)
+    readonly property bool dimmed: under(St.notifRect)
+    property real veil: shadowed ? 1 : dimmed ? 0.75 : 0
     Behavior on veil { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
     opacity: Math.max(0, 1 - w.fly * 1.3) * (1 - veil)
     enabled: !away
