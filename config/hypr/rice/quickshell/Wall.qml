@@ -58,7 +58,7 @@ PanelWindow {
             fillMode: VideoOutput.PreserveAspectCrop
             opacity: player.position > 0 ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 400 } }
-            readonly property bool covered: (Hyprland.focusedWorkspace?.hasFullscreen ?? false) || St.sideMoving
+            readonly property bool covered: (Hyprland.focusedWorkspace?.hasFullscreen ?? false)      // abans també es pausava mentre el panell es movia (St.sideMoving): feia veure el fons aturat
             onCoveredChanged: covered ? player.pause() : player.play()
             MediaPlayer {
                 id: player

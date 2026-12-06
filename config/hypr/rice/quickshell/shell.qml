@@ -17,6 +17,7 @@ ShellRoot {
     Auth {}
     TrayMenu { barWindow: bar }
     Keys { barWindow: bar }
+    Toast {}
     IpcHandler {
         target: "ui"
         function toggle(name: string): void { St.toggle(name) }
