@@ -159,7 +159,8 @@ Singleton {
     function clearNotes() { notes = []; run("swaync-client -C -sw") }
     Process {
         running: true
-        command: ["busctl", "--user", "monitor", "--json=short", "--match", "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"]
+        // bin/avisos: busctl monitor, però les imatges que venen dins l'avís (la foto de Discord) ja desades en fitxer
+        command: [root.rice + "/bin/avisos"]
         stdout: SplitParser { onRead: d => root.addNote(d) }
     }
 

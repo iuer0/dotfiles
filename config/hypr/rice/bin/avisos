@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Escolta els avisos (org.freedesktop.Notifications.Notify) per a l'historial de Quickshell.
+
+Treu una línia JSON per avís, com `busctl monitor --json=short`. Si l'avís porta la imatge dins
+(el hint image-data, com la foto de perfil que envia Discord), la desa en PNG a
+~/.cache/crom-avisos/ i la passa com a image-path, que és el que sap mostrar el giny.
+"""
+import ctypes, json, os, signal, struct, subprocess, sys, time, zlib
+
+# mor amb Quickshell (i busctl amb aquest script), com cava-musica: així no queden processos penjats en reiniciar-lo
+_libc = ctypes.CDLL(None)
+def mor_amb_el_pare(sig=signal.SIGTERM):
+    _libc.prctl(1, int(sig), 0, 0, 0)
+mor_amb_el_pare()
+
+DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "crom-avisos")
+GUARDA = 40          # imatges que es conserven
+
+
+def png(path, w, h, stride, alpha, channels, data):
+    """Escriu els píxels crus (RGB o RGBA, 8 bits) com a PNG, sense dependències."""
+    files = bytearray()
+    for y in range(h):
+        files.append(0)
+        files += data[y * stride: y * stride + w * channels]
+    def tros(tipus, cos):
+        return struct.pack(">I", len(cos)) + tipus + cos + struct.pack(">I", zlib.crc32(tipus + cos) & 0xffffffff)
+    tipus_color = 6 if alpha else 2
+    with open(path + ".tmp", "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n")
+        f.write(tros(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, tipus_color, 0, 0, 0)))
+        f.write(tros(b"IDAT", zlib.compress(bytes(files), 6)))
+        f.write(tros(b"IEND", b""))
+    os.replace(path + ".tmp", path)
+
+
+def neteja():
+    try:
+        fitxers = sorted((os.path.join(DIR, f) for f in os.listdir(DIR)), key=os.path.getmtime)
+    except OSError:
+        return
+    for f in fitxers[:-GUARDA]:
+        try: os.unlink(f)
+        except OSError: pass
+
+
+def imatge(hints):
+    for clau in ("image-data", "image_data", "icon_data"):
+        v = hints.get(clau)
+        if not v:
+            continue
+        try:
+            w, h, stride, alpha, bits, canals, dades = v["data"]
+            if bits != 8 or canals not in (3, 4) or w <= 0 or h <= 0:
+                return None
+            os.makedirs(DIR, exist_ok=True)
+            path = os.path.join(DIR, f"{time.time_ns()}.png")
+            png(path, w, h, stride, alpha, canals, bytes(dades))
+            neteja()
+            return path
+        except Exception:
+            return None
+    return None
+
+
+ordre = ["busctl", "--user", "monitor", "--json=short", "--match",
+         "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"]
+with subprocess.Popen(ordre, stdout=subprocess.PIPE, text=True, preexec_fn=lambda: mor_amb_el_pare(signal.SIGKILL)) as p:
+    for linia in p.stdout:
+        try:
+            m = json.loads(linia)
+            d = m["payload"]["data"]
+            hints = d[6] or {}
+        except Exception:
+            continue
+        cami = imatge(hints)
+        for clau in ("image-data", "image_data", "icon_data"):     # els píxels no cal passar-los: són molt grans
+            hints.pop(clau, None)
+        if cami and not (hints.get("image-path") or hints.get("image_path")):
+            hints["image-path"] = {"type": "s", "data": cami}
+        print(json.dumps(m, ensure_ascii=False), flush=True)
