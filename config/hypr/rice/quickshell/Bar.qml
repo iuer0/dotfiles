@@ -76,6 +76,22 @@ PanelWindow {
                 }
             }
         }
+        Island {      // el resum dels ginys, mentre hi ha finestres obertes
+            id: strip
+            property real k: St.covered ? 1 : 0
+            Behavior on k { NumberAnimation { duration: 420; easing.type: Easing.InOutCubic } }
+            visible: k > 0.01; opacity: Math.min(1, k * 1.4); clip: true
+            Layout.preferredWidth: implicitWidth * k
+            Repeater {
+                model: St.deskItems.filter(w => !["clock", "music", "weather", "calendar"].includes(w.key))
+                Btn {
+                    required property var modelData
+                    visible: modelData.visible
+                    icon: modelData.icon; label: hovered ? modelData.value : ""; size: 12; bold: true      // només la icona; amb el ratolí a sobre, la dada
+                    onClicked: St.openSide()
+                }
+            }
+        }
     }
 
     // tota la resta, en un sol bloc entre els espais i els botons de sessió

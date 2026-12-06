@@ -27,6 +27,14 @@ Item {
     property real p: folded ? 0 : 1
     readonly property int wait: Math.max(0, Math.round(home.x / 420)) * 55
     readonly property int turn: 460
+    // amb una finestra oberta el giny s'encongeix i puja cap a la barra, on en queda el resum
+    readonly property bool away: St.covered && !editing
+    property real fly: away ? 1 : 0
+    Behavior on fly { SequentialAnimation { PauseAnimation { duration: w.wait * 0.6 } NumberAnimation { duration: 420; easing.type: Easing.InOutCubic } } }
+    opacity: Math.max(0, 1 - w.fly * 1.3)
+    enabled: !away
+    transform: [Scale { xScale: 1 - 0.75 * w.fly; yScale: 1 - 0.75 * w.fly },
+        Translate { y: -w.fly * (w.y / Math.max(0.2, w.scale) + 34) }]
     Behavior on p { SequentialAnimation { PauseAnimation { duration: w.wait } NumberAnimation { duration: w.turn; easing.type: Easing.InOutCubic } } }
     width: tileWidth + (fullWidth - tileWidth) * p
     height: foldedHeight + (fullHeight - foldedHeight) * p

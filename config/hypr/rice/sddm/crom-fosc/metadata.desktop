@@ -1,6 +1,6 @@
 [SddmGreeterTheme]
 Name=Crom fosc
-Description=La pantalla d'inici amb el mateix vidre fosc i relleu blanc de l'escriptori
+Description=Pantalla d'inici minimalista: fons nítid, rellotge i contrasenya
 Type=sddm-theme
 Version=1.0
 MainScript=Main.qml

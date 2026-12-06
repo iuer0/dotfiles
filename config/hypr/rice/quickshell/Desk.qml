@@ -221,6 +221,8 @@ PanelWindow {
             WGithub { id: git; Layout.fillWidth: true }
         }
 
+        Component.onCompleted: St.deskItems = children.filter(c => c.key !== undefined && c.fullHeight !== undefined)
+
         // the side panel while folded: a slim handle on the right edge
         Frame {
             visible: !desk.editing

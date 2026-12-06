@@ -19,12 +19,13 @@ rounded corners and colour palettes that switch live.
 - Desktop widgets folded into a square of tiles; Super + R unfolds them into a 4–6 column grid with a
   page-turn animation: clock, music, weather, gauges, calendar, notifications, class timetable, network,
   processes, disks, audio visualiser, GitHub contributions and more
+- With a window open the widgets fly up and shrink into a strip of icons in the top bar (hover for the value)
 - Side panel (Super + Tab) that unrolls diagonally and stays open until you close it
 - Appearance menu (Super + W): still or video wallpapers, plus pastel, matte and vivid palettes
 - System settings window (Super + ,): displays, sound, network, sharing and capturing, updates and snapshots
 - Own screen-share picker with live window thumbnails, for xdg-desktop-portal-hyprland
 - Screenshot editor (Print): freeze, crop, draw, circle and annotate, using a themed satty
-- Matching SDDM login screen
+- Minimal lock screen (hyprlock) and matching SDDM login screen: sharp wallpaper, clock, date and one password field
 - Spiral layout for workspaces that only hold terminals
 - Soft, self-synthesised sound effects (notifications, panel, widgets, button hover, workspaces,
   terminals, window resizing, wallpaper and palette picker) that follow the volume of whatever is playing;

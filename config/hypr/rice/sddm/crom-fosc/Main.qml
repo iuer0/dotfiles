@@ -38,50 +38,42 @@ Rectangle {
         Item { Component.onCompleted: { const l = root.sessions.slice(); l[index] = model.name; root.sessions = l } } }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
 
-    Image { anchors.fill: parent; source: config.background ? Qt.resolvedUrl(config.background) : ""; fillMode: Image.PreserveAspectCrop; smooth: true }
-    Rectangle { anchors.fill: parent; color: "#59000000" }
+    Image { anchors.fill: parent; source: config.background ? Qt.resolvedUrl(config.background) : ""; fillMode: Image.PreserveAspectCrop; smooth: true; mipmap: true }
+    // el mateix enfosquiment que la pantalla de bloqueig
+    Rectangle { anchors.fill: parent; color: "#29000000" }
 
-    // el vidre de tots els menús
-    component Glass: Rectangle {
-        radius: 36 * root.u; color: "#8c000000"; border.width: Math.max(1, 2 * root.u); border.color: root.relief
-        Rectangle { anchors.fill: parent; anchors.margins: 4 * root.u; radius: Math.max(0, parent.radius - 4 * root.u); color: "transparent"; border.width: 1; border.color: "#2effffff" }
-    }
     component Label: Text { color: root.ink; font.family: root.mono; font.pixelSize: 18 * root.u; renderType: Text.NativeRendering; textFormat: Text.PlainText; elide: Text.ElideRight }
-    component Pill: Rectangle {
-        id: pill
+    // botó sense marc: només es dibuixa el relleu quan hi ets a sobre
+    component Flat: Rectangle {
+        id: flat
         property string icon: ""
         property string label: ""
-        property bool strong: false
         signal clicked()
-        height: 48 * root.u; width: Math.max(height, row.implicitWidth + 34 * root.u); radius: height / 2
-        color: m.pressed ? "#55ffffff" : strong ? Qt.alpha(root.deep, 0.75) : m.containsMouse || activeFocus ? "#24ffffff" : "#12ffffff"
-        border.width: 1; border.color: m.containsMouse || activeFocus ? root.relief : strong ? root.accent : "#40ffffff"
+        height: 44 * root.u; width: Math.max(height, row.implicitWidth + 28 * root.u); radius: height / 2
+        color: m.pressed ? "#59ffffff" : m.containsMouse || activeFocus ? "#8c000000" : "transparent"
+        border.width: Math.max(1, 2 * root.u); border.color: m.containsMouse || activeFocus ? root.relief : "transparent"
         activeFocusOnTab: true
-        Keys.onReturnPressed: pill.clicked()
-        Keys.onSpacePressed: pill.clicked()
+        Keys.onReturnPressed: flat.clicked()
+        Keys.onSpacePressed: flat.clicked()
         Behavior on color { ColorAnimation { duration: 140 } }
         Row { id: row; anchors.centerIn: parent; spacing: 9 * root.u
-            Label { visible: pill.icon !== ""; text: pill.icon; font.pixelSize: 21 * root.u }
-            Label { visible: pill.label !== ""; text: pill.label } }
-        MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pill.clicked() }
+            Label { visible: flat.icon !== ""; text: flat.icon; font.pixelSize: 21 * root.u; style: Text.Raised; styleColor: "#b3000000" }
+            Label { visible: flat.label !== ""; text: flat.label; font.pixelSize: 16 * root.u; style: Text.Raised; styleColor: "#b3000000" } }
+        MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: flat.clicked() }
     }
 
-    // rellotge
-    Column {
-        anchors.horizontalCenter: parent.horizontalCenter; y: 130 * root.u; spacing: 2 * root.u
-        Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(root.now, "HH:mm"); font.pixelSize: 168 * root.u; font.weight: Font.ExtraBold }
-        Label { anchors.horizontalCenter: parent.horizontalCenter; color: root.muted; font.pixelSize: 21 * root.u
-            text: "// " + (sddm.hostName || "inici") + " · " + root.now.toLocaleDateString(Qt.locale("ca_ES"), "dddd, d MMMM") }
-    }
+    // rellotge i data
+    Label { anchors.horizontalCenter: parent.horizontalCenter; y: 150 * root.u; text: Qt.formatTime(root.now, "HH:mm"); font.pixelSize: 150 * root.u; font.weight: Font.Light; style: Text.Raised; styleColor: "#80000000" }
+    Label { anchors.horizontalCenter: parent.horizontalCenter; y: 360 * root.u; font.pixelSize: 23 * root.u; style: Text.Raised; styleColor: "#bf000000"
+        text: root.now.toLocaleDateString(Qt.locale("ca_ES"), "dddd, d MMMM") }
 
-    // entrada
-    Glass {
+    // entrada: l'usuari i la contrasenya, res més
+    Item {
         id: box
         property real k: 0
-        anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: dx
         property real dx: 0
-        y: 520 * root.u + (1 - k) * 30 * root.u; opacity: k
-        width: 600 * root.u; height: form.implicitHeight + 68 * root.u
+        width: 340 * root.u; height: 52 * root.u
+        x: (root.width - width) / 2 + dx; y: 1046 * root.u + (1 - k) * 18 * root.u; opacity: k
         NumberAnimation on k { from: 0; to: 1; duration: 420; easing.type: Easing.OutCubic }
         SequentialAnimation {
             id: shake
@@ -90,57 +82,46 @@ Rectangle {
             NumberAnimation { target: box; property: "dx"; to: 8 * root.u; duration: 60 }
             NumberAnimation { target: box; property: "dx"; to: 0; duration: 60 }
         }
-        Column {
-            id: form
-            x: 34 * root.u; y: 34 * root.u; width: parent.width - 68 * root.u; spacing: 18 * root.u
-            Label { text: "// inicia la sessió"; color: root.muted; font.pixelSize: 15 * root.u }
-            Pill {
-                anchors.horizontalCenter: parent.horizontalCenter
-                icon: "󰀄"; label: root.users.length ? root.users[root.userIndex].real : ""
-                onClicked: { if (root.users.length > 1) { root.userIndex = (root.userIndex + 1) % root.users.length; pass.text = ""; root.failed = false } }
+        Flat {
+            anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.top; anchors.bottomMargin: 10 * root.u
+            label: root.users.length ? root.users[root.userIndex].real : ""
+            enabled: root.users.length > 1
+            onClicked: { root.userIndex = (root.userIndex + 1) % root.users.length; pass.text = ""; root.failed = false; pass.forceActiveFocus() }
+        }
+        Rectangle {
+            anchors.fill: parent; radius: height / 2; color: "#8c000000"
+            border.width: Math.max(1, 2 * root.u); border.color: root.failed ? "#ff9db5" : root.relief
+            Label { anchors.centerIn: parent; visible: !pass.text; opacity: 0.7; font.pixelSize: 16 * root.u; text: root.busy ? "entrant…" : "contrasenya" }
+            TextInput {
+                id: pass
+                anchors.fill: parent; anchors.leftMargin: 26 * root.u; anchors.rightMargin: 26 * root.u
+                verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignHCenter; clip: true; focus: true
+                echoMode: TextInput.Password; passwordCharacter: "●"; color: root.ink; font.family: root.mono; font.pixelSize: 15 * root.u; font.letterSpacing: 4 * root.u
+                activeFocusOnTab: true
+                cursorDelegate: Rectangle { width: Math.max(1, 2 * root.u); color: root.ink; visible: pass.activeFocus && pass.text.length > 0 }
+                onAccepted: root.enter()
             }
-            Rectangle {
-                width: parent.width; height: 64 * root.u; radius: height / 2; color: "#8c000000"
-                border.width: 1; border.color: root.failed ? "#ff9db5" : pass.activeFocus ? root.relief : "#40ffffff"
-                Label { anchors.centerIn: parent; visible: !pass.text; color: root.muted; text: "[ contrasenya ]" }
-                TextInput {
-                    id: pass
-                    anchors.fill: parent; anchors.leftMargin: 26 * root.u; anchors.rightMargin: 70 * root.u
-                    verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignHCenter; clip: true; focus: true
-                    echoMode: TextInput.Password; passwordCharacter: "●"; color: root.ink; font.family: root.mono; font.pixelSize: 20 * root.u
-                    activeFocusOnTab: true
-                    cursorDelegate: Rectangle { width: Math.max(1, 2 * root.u); color: root.ink; visible: pass.activeFocus && pass.text.length > 0 }
-                    onAccepted: root.enter()
-                }
-                Pill { anchors.right: parent.right; anchors.rightMargin: 8 * root.u; anchors.verticalCenter: parent.verticalCenter; strong: true; icon: root.busy ? "󰔟" : "󰁔"; onClicked: root.enter() }
-            }
-            Label {
-                width: parent.width; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 15 * root.u
-                color: root.failed ? "#ff9db5" : root.muted
-                text: root.failed ? "contrasenya incorrecta, torna-ho a provar" : keyboard.capsLock ? "󰪛  Bloq Maj activat" : root.busy ? "entrant…" : "Retorn per entrar"
-            }
-            Rectangle { width: parent.width; height: 1; color: "#30ffffff" }
-            Pill {
-                anchors.horizontalCenter: parent.horizontalCenter
-                icon: "󰍹"; label: root.sessions.length ? root.sessions[root.sessionIndex] : ""
-                onClicked: { if (root.sessions.length) root.sessionIndex = (root.sessionIndex + 1) % root.sessions.length }
-            }
+        }
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: 14 * root.u; font.pixelSize: 15 * root.u
+            style: Text.Raised; styleColor: "#bf000000"; color: root.failed ? "#ff9db5" : root.ink
+            text: root.failed ? "contrasenya incorrecta" : keyboard.capsLock ? "󰪛  Bloq Maj activat" : ""
         }
     }
 
-    // energia i teclat
-    Glass {
-        visible: power.implicitWidth > 0
-        anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 56 * root.u
-        width: power.implicitWidth + 28 * root.u; height: 76 * root.u; radius: height / 2
-        Row {
-            id: power; anchors.centerIn: parent; spacing: 10 * root.u
-            Pill { icon: "󰌌"; visible: keyboard.layouts.length > 0; label: keyboard.layouts.length > 0 ? keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase() : ""
-                onClicked: keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length }
-            Pill { icon: "󰤄"; label: "suspèn"; visible: sddm.canSuspend; onClicked: sddm.suspend() }
-            Pill { icon: "󰜉"; label: "reinicia"; visible: sddm.canReboot; onClicked: sddm.reboot() }
-            Pill { icon: "󰐥"; label: "apaga"; visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
-        }
+    // sessió a l'esquerra; teclat i energia a la dreta, només icones
+    Flat {
+        anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 28 * root.u
+        icon: "󰍹"; label: root.sessions.length ? root.sessions[root.sessionIndex] : ""
+        onClicked: { if (root.sessions.length) root.sessionIndex = (root.sessionIndex + 1) % root.sessions.length }
+    }
+    Row {
+        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 28 * root.u; spacing: 6 * root.u
+        Flat { visible: keyboard.layouts.length > 0; label: keyboard.layouts.length > 0 ? keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase() : ""
+            onClicked: keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length }
+        Flat { icon: "󰤄"; visible: sddm.canSuspend; onClicked: sddm.suspend() }
+        Flat { icon: "󰜉"; visible: sddm.canReboot; onClicked: sddm.reboot() }
+        Flat { icon: "󰐥"; visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
     }
     Component.onCompleted: pass.forceActiveFocus()
 }

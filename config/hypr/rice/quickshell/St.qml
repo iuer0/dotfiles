@@ -10,6 +10,9 @@ Singleton {
     id: root
     readonly property string rice: Quickshell.env("HOME") + "/.config/hypr/rice"
     property string open: ""
+    // hi ha alguna finestra a l'espai actual: els ginys s'amaguen i passen a la barra
+    readonly property bool covered: (Hyprland.focusedWorkspace?.toplevels?.values?.length ?? 0) > 0
+    property var deskItems: []    // els ginys de l'escriptori, perquè la barra en pugui mostrar el resum
     property bool unfold: false   // ginys desplegats: amb la seva pròpia drecera (Super+R)
     property bool side: false     // panell de control: va a part, només es tanca expressament (Super+Tab o els seus botons)
     // mides compartides per la graella de ginys i el panell de control, perquè quedin alineats

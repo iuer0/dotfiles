@@ -19,10 +19,10 @@ if [ "$1" = preparar ]; then out=$2; else out=$(mktemp -d)/crom-fosc; trap 'rm -
 mkdir -p "$out"
 cp "$here/crom-fosc/Main.qml" "$here/crom-fosc/metadata.desktop" "$out/"
 
-# fons: el que hi ha posat (d'un vídeo, el primer fotograma), reduït i desenfocat
+# fons: el que hi ha posat (d'un vídeo, el primer fotograma), nítid i a la mida de la pantalla
 wall=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("wall", ""))' "$rice/quickshell/state.json" 2>/dev/null || true)
 [ -f "$wall" ] || wall="$rice/walls/06-everest.jpg"
-ffmpeg -v error -y -i "$wall" -frames:v 1 -vf "scale=2560:1600:force_original_aspect_ratio=increase,crop=2560:1600,gblur=sigma=14:steps=2" -q:v 3 "$out/fons.jpg"
+ffmpeg -v error -y -i "$wall" -frames:v 1 -vf "scale=2560:1600:force_original_aspect_ratio=increase:flags=lanczos,crop=2560:1600" -q:v 2 "$out/fons.jpg"
 
 # colors de la paleta posada
 python3 -I - "$rice" > "$out/theme.conf" <<'PY'

@@ -39,8 +39,8 @@ def ratlla(d, color=BLANC, g=2.2, vora=NEGRE, v=1.5):
 
 # la fletxa: un triangle de puntes esmolades i la base enfonsada cap al centre, simètric respecte de la diagonal
 FLETXA = "M6 6 L24.5 12.5 L14.2 14.2 L12.5 24.5 Z"
-fletxa = lambda: (f'<path d="{FLETXA}" fill="{BLANC}" stroke="{BLANC}" stroke-width="3" stroke-linejoin="miter" stroke-miterlimit="10"/>'
-                  f'<path d="{FLETXA}" fill="{NEGRE}"/>')
+fletxa = lambda fons=NEGRE: (f'<path d="{FLETXA}" fill="{BLANC}" stroke="{BLANC}" stroke-width="3" stroke-linejoin="miter" stroke-miterlimit="10"/>'
+                             f'<path d="{FLETXA}" fill="{fons}"/>')
 
 # la mà que assenyala, plena del color principal
 MA = ("M11 15 V6 C11 3.2 15.2 3.2 15.2 6 V13 C15.6 11.2 19 11.4 19 13.6 C19.4 12.2 22.6 12.5 22.6 14.8 "
@@ -102,7 +102,8 @@ FOTOGRAMES = 24
 # nom -> (punt actiu, dibuix o llista de fotogrames, altres noms)
 PUNTERS = {
     "default": ((3.5, 3.5), fletxa(), "left_ptr arrow top_left_arrow"),
-    "pointer": ((13, 4.5), forma(MA, fons=HOT, gruix=1.5) + f'<path d="M15.2 13 V18 M19 13.8 V18 M22.6 15 V18.5" stroke="{NEGRE}" stroke-width="1.1" stroke-linecap="round"/>', "hand1 hand2"),
+    # sobre un element clicable: la mateixa fletxa, plena del color principal
+    "pointer": ((3.5, 3.5), fletxa(HOT), "hand1 hand2"),
     "grab": ((16, 14), forma(OBERTA, gruix=1.5) + solcs(SOLCS_O), ""),
     "grabbing": ((16, 16), forma(TANCADA, fons=HOT, gruix=1.5), "dnd-move"),
     "text": ((16, 16), ratlla(I, BLANC, 1.9), "xterm"),
