@@ -37,15 +37,9 @@ PanelWindow {
         Keys.onTabPressed: s.move(1)
         Keys.onReturnPressed: s.go(s.sel)
         Keys.onEnterPressed: s.go(s.sel)
-        Frame {
-            Layout.alignment: Qt.AlignHCenter; implicitWidth: 250; implicitHeight: 250; radius: 125
-            Column {
-                anchors.centerIn: parent; spacing: -12
-                T { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(St.now, "HH"); font.pixelSize: 80; font.bold: true }
-                T { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(St.now, "mm"); font.pixelSize: 80; font.bold: true; color: Theme.muted }
-            }
-        }
-        T { Layout.alignment: Qt.AlignHCenter; text: St.locale.toString(St.now, "dddd, d MMMM"); color: Theme.muted }
+        // l'hora sola, sense contenidor, tota en blanc com a hyprlock (el blanc no canvia amb la paleta)
+        T { Layout.alignment: Qt.AlignHCenter; text: Qt.formatDateTime(St.now, "HH:mm"); font.pixelSize: 132; font.bold: true; color: "#ffffff"; style: Text.Raised; styleColor: Theme.panel }
+        T { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: -22; text: St.locale.toString(St.now, "dddd, d MMMM"); color: "#ffffff"; opacity: 0.75; font.pixelSize: 16 }
         Frame {
             Layout.alignment: Qt.AlignHCenter; implicitWidth: acts.implicitWidth + 24; implicitHeight: 100; radius: 34
             MouseArea { anchors.fill: parent }
