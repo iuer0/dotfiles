@@ -21,6 +21,10 @@ do
     if not dirs:find(mine, 1, true) then hl.env("XDG_DATA_DIRS", mine .. ":" .. dirs) end
 end
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+-- vídeo (fons animat, apps Qt) descodificat per la gràfica AMD (VA-API): abans Quickshell obria CUDA
+-- a la NVIDIA només pel fons de vídeo, li ocupava ~800 MB de memòria i no la deixava dormir
+hl.env("QT_FFMPEG_DECODING_HW_DEVICE_TYPES", "vaapi")
+hl.env("LIBVA_DRIVER_NAME", "radeonsi")
 --- Steam (i tot el que llança) amb la NVIDIA: rice/bin/steam passa per prime-run
 do
     local bin = os.getenv("HOME") .. "/.config/hypr/rice/bin"
@@ -41,7 +45,7 @@ local browser     = "firefox"
 -- ---- Autoarrencada ----
 hl.on("hyprland.start", function()
     -- barra, dock, ginys i fons (Quickshell); si no arrenca, la barra antiga
-    hl.exec_cmd("qs -p " .. rice .. "/quickshell || (systemctl --user start hyprpolkitagent; hyprpaper & waybar -c " .. rice .. "/waybar/config.jsonc -s " .. rice .. "/waybar/style.css)")
+    hl.exec_cmd(rice .. "/bin/escriptori")   -- Quickshell; waybar de reserva només si no arrenca
     -- swaync és el servei de systemd, amb la config i l'estil del rice (~/.config/systemd/user/swaync.service.d/crom.conf):
     -- així és igual si l'engega Hyprland, D-Bus en arribar una notificació o un client
     hl.exec_cmd("systemctl --user restart swaync.service")
@@ -139,7 +143,7 @@ run(mod .. " + M", ui .. "music")
 run(mod .. " + D", ui .. "controls")  -- panell lateral, controls
 run(mod .. " + W", ui .. "walls")
 run(mod .. " + I", ui .. "settings")
-run(mod .. " + L", "hyprlock")
+run(mod .. " + L", rice .. "/bin/bloqueja")      -- prepara el vidre de la targeta i bloqueja
 run(mod .. " + N", "swaync-client -t -sw")
 -- porta-retalls: el menú de Quickshell (cerca, miniatures, arrossegar imatges); bin/porta-retalls encara l'obre amb rofi
 run(mod .. " + SHIFT + V", ui .. "clip")
@@ -150,7 +154,7 @@ run("Print", captura .. "editar")
 run(mod .. " + SHIFT + S", captura .. "editar")
 run("CTRL + Print", captura .. "regio")
 run("SHIFT + Print", captura .. "pantalla")
-hl.window_rule({ name = "editor-captures", match = { class = "^(org\\.satty\\.satty)$" }, no_anim = true })
+hl.window_rule({ name = "editor-captures", match = { class = "^(org\\.satty\\.satty)$" }, no_anim = true, fullscreen = true })      -- sempre a tota la pantalla, també amb terminals a l'espai
 
 hl.bind(mod .. " + C", hl.dsp.window.close())
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exit())
@@ -234,9 +238,12 @@ hl.window_rule({ name = "claude-espai", match = { class = "^([Cc]laude.*|com\\.a
 hl.window_rule({ name = "no-auto-maximitzar", match = { class = ".*" }, suppress_event = "maximize" })
 
 -- ---- Jocs: refresc variable a pantalla completa, sense efectes i sense bloqueig per inactivitat (també amb comandament) ----
-hl.config({ misc = { vrr = 2 } })
-local jocs = "^(steam_app_.*|gamescope|deadlock|cs2)$"
-hl.window_rule({ name = "jocs", match = { class = jocs }, idle_inhibit = "focus", no_blur = true, opacity = "1.0 override 1.0 override 1.0 override" })
+-- tearing permès: als jocs (immediate) els fotogrames surten sense esperar el refresc, menys latència
+hl.config({ misc = { vrr = 2 }, general = { allow_tearing = true } })
+-- jocs a pantalla completa: la pantalla mostra directament el fotograma del joc, sense recompondre'l (2 = només contingut de joc)
+hl.config({ render = { direct_scanout = 2 } })
+local jocs = "^(steam_app_.*|gamescope|deadlock|cs2|.*-win64-shipping\\.exe)$"   -- l'últim: jocs Unreal d'Epic (Fortnite...)
+hl.window_rule({ name = "jocs", match = { class = jocs }, idle_inhibit = "focus", no_blur = true, immediate = true, opacity = "1.0 override 1.0 override 1.0 override" })
 
 -- diàlegs d'obrir i desar fitxers (portal GTK): centrats i prou grans perquè es vegin els botons
 hl.window_rule({ name = "triar-fitxers", match = { class = "^(xdg-desktop-portal-gtk)$" }, float = true, center = true, size = { 1000, 700 } })

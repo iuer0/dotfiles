@@ -1,0 +1,11 @@
+#!/bin/sh
+# Engega Quickshell (barra, fons, panells). La barra antiga (waybar + hyprpaper) només surt si
+# Quickshell no aconsegueix arrencar (s'atura en menys de 10 s). Si algú el tanca o el reinicia
+# més tard, ja no hi ha reserva: així no apareixen dues barres.
+rice="$HOME/.config/hypr/rice"
+inici=$(date +%s)
+qs -p "$rice/quickshell"
+[ $(( $(date +%s) - inici )) -ge 10 ] && exit 0
+systemctl --user start hyprpolkitagent
+hyprpaper &
+exec waybar -c "$rice/waybar/config.jsonc" -s "$rice/waybar/style.css"

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Bloqueja la pantalla amb hyprlock. Abans prepara el vidre de la targeta d'entrada: el tros del fons que hi
+# queda a sota, desenfocat igual que el vidre fals de l'escriptori (bin/fons-vidre), perquè hyprlock només sap
+# mostrar-lo com una imatge. La targeta fa 400×148 lògics i queda centrada, 364 per sota del mig (hyprlock.conf).
+pidof hyprlock >/dev/null && exit 0
+rice=$(dirname "$(dirname "$(readlink -f "$0")")")
+out="${XDG_CACHE_HOME:-$HOME/.cache}/crom-bloqueig/vidre.png"
+mkdir -p "$(dirname "$out")"
+read -r W H s <<FI
+$(hyprctl monitors -j | python3 -I -c '
+import json, sys
+m = next((m for m in json.load(sys.stdin) if m["focused"]), None)
+if m: print(m["width"], m["height"], m["scale"])')
+FI
+if [ -n "$s" ]; then
+    # el rectangle en píxels reals, amb 48 de marge perquè el desenfocament no s'enfosqueixi a les vores
+    eval "$(python3 -I -c '
+import sys
+W, H, s = int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])
+w, h = round(400 * s), round(148 * s)
+x = round((W - w) / 2); y = round(H / 2 + (364 - 74) * s)
+m = 48
+print(f"x={x} y={y} w={w} h={h} cx={max(0, x - m)} cy={max(0, y - m)} cw={w + 2 * m} ch={h + 2 * m}")' "$W" "$H" "$s")"
+    ffmpeg -v error -y -i "$rice/wallpaper.png" -frames:v 1 -vf "scale=$W:$H:force_original_aspect_ratio=increase:flags=lanczos,crop=$W:$H,crop=$cw:$ch:$cx:$cy,gblur=sigma=12:steps=3,eq=saturation=1.12,colorchannelmixer=rr=0.62:gg=0.62:bb=0.62,crop=$w:$h:$((x - cx)):$((y - cy))" "$out" || rm -f "$out"
+fi
+exec hyprlock "$@"

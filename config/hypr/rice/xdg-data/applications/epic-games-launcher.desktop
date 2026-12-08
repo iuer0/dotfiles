@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Epic Games Launcher
+Comment=Launcher oficial d'Epic (Preview) amb la NVIDIA
+Exec=@HOME@/.config/hypr/rice/bin/epic %u
+Icon=@HOME@/Applications/EpicGames/icon.png
+Terminal=false
+Categories=Game;
+StartupWMClass=EpicGamesLauncher
+MimeType=x-scheme-handler/com.epicgames.launcher;

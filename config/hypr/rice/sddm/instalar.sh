@@ -18,11 +18,17 @@ fi
 if [ "$1" = preparar ]; then out=$2; else out=$(mktemp -d)/crom-fosc; trap 'rm -rf "$(dirname "$out")"' EXIT; fi
 mkdir -p "$out"
 cp "$here/crom-fosc/Main.qml" "$here/crom-fosc/metadata.desktop" "$out/"
+# la lletra de la interfície (Geist): SDDM corre amb el seu usuari i no veu ~/.local/share/fonts
+geist=$(fc-match -f '%{file}' 'Geist:weight=bold')
+case "$geist" in *[Gg]eist*) cp "$geist" "$out/Geist.ttf" ;; esac
 
 # fons: el que hi ha posat (d'un vídeo, el primer fotograma), nítid i a la mida de la pantalla
 wall=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("wall", ""))' "$rice/quickshell/state.json" 2>/dev/null || true)
 [ -f "$wall" ] || wall="$rice/walls/06-everest.jpg"
 ffmpeg -v error -y -i "$wall" -frames:v 1 -vf "scale=2560:1600:force_original_aspect_ratio=increase:flags=lanczos,crop=2560:1600" -q:v 2 "$out/fons.jpg"
+
+# vidre: el mateix fons, desenfocat com el vidre fals de l'escriptori, per a la targeta d'entrada
+"$rice/bin/fons-vidre" "$out/fons.jpg" "$out/vidre.jpg" 2560 1600
 
 # colors de la paleta posada
 python3 -I - "$rice" > "$out/theme.conf" <<'PY'
@@ -34,7 +40,7 @@ except OSError:
     actual = "posta"
 llista = json.load(open(os.path.join(rice, "paletes.json")))
 c = next((p for p in llista if p["id"] == actual), llista[0])["colors"]
-print("[General]\nbackground=fons.jpg\nfons=%s\naccent=%s\nfosc=%s\ntext=%s\napagat=%s" % (c[0], c[1], c[2], c[3], c[5]))
+print("[General]\nbackground=fons.jpg\nvidre=vidre.jpg\nfons=%s\naccent=%s\nfosc=%s\ntext=%s\napagat=%s" % (c[0], c[1], c[2], c[3], c[5]))
 PY
 chmod -R a+rX "$out"
 [ "$1" = preparar ] && exit 0

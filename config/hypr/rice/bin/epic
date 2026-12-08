@@ -1,0 +1,11 @@
+#!/bin/sh
+# Epic Games Launcher amb la NVIDIA. Els jocs que engega (via Proton) hereten aquestes variables.
+# Memòria cau de shaders gran i sense neteja: el Fortnite (DX12 -> vkd3d) en genera molts i,
+# amb el límit per defecte, el controlador n'esborrava i els tornava a compilar (estrebades).
+export __GL_SHADER_DISK_CACHE_SIZE=12884901888
+export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
+# DLSS al dia: el controlador baixa la versió més nova i el joc la fa servir (millor imatge amb menys resolució)
+export PROTON_ENABLE_NGX_UPDATER=1
+# NVIDIA Reflex també amb DX12 sota Proton (menys latència)
+export DXVK_NVAPI_VKREFLEX=1
+exec /usr/bin/prime-run "$HOME/Applications/EpicGames/EpicGamesLauncher-x86_64.AppImage" "$@"

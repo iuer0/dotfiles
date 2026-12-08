@@ -9,6 +9,9 @@
 -- S'aplica sola als espais on totes les finestres en mosaic són terminals; la resta no canvia.
 
 local terminals = { kitty = true }
+-- finestres que no compten: passen per sobre de tot (l'editor de captures, que s'obre a pantalla completa).
+-- Si comptessin, l'espai canviaria de disposició en obrir-se i la treuria de la pantalla completa
+local apart = { ["org.satty.satty"] = true }
 
 -- quina meitat es queda cada finestra: 1 = esquerra/dalt, 2 = dreta/baix
 local queda = { 1, 2, 2, 1, 1 }
@@ -44,7 +47,7 @@ local function revisa()
     local hi_ha = {} -- espai -> només terminals?
     for _, w in ipairs(hl.get_windows()) do
         local id = w.workspace and w.workspace.id
-        if id and id >= 1 and w.mapped and not w.floating then
+        if id and id >= 1 and w.mapped and not w.floating and not apart[w.class] and not (w.fullscreen and w.fullscreen ~= 0) then
             hi_ha[id] = (hi_ha[id] ~= false) and terminals[w.class] == true
         end
     end

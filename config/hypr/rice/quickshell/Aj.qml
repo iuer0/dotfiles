@@ -125,7 +125,7 @@ Singleton {
         const i = Object.assign({ lock: 600, off: 660, suspend: 1800 }, cfg.idle); i[key] = v; cfg.idle = i
         const L = (t, on, resume) => t ? "listener {\n    timeout = " + t + "\n    on-timeout = " + on + "\n" + (resume ? "    on-resume = " + resume + "\n" : "") + "}\n" : ""
         const dpms = s => "hyprctl dispatch 'hl.dsp.dpms({action = \"" + s + "\"})'"
-        idleFile.setText("general {\n    lock_cmd = pidof hyprlock || hyprlock\n    before_sleep_cmd = loginctl lock-session\n    after_sleep_cmd = " + dpms("on") + "\n}\n"
+        idleFile.setText("general {\n    lock_cmd = ~/.config/hypr/rice/bin/bloqueja\n    before_sleep_cmd = loginctl lock-session\n    after_sleep_cmd = " + dpms("on") + "\n}\n"
             + L(i.lock, "loginctl lock-session") + L(i.off, dpms("off"), dpms("on")) + L(i.suspend, "systemctl suspend"))
         restartIdle.restart()
     }
