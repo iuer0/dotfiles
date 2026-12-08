@@ -230,10 +230,6 @@ hl.window_rule({
     size = { 900, 640 },
 })
 
--- ---- Organització: cada app al seu espai (1 lliure/terminal, 2 web, 3 Claude) ----
-hl.window_rule({ name = "firefox-espai", match = { class = "^(firefox)$" }, workspace = "2" })
-hl.window_rule({ name = "claude-espai", match = { class = "^([Cc]laude.*|com\\.anthropic\\..*)$" }, workspace = "3" })
-
 -- Les apps no es poden maximitzar soles (kitty ho demana en obrir-se i tapava les altres)
 hl.window_rule({ name = "no-auto-maximitzar", match = { class = ".*" }, suppress_event = "maximize" })
 
