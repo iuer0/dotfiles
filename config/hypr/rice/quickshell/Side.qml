@@ -29,7 +29,7 @@ PanelWindow {
     readonly property real raw: UPower.displayDevice?.percentage ?? 0
     readonly property int battery: Math.round(raw <= 1 ? raw * 100 : raw)
     function later(cmd) { St.side = false; St.run("sleep 0.8; " + cmd) }
-    Connections { target: St; function onSideOpenChanged() { if (St.sideOpen) finder.reset() } }
+    Connections { target: St; function onSideOpenChanged() { if (St.sideOpen) finder.reset(); else media.open = false } }
     // la capa de la màscara només existeix mentre es mou (i uns instants després), així no es crea i destrueix a cada cop
     property bool moving: false
     Timer { id: settle; interval: 700; onTriggered: c.moving = false }
@@ -81,7 +81,7 @@ PanelWindow {
                 Fader { icon: St.muted ? "󰖁" : "󰕾"; value: St.volume / 100; onMoved: v => { if (St.sink?.audio) St.sink.audio.volume = v } onIconClicked: if (St.sink?.audio) St.sink.audio.muted = !St.muted }
                 Fader { icon: "󰃟"; value: St.bright / 100; onMoved: v => St.setBright(v) }
                 Fader { icon: St.micMuted ? "󰍭" : "󰍬"; value: St.source?.audio?.volume ?? 0; onMoved: v => { if (St.source?.audio) St.source.audio.volume = v } onIconClicked: if (St.source?.audio) St.source.audio.muted = !St.micMuted }
-                Media {}
+                Media { id: media; canOpen: true }
                 RowLayout {
                     Layout.fillWidth: true; spacing: 8
                     Repeater {
