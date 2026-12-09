@@ -230,6 +230,7 @@ Singleton {
         onTriggered: { const t = Date.now(); root.notifUntil = root.notifUntil.filter(u => u > t) }
     }
     function dropNote(i) { notes = notes.filter((x, k) => k !== i) }
+    function dropNoteObj(o) { notes = notes.filter(x => x !== o) }      // per objecte: l'índex pot haver canviat mentre s'animava
     function clearNotes() { notes = []; run("swaync-client -C -sw") }
     Process {
         id: avisos
