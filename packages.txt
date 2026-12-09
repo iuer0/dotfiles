@@ -23,6 +23,8 @@ wireplumber
 ffmpeg
 libnotify
 python
+python-icalendar
+python-recurring-ical-events
 networkmanager
 network-manager-applet
 blueman

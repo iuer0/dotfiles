@@ -81,6 +81,11 @@ The weather widget (Open-Meteo) sends nothing until you enter a city in the sett
 reads only the public contributions page, once you enter a username. The class timetable is a plain text
 file, `rice/quickshell/horari.txt` (one class per line).
 
+The calendar can show your Google Calendar events: copy the calendar's *Secret address in iCal format*
+(Google Calendar → Settings → your calendar → Integrate calendar) into `~/.config/crom-privat/google-calendar.url`
+(one address per line, `chmod 600`; it is a password, keep it out of any repository). `rice/bin/calendari`
+downloads it every 15 minutes and when the calendar opens; without the file the calendar just says how to set it up.
+
 ## Keybindings
 
 | Keys | Action |
