@@ -58,7 +58,24 @@ Singleton {
     property var popOwner: null
     property var trayItem: null
     property int deskH: 0         // height of the desktop widgets, so the control panel can sit under them
-    function openSide() { if (capturing) return; side = !side; if (side) open = "" }
+    // Super+Tab: amb una pàgina oberta (música, temps…) torna als controls del panell; als controls, el plega
+    function openSide() {
+        if (capturing) return
+        if (side && page !== "") { page = ""; return }
+        side = !side; if (side) { open = ""; page = "" }
+    }
+    // menús del sistema dins del panell (PanelPage.qml): s'obren desplegant el panell amb aquella pàgina a tota l'alçada;
+    // "" = els controls. Tornar a prémer el mateix botó plega el panell.
+    property string page: ""
+    readonly property var pages: ["notis", "music", "calendar", "weather", "sound", "net", "bt", "battery", "clip"]
+    readonly property bool notisFull: side && page === "notis"
+    function openPage(n) {
+        if (capturing) return
+        if (side && page === n) { side = false; return }
+        page = n; if (!side) { side = true; open = "" }
+    }
+    function openNotis() { openPage("notis") }
+    function isOpen(n) { return open === n || (side && page === n) }
     // l'editor de captures (bin/captura) és obert: res de menús ni panell a sobre, que li prendrien el teclat.
     // En acabar, el panell torna si hi era.
     property bool capturing: false
@@ -75,6 +92,8 @@ Singleton {
         if (n === "ginys") { unfold = !unfold; return }
         if (n === "ajustos") { Aj.open = !Aj.open; return }
         if (n === "control" || n === "controls" || n === "system") { openSide(); return }
+        if (n === "notificacions") n = "notis"
+        if (pages.includes(n)) { openPage(n); return }
         if (open === n) { open = ""; return } open = ""; openX = x === undefined ? -1 : x; open = n
     }
     // sons de l'escriptori (rice/sons). Els primers segons calla: en arrencar tot "canvia" de cop
@@ -299,7 +318,7 @@ Singleton {
         openBefore = open
         if (open) menuClose.stop()
         if (open && open !== "walls") sound(open === "settings" ? "edicio" : open === "power" ? "apagada" : "menu")      // el de fons el posa WallPicker
-        if (open === "settings" || open === "walls" || open === "power" || open === "clip") side = false
+        if (open === "settings" || open === "walls" || open === "power") side = false
         if (!open) { popRect = null; popOwner = null }      // cap menú obert: cap giny tapat
     }
     // en tancar, el mateix gest a la inversa; s'espera un instant per no sonar si només se salta d'un menú a un altre

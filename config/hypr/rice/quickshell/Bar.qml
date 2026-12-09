@@ -105,9 +105,9 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter; spacing: 0
             x: Math.round(Math.max(mediaBox.width + 24, Math.min(parent.width - figuresBox.width - width - 24, bar.width / 2 - parent.x - width / 2)))
             BarGroup {
-                Btn { id: bClock; label: Qt.formatDateTime(St.now, "HH:mm"); size: 15; bold: true; implicitWidth: 62; on: St.open === "calendar"; onClicked: St.toggleAt("calendar", bClock) }
+                Btn { id: bClock; label: Qt.formatDateTime(St.now, "HH:mm"); size: 15; bold: true; implicitWidth: 62; on: St.isOpen("calendar"); onClicked: St.toggleAt("calendar", bClock) }
                 T { text: St.locale.toString(St.now, "ddd d"); opacity: 0.8; font.pixelSize: 12; font.bold: true }
-                Btn { id: bSky; icon: St.weather ? St.skyIcon(St.weather.code) : "󰖕"; label: St.weather ? St.weather.temp + "°" : ""; size: 12; bold: true; on: St.open === "weather"; onClicked: St.toggleAt("weather", bSky) }
+                Btn { id: bSky; icon: St.weather ? St.skyIcon(St.weather.code) : "󰖕"; label: St.weather ? St.weather.temp + "°" : ""; size: 12; bold: true; on: St.isOpen("weather"); onClicked: St.toggleAt("weather", bSky) }
             }
         }
         RowLayout {
@@ -146,7 +146,7 @@ PanelWindow {
                 Btn { visible: figures.full; icon: "󰍛"; label: St.mem + "%"; size: 12; bold: true; implicitWidth: 56; onClicked: St.openSide() }
                 Btn { visible: figures.full; icon: "󰔏"; label: St.cpuTemp + "°"; size: 12; bold: true; implicitWidth: 50; onClicked: St.openSide() }
                 Btn {
-                    id: bBat; on: St.open === "battery"
+                    id: bBat; on: St.isOpen("battery")
                     readonly property real raw: UPower.displayDevice?.percentage ?? 0
                     readonly property int pc: Math.round(raw <= 1 ? raw * 100 : raw)
                     icon: !UPower.onBattery ? "󰂄" : pc > 85 ? "󰁹" : pc > 65 ? "󰂁" : pc > 45 ? "󰁿" : pc > 25 ? "󰁽" : "󰁻"
@@ -195,13 +195,13 @@ PanelWindow {
             BarGroup {      // dispositius: teclat, connexions i so
                 divider: true
                 Btn { icon: "󰌌"; label: "ES"; size: 12; bold: true; visible: St.cfg.barKeyboard }
-                Btn { id: bNet; icon: !St.wifiOn ? "󰖪" : St.net === "cable" ? "󰈀" : "󰖩"; label: St.net.endsWith("%") ? St.net : ""; size: 12; bold: true; on: St.open === "net"; onClicked: St.toggleAt("net", bNet) }
+                Btn { id: bNet; icon: !St.wifiOn ? "󰖪" : St.net === "cable" ? "󰈀" : "󰖩"; label: St.net.endsWith("%") ? St.net : ""; size: 12; bold: true; on: St.isOpen("net"); onClicked: St.toggleAt("net", bNet) }
                 Btn {
-                    id: bBt; on: St.open === "bt"
+                    id: bBt; on: St.isOpen("bt")
                     readonly property int n: Bluetooth.devices.values.filter(d => d.connected).length
                     icon: !Bluetooth.defaultAdapter?.enabled ? "󰂲" : n ? "󰂱" : "󰂯"; label: n ? String(n) : ""; size: 12; bold: true; onClicked: St.toggleAt("bt", bBt)
                 }
-                Btn { id: bVol; on: St.open === "sound"; icon: St.muted ? "󰖁" : "󰕾"; label: St.volume + "%"; size: 12; bold: true; onClicked: e => { if (e.button === Qt.RightButton) { if (St.sink?.audio) St.sink.audio.muted = !St.muted } else St.toggleAt("sound", bVol) } onScrolled: d => St.addVolume(d * 0.05) }
+                Btn { id: bVol; on: St.isOpen("sound"); icon: St.muted ? "󰖁" : "󰕾"; label: St.volume + "%"; size: 12; bold: true; onClicked: e => { if (e.button === Qt.RightButton) { if (St.sink?.audio) St.sink.audio.muted = !St.muted } else St.toggleAt("sound", bVol) } onScrolled: d => St.addVolume(d * 0.05) }
             }
         }
     }
@@ -212,7 +212,7 @@ PanelWindow {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 6
         Island {      // sessió: panell, notificacions i apagada
             Btn { id: bCtl; icon: "󰘮"; framed: true; on: St.side; onClicked: St.openSide() }
-            Btn { icon: St.dnd ? "󰂛" : "󰂚"; label: St.cfg.barCount && St.pending > 0 ? String(St.pending) : ""; size: 12; bold: true; onClicked: St.run("swaync-client -t -sw") }
+            Btn { icon: St.dnd ? "󰂛" : "󰂚"; label: St.cfg.barCount && St.pending > 0 ? String(St.pending) : ""; size: 12; bold: true; onClicked: St.openNotis() }
             Btn { id: bPow; icon: "󰐥"; on: St.open === "power"; onClicked: St.toggle("power") }
         }
     }

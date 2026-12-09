@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
-Glass {
+PanelPage {
     id: n
     name: "net"; title: "xarxa"; w: 340
     property var list: []
@@ -11,7 +11,7 @@ Glass {
     function fields(l) { return l.replace(/\\:/g, "\u0001").split(":").map(x => x.replace(/\u0001/g, ":").replace(/\\\\/g, "\\")) }
     // network names come from the air: always passed as single arguments, never through a shell
     function connect(net) {
-        St.open = ""
+        St.side = false
         if (n.saved.includes(net.ssid)) Quickshell.execDetached(["nmcli", "connection", "up", "id", net.ssid])
         else if (!net.secure) Quickshell.execDetached(["nmcli", "device", "wifi", "connect", net.ssid])
         else Quickshell.execDetached(["kitty", "--title", "xarxa", "nmcli", "--ask", "device", "wifi", "connect", net.ssid])

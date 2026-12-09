@@ -1,7 +1,7 @@
 import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Layouts
-Glass {
+PanelPage {
     id: b
     name: "battery"; title: "energia"; w: 320
     readonly property var dev: UPower.displayDevice

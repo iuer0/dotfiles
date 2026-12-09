@@ -1,7 +1,7 @@
 import Quickshell.Bluetooth
 import QtQuick
 import QtQuick.Layouts
-Glass {
+PanelPage {
     id: b
     name: "bt"; title: "bluetooth"; w: 320
     readonly property var adapter: Bluetooth.defaultAdapter

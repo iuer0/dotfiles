@@ -13,7 +13,7 @@ ColumnLayout {
     property bool titled: true   // la capçalera "// porta-retalls" (el menú ja porta el seu títol)
     readonly property var shown: { const q = query.trim().toLowerCase(); return q ? items.filter(l => label(l).toLowerCase().includes(q)) : items }
     property bool closeOnCopy: false   // el menú es tanca en triar, com feia el de rofi
-    function copy(line) { copied = line; flash.restart(); if (closeOnCopy) St.open = ""; act("printf '%s' \"$1\" | cliphist decode | wl-copy", line) }
+    function copy(line) { copied = line; flash.restart(); if (closeOnCopy) { St.open = ""; St.side = false } act("printf '%s' \"$1\" | cliphist decode | wl-copy", line) }
     property bool armed: false   // "esborra" demana un segon clic
     property string copied: ""
     readonly property bool hide: St.cfg.clipHide

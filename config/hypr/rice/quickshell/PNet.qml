@@ -9,7 +9,7 @@ SPage {
         onDone: t => p.list = t.trim().split("\n").map(l => { const a = l.split(":"); return { on: a[0] === "yes", type: a[1], name: a.slice(2).join(":").replace(/\\(.)/g, "$1") } }).filter(x => x.type && /wireless|ethernet|vpn|wireguard/.test(x.type)).sort((x, y) => y.on - x.on) }
     Timer { interval: 3000; running: true; repeat: true; onTriggered: c.again() }
     SSwitch { title: "Wi-Fi"; sub: St.wifiOn ? St.net : "apagat"; on: St.wifiOn; onToggled: v => St.toggleWifi() }
-    SRow { title: "Xarxes disponibles"; Btn { framed: true; label: "mostra la llista"; onClicked: St.toggle("net") } }
+    SRow { title: "Xarxes disponibles"; Btn { framed: true; label: "mostra la llista"; onClicked: { Aj.open = false; St.toggle("net") } } }
     property string editing: ""
     property bool manual: false
     property bool autoc: true

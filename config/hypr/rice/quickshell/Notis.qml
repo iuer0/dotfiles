@@ -4,9 +4,26 @@ import QtQuick.Layouts
 ColumnLayout {
     id: n
     spacing: 6
+    // full: l'apartat ocupa tot el panell (Side.qml amaga la resta amb una animació); clicar la capçalera hi entra i en surt
+    readonly property bool full: St.page === "notis"
+    readonly property string name: "notis"
+    // l'alçada que demana: la capçalera i les targetes (o el missatge de buit); el panell s'hi ajusta quan és a tota l'alçada
+    readonly property real naturalH: head0.implicitHeight + spacing + (St.notes.length ? list.contentHeight : 70)
     RowLayout {
-        Layout.fillWidth: true
-        T { Layout.fillWidth: true; text: "notificacions" + (St.notes.length ? " · " + St.notes.length : ""); color: Theme.muted; font.pixelSize: 11 }
+        id: head0
+        Layout.fillWidth: true; spacing: 6
+        Btn { visible: n.full; framed: true; implicitHeight: 24; icon: "󰅁"; onClicked: St.page = "" }
+        Item {
+            Layout.fillWidth: true; implicitHeight: 24
+            T {
+                anchors.verticalCenter: parent.verticalCenter; text: "notificacions" + (St.notes.length ? " · " + St.notes.length : "")
+                color: head.containsMouse ? Theme.text : Theme.muted; font.pixelSize: n.full ? 13 : 11; font.bold: n.full
+                Behavior on color { ColorAnimation { duration: 140 } }
+            }
+            Ic { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; visible: !n.full; text: "󰅂"; size: 12; color: head.containsMouse ? Theme.text : Theme.muted }
+            MouseArea { id: head; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: St.page = St.page === "notis" ? "" : "notis" }
+        }
+        Btn { visible: n.full; framed: true; implicitHeight: 24; icon: St.dnd ? "󰂛" : "󰂚"; on: St.dnd; onClicked: St.toggleDnd() }
         Btn { framed: true; implicitHeight: 24; label: "esborra"; visible: St.notes.length > 0; onClicked: St.clearNotes() }
     }
     ListView {

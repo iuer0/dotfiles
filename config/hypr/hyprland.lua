@@ -152,7 +152,7 @@ run(mod .. " + D", ui .. "controls")  -- panell lateral, controls
 run(mod .. " + W", ui .. "walls")
 run(mod .. " + I", ui .. "settings")
 run(mod .. " + L", rice .. "/bin/bloqueja")      -- prepara el vidre de la targeta i bloqueja
-run(mod .. " + N", "swaync-client -t -sw")
+run(mod .. " + N", ui .. "notis")      -- el panell amb les notificacions a tota l'alçada
 -- porta-retalls: el menú de Quickshell (cerca, miniatures, arrossegar imatges); bin/porta-retalls encara l'obre amb rofi
 run(mod .. " + SHIFT + V", ui .. "clip")
 -- captures: es desen a ~/Imatges/Captures i queden al porta-retalls

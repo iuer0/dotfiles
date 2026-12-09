@@ -10,10 +10,6 @@ ShellRoot {
     Side {}
     Session {}
     Ajustos {}
-    NetMenu { barWindow: bar }
-    BtMenu { barWindow: bar }
-    SoundMenu { barWindow: bar }
-    BatteryMenu { barWindow: bar }
     Auth {}
     TrayMenu { barWindow: bar }
     Keys { barWindow: bar }

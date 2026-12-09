@@ -6,6 +6,7 @@ Rectangle {
     id: m
     property bool canOpen: false
     property bool open: false
+    property string more: ""        // pàgina del panell amb el reproductor sencer (fletxa a la dreta)
     Layout.fillWidth: true; implicitHeight: open ? 120 : 74; radius: Theme.r; clip: true
     Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     color: Theme.card; border.width: 1; border.color: card.containsMouse || m.open ? Theme.relief : Theme.line
@@ -23,6 +24,7 @@ Rectangle {
         Btn { icon: "󰒮"; framed: true; onClicked: St.player?.previous() }
         Btn { icon: St.playing ? "󰏤" : "󰐊"; framed: true; on: St.playing; onClicked: St.player?.togglePlaying() }
         Btn { icon: "󰒭"; framed: true; onClicked: St.player?.next() }
+        Btn { visible: m.more !== ""; icon: "󰅂"; framed: true; onClicked: St.page = m.more }
     }
     Rectangle {
         x: 14; y: 62; width: parent.width - 28; height: 4; radius: 2; color: "#30ffffff"

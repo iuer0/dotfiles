@@ -1,7 +1,7 @@
 import Quickshell.Services.Pipewire
 import QtQuick
 import QtQuick.Layouts
-Glass {
+PanelPage {
     id: s
     name: "sound"; title: "so"; w: 360
     readonly property var nodes: Pipewire.nodes.values.filter(n => n.audio && !n.isStream)
