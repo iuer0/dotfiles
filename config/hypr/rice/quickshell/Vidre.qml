@@ -16,7 +16,9 @@ ClippingRectangle {
         for (let it = parent?.parent; it; it = it.parent) if (it.isFrame === true) return true
         return false
     }
-    visible: St.glassWall !== "" && !nested && at.x > -1e5
+    // si hi ha una finestra al darrere, el fons desenfocat no hi pinta res: s'amaga i es veu el desenfocament real d'Hyprland
+    readonly property bool overWindow: St.winRects.some(r => r.x < at.x + width && r.x + r.w > at.x && r.y < at.y + height && r.y + r.h > at.y)
+    visible: St.glassWall !== "" && !nested && at.x > -1e5 && !overWindow
 
     // on comença la finestra a la pantalla, a partir dels seus anclatges i marges (Hyprland no ho diu als clients)
     function origin(w) {

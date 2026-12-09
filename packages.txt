@@ -42,3 +42,4 @@ librsvg
 sddm
 hyprpicker
 upower
+geoclue

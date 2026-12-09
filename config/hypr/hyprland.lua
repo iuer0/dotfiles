@@ -55,6 +55,8 @@ hl.on("hyprland.start", function()
     -- el diàleg de contrasenya d'administrador el dibuixa Quickshell (rice/quickshell/Auth.qml); hyprpolkitagent només si Quickshell no arrenca
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("hypridle")
+    hl.exec_cmd("/usr/lib/geoclue-2.0/demos/agent")   -- deixa que el temps de Quickshell pregunti a GeoClue on som (rice/bin/on-soc)
+    hl.exec_cmd(rice .. "/bin/gps-mobil")   -- el GPS del mòbil per Bluetooth, cap a GeoClue (/dev/shm/gps-mobil.sock)
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)
@@ -109,6 +111,12 @@ hl.animation({ leaf = "border",      enabled = true, speed = 5,  bezier = "crom"
 -- Quickshell (qs-*) porta el seu propi vidre fals (Vidre.qml: el fons ja desenfocat), així la gràfica no el refà a cada fotograma
 for _, ns in ipairs({ "waybar", "rofi", "swaync-control-center", "swaync-notification-window" }) do
     hl.layer_rule({ name = "vidre-" .. ns, match = { namespace = ns }, blur = true, ignore_alpha = 0.2 })
+end
+
+-- els menús i el panell lateral: el vidre fals només serveix sobre el fons; quan hi ha una finestra al darrere,
+-- Vidre.qml s'amaga i aquest desenfocament real mostra la finestra (els píxels transparents no es desenfoquen)
+for _, ns in ipairs({ "qs-menu", "qs-side" }) do
+    hl.layer_rule({ name = "vidre-real-" .. ns, match = { namespace = ns }, blur = true, ignore_alpha = 0.2 })
 end
 
 -- el selector de fons porta les seves pròpies animacions

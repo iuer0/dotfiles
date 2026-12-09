@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""GPS del mòbil per Bluetooth, per a GeoClue (i d'aquí, el temps de Quickshell).
+
+L'app del mòbil (Share GPS o similar, connexió NMEA en mode Bluetooth) escolta per RFCOMM; aquest pont s'hi connecta
+i passa les frases NMEA a un sòcol Unix que GeoClue llegeix (/etc/geoclue/geoclue.conf: [network-nmea] nmea-socket=...).
+El sòcol és a /dev/shm perquè GeoClue corre com a usuari geoclue amb /tmp privat i no pot entrar a /run/user.
+Si el mòbil no hi és, ho torna a provar cada 20 s; mentrestant GeoClue fa servir la IP.
+
+  gps-mobil                 el mòbil és el primer dispositiu vinculat (o el de ~/.config/hypr/rice/gps-mobil.conf: MAC [canal])
+"""
+import os, re, socket, subprocess, sys, threading, time
+
+SOCK = "/dev/shm/gps-mobil.sock"
+# l'última posició amb senyal de satèl·lits: dins d'un edifici el mòbil la perd sovint, i llavors on-soc la fa servir
+LAST = os.path.expanduser("~/.cache/crom-temps/gps-mobil")
+CONF = os.path.expanduser("~/.config/hypr/rice/gps-mobil.conf")
+clients, lock = [], threading.Lock()
+
+
+def log(*a):
+    print("gps-mobil:", *a, file=sys.stderr, flush=True)
+
+
+def phone():
+    """(MAC, canal o None): el del fitxer de configuració, o el primer dispositiu vinculat"""
+    try:
+        f = open(CONF).read().split()
+        if f:
+            return f[0], int(f[1]) if len(f) > 1 else None
+    except (OSError, ValueError):
+        pass
+    out = subprocess.run(["bluetoothctl", "devices", "Paired"], capture_output=True, text=True).stdout
+    m = re.search(r"([0-9A-F]{2}(?::[0-9A-F]{2}){5})", out, re.I)
+    return (m.group(1), None) if m else (None, None)
+
+
+def serve():
+    """el sòcol on es connecta GeoClue"""
+    try:
+        os.unlink(SOCK)
+    except FileNotFoundError:
+        pass
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.bind(SOCK)
+    os.chmod(SOCK, 0o666)
+    s.listen(4)
+    while True:
+        c, _ = s.accept()
+        with lock:
+            clients.append(c)
+
+
+def remember(line):
+    """$..GGA amb qualitat > 0: desa "latitud longitud" a LAST"""
+    f = line.decode(errors="replace").split(",")
+    if len(f) < 7 or not f[0].endswith("GGA") or f[6] in ("", "0") or not f[2] or not f[4]:
+        return
+    try:
+        la = int(f[2][:2]) + float(f[2][2:]) / 60
+        lo = int(f[4][:3]) + float(f[4][3:]) / 60
+    except ValueError:
+        return
+    la, lo = (-la if f[3] == "S" else la), (-lo if f[5] == "W" else lo)
+    os.makedirs(os.path.dirname(LAST), exist_ok=True)
+    with open(LAST + ".nou", "w") as o:
+        o.write(f"{la:.6f} {lo:.6f}\n")
+    os.replace(LAST + ".nou", LAST)
+
+
+def send(line):
+    with lock:
+        for c in clients[:]:
+            try:
+                c.sendall(line)
+            except OSError:
+                clients.remove(c)
+                c.close()
+
+
+def connect(mac, chan):
+    """l'RFCOMM del mòbil: el canal donat, o el primer que respongui"""
+    for ch in [chan] if chan else range(1, 31):
+        s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM)
+        s.settimeout(8)
+        try:
+            s.connect((mac, ch))
+            # el mòbil té altres serveis RFCOMM (mans lliures, agenda…): només val el canal que envia frases NMEA
+            s.settimeout(10)
+            first = s.recv(4096)
+            if b"$" not in first:
+                raise ConnectionRefusedError
+            s.settimeout(30)      # sense res en 30 s: el mòbil ha deixat de compartir
+            return s, ch, first
+        except OSError as e:
+            s.close()
+            # el mòbil no hi és (lluny, Bluetooth apagat): no cal provar més canals
+            if not isinstance(e, (ConnectionRefusedError, TimeoutError)) and e.errno not in (111, 104, 16):
+                break
+    return None, None, b""
+
+
+def main():
+    threading.Thread(target=serve, daemon=True).start()
+    chan, last = None, None
+    while True:
+        mac, fixed = phone()
+        if not mac:
+            time.sleep(20)
+            continue
+        s, ch, first = connect(mac, fixed or chan)
+        if not s:
+            chan = None if not fixed else fixed
+            time.sleep(20)
+            continue
+        if (mac, ch) != last:
+            log("connectat a", mac, "canal", ch)
+            last = (mac, ch)
+        chan, buf = ch, first
+        try:
+            while True:
+                d = s.recv(4096)
+                if not d:
+                    break
+                buf += d
+                *lines, buf = buf.split(b"\n")
+                for l in lines:
+                    if l.startswith(b"$"):
+                        l = l.rstrip(b"\r")
+                        remember(l)
+                        send(l + b"\r\n")
+        except OSError:
+            pass
+        s.close()
+        log("desconnectat")
+        last = None
+        time.sleep(5)
+
+
+if __name__ == "__main__":
+    main()

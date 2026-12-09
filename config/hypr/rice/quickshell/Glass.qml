@@ -25,7 +25,7 @@ PanelWindow {
     property int foldedH: 36
     property bool typing: false    // takes the keyboard as soon as it opens
     visible: St.open === name
-    WlrLayershell.namespace: "qs-panel"
+    WlrLayershell.namespace: "qs-menu"      // amb desenfocament real d'Hyprland quan hi ha finestres al darrere (hyprland.lua)
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: !visible || St.selecting ? WlrKeyboardFocus.None : typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
     anchors { top: true; left: true }

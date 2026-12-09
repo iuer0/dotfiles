@@ -12,6 +12,23 @@ Singleton {
     property string open: ""
     // hi ha alguna finestra a l'espai actual: els ginys s'amaguen i passen a la barra
     readonly property bool covered: (Hyprland.focusedWorkspace?.toplevels?.values?.length ?? 0) > 0
+    // on són les finestres de l'espai actual (a la pantalla): allà el vidre fals (el fons desenfocat) no diu la veritat
+    // i Vidre.qml s'amaga perquè es vegi el desenfocament real d'Hyprland (layer_rule a hyprland.lua)
+    readonly property var winRects: {
+        const ox = Hyprland.focusedMonitor?.lastIpcObject?.x ?? 0, oy = Hyprland.focusedMonitor?.lastIpcObject?.y ?? 0
+        return (Hyprland.focusedWorkspace?.toplevels?.values ?? []).map(t => t.lastIpcObject)
+            .filter(o => o && o.at && o.size && !o.hidden)
+            .map(o => ({ x: o.at[0] - ox, y: o.at[1] - oy, w: o.size[0], h: o.size[1] }))
+    }
+    // Hyprland no avisa quan una finestra canvia de mida o de lloc: es torna a demanar després dels canvis que ho fan
+    Timer { id: winsSoon; interval: 120; onTriggered: { Hyprland.refreshToplevels(); Hyprland.refreshMonitors(); winsLate.restart() } }
+    Timer { id: winsLate; interval: 600; onTriggered: Hyprland.refreshToplevels() }
+    Connections {
+        target: Hyprland
+        function onRawEvent(e) {
+            if (/^(openwindow|closewindow|movewindow|movewindowv2|changefloatingmode|fullscreen|workspace|workspacev2|focusedmon|activewindowv2|minimized)$/.test(e.name)) winsSoon.restart()
+        }
+    }
     // les mesures i ordres del panell esperen que s'hagi desplegat del tot: així el moviment no competeix amb la feina
     readonly property bool sideOpen: side && sideK >= 1
     readonly property bool sideMoving: side ? sideK < 1 : sideK > 0      // el vídeo de fons s'atura mentre el panell es mou
@@ -409,7 +426,7 @@ Singleton {
     }
     Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: nm.running = true }
 
-    // weather (Open-Meteo): nothing is sent until a city is written in the settings panel
+    // weather (Open-Meteo): on ets de veritat (bin/on-soc: GeoClue amb les xarxes Wi-Fi properes); si no se sap, la ciutat dels ajustos
     property var weather: null
     property string weatherError: ""
     function get(url, cb) {
@@ -421,19 +438,42 @@ Singleton {
         }
         x.open("GET", url); x.send()
     }
-    function refreshWeather() {
+    Process {
+        id: whereAmI
+        command: [root.rice + "/bin/on-soc"]
+        stdout: StdioCollector { onStreamFinished: {
+            const f = text.trim().split(/\s+/), lat = Number(f[0]), lon = Number(f[1])
+            root.placeFrom(f.length >= 2 && !isNaN(lat) && !isNaN(lon) ? { lat: lat, lon: lon, name: f.slice(3).join(" ") } : null)
+        } }
+        onExited: code => { if (code !== 0) root.placeFrom(null) }
+    }
+    property bool placeDone: false
+    function refreshWeather() { weatherError = ""; placeDone = false; whereAmI.running = true }
+    function km(a, b) {       // distància aproximada entre dos punts
+        const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r
+        return Math.sqrt(x * x + y * y) * 6371
+    }
+    // amb la posició: el nom del poble que diu on-soc (si no en té, el de la ciutat dels ajustos si és a prop)
+    function placeFrom(here) {
+        if (placeDone) return
+        placeDone = true
         const c = cfg.city.trim()
-        weatherError = ""
-        if (!c) { weather = null; return }
+        if (!c && !here) { weather = null; return }
+        if (here?.name) { forecast(here, here.name); return }
+        if (!c) { forecast(here, "ubicació actual"); return }
         get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=ca&name=" + encodeURIComponent(c), g => {
-            if (!g.results) { root.weather = null; root.weatherError = "ciutat no trobada"; return }
-            const p = g.results[0]
-            get("https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=2&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weather_code&latitude=" + p.latitude + "&longitude=" + p.longitude, w => {
-                const i = w.hourly.time.findIndex(t => t > w.current.time)
-                root.weather = { name: p.name, temp: Math.round(w.current.temperature_2m), feels: Math.round(w.current.apparent_temperature), code: w.current.weather_code,
-                    hum: w.current.relative_humidity_2m, wind: Math.round(w.current.wind_speed_10m), max: Math.round(w.daily.temperature_2m_max[0]), min: Math.round(w.daily.temperature_2m_min[0]),
-                    hours: [0, 3, 6, 9].map(k => ({ h: w.hourly.time[i + k].slice(11, 16), t: Math.round(w.hourly.temperature_2m[i + k]), code: w.hourly.weather_code[i + k] })) }
-            })
+            const p = g.results?.[0]
+            if (here) forecast(here, p && km(here, { lat: p.latitude, lon: p.longitude }) < 15 ? p.name : "ubicació actual")
+            else if (p) forecast({ lat: p.latitude, lon: p.longitude }, p.name)
+            else { root.weather = null; root.weatherError = "ciutat no trobada" }
+        })
+    }
+    function forecast(at, name) {
+        get("https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=2&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weather_code&latitude=" + at.lat.toFixed(3) + "&longitude=" + at.lon.toFixed(3), w => {
+            const i = w.hourly.time.findIndex(t => t > w.current.time)
+            root.weather = { name: name, temp: Math.round(w.current.temperature_2m), feels: Math.round(w.current.apparent_temperature), code: w.current.weather_code,
+                hum: w.current.relative_humidity_2m, wind: Math.round(w.current.wind_speed_10m), max: Math.round(w.daily.temperature_2m_max[0]), min: Math.round(w.daily.temperature_2m_min[0]),
+                hours: [0, 3, 6, 9].map(k => ({ h: w.hourly.time[i + k].slice(11, 16), t: Math.round(w.hourly.temperature_2m[i + k]), code: w.hourly.weather_code[i + k] })) }
         })
     }
     function sky(c) { return c === 0 ? "serè" : c <= 2 ? "poc ennuvolat" : c === 3 ? "ennuvolat" : c <= 48 ? "boira" : c <= 67 ? "pluja" : c <= 77 ? "neu" : c <= 82 ? "ruixats" : c <= 86 ? "neu" : "tempesta" }
