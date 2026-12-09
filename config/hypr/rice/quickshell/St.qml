@@ -324,6 +324,8 @@ Singleton {
     // en tancar, el mateix gest a la inversa; s'espera un instant per no sonar si només se salta d'un menú a un altre
     Timer { id: menuClose; interval: 60; onTriggered: if (!root.open) root.sound("menu-tanca") }
     onSideOpenChanged: if (sideOpen) quick.running = true
+    // passar pàgina dins del panell obert (en desplegar-lo o plegar-lo ja sona el flap del panell)
+    onPageChanged: if (sideOpen) sound(page ? "pagina" : "pagina-torna")
     onSideChanged: {
         // amb el panell obert, els avisos ja surten a la seva llista: res de finestretes a sobre
         run(side ? "swaync-client -Ia qs-panell; swaync-client --hide-all; swaync-client -cp" : "swaync-client -Ir qs-panell")

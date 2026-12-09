@@ -14,7 +14,7 @@ SPage {
     SSwitch { title: "So en passar per sobre dels botons"; on: St.cfg.soundHover; onToggled: v => St.cfg.soundHover = v }
     SSlider { title: "Volum dels efectes"; from: 0; to: 100; step: 5; unit: "%"; value: Math.round(St.cfg.soundVol * 100); onMoved: v => { St.cfg.soundVol = v / 100; St.sound("menu") } }
     SRow { title: "Escolta'ls"
-        Repeater { model: [{ n: "avis", t: "avís" }, { n: "panell-obre", t: "panell" }, { n: "ginys-obre", t: "ginys" }, { n: "captura", t: "captura" }]
+        Repeater { model: [{ n: "avis", t: "avís" }, { n: "panell-obre", t: "panell" }, { n: "pagina", t: "pàgina" }, { n: "commuta", t: "interruptor" }, { n: "ginys-obre", t: "ginys" }, { n: "captura", t: "captura" }]
             Btn { required property var modelData; framed: true; label: modelData.t; onClicked: St.sound(modelData.n) } } }
     SHead { name: "sortida" }
     SSlider { title: "Volum"; from: 0; to: 100; unit: "%"; value: St.volume; onMoved: v => { if (St.sink?.audio) St.sink.audio.volume = v / 100 } }

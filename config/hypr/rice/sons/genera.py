@@ -160,3 +160,10 @@ so("terminal-tanca", .22, .42, (0, campana(1318.5, .06, .55)), (.045, campana(88
 # finestra que es fa més gran o més petita
 so("amplia", .16, .4, (0, llisca(330, 740, .12, .45)), (.01, paper(800, 1900, .1, .3, 1.8, rapid, 71)), (.095, campana(987.8, .06, .4)))
 so("redueix", .16, .38, (0, llisca(740, 330, .12, .45)), (.01, paper(1900, 800, .1, .3, 1.8, rapid, 72)), (.095, campana(587.3, .06, .4)))
+# pàgines del panell: passar full endavant (entrar a música, temps…) i enrere (tornar als controls).
+# Un sol gest curt i agut, com el flap del panell però més petit: un frec que puja (o baixa) i un toc sec al final
+so("pagina", .11, .3, (0, paper(800, 2600, .075, .55, 1.8, rapid, 81)), (.068, clic(2000, .008, .4, 82)))
+so("pagina-torna", .11, .28, (0, paper(2400, 750, .075, .55, 1.8, rapid, 83)), (.068, clic(1500, .008, .35, 84)))
+# interruptors del panell (Wi-Fi, Bluetooth…): un clic net d'interruptor; encendre és més agut que apagar
+so("commuta", .05, .3, (0, clic(2400, .01, .6, 85)), (.004, campana(1318.5, .04, .35, 10)))
+so("commuta-off", .05, .28, (0, clic(1700, .01, .55, 86)), (.004, campana(987.8, .04, .3, 10)))
