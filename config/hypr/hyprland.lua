@@ -51,7 +51,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user restart swaync.service")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("blueman-applet")
-    hl.exec_cmd("udiskie --tray")
+    hl.exec_cmd("udiskie --tray --no-menu-checkbox-workaround")   -- caselles reals al menú (no imatges), les dibuixa Quickshell
     -- el diàleg de contrasenya d'administrador el dibuixa Quickshell (rice/quickshell/Auth.qml); hyprpolkitagent només si Quickshell no arrenca
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("hypridle")
