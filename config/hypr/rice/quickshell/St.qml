@@ -471,6 +471,7 @@ Singleton {
     }
     property bool placeDone: false
     function refreshWeather() { weatherError = ""; placeDone = false; whereAmI.running = true }
+    readonly property bool weatherBusy: whereAmI.running      // buscant on som (fins a 25 s) abans de demanar el temps
     function km(a, b) {       // distància aproximada entre dos punts
         const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r
         return Math.sqrt(x * x + y * y) * 6371

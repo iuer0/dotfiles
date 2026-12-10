@@ -7,6 +7,12 @@ ColumnLayout {
         text: St.weatherError || (St.cfg.city ? "carregant el temps…" : "temps desactivat")
         hint: St.cfg.city ? "" : "escriu la ciutat a ajustos (Super+I)"
     }
+    Btn {      // torna a mirar on som i el temps; la icona gira mentre busca
+        Layout.alignment: Qt.AlignHCenter; visible: !St.weather && !!St.cfg.city
+        framed: true; implicitHeight: 26; implicitWidth: 26; icon: "󰑐"; on: St.weatherBusy
+        onClicked: if (!St.weatherBusy) St.refreshWeather()
+        RotationAnimator on rotation { from: 0; to: 360; duration: 900; loops: Animation.Infinite; running: St.weatherBusy; onStopped: target.rotation = 0 }
+    }
     RowLayout {
         visible: !!St.weather
         T { text: St.weather ? St.skyIcon(St.weather.code) : ""; font.pixelSize: 30; color: Theme.hot }
@@ -16,6 +22,12 @@ ColumnLayout {
             T { Layout.alignment: Qt.AlignRight; text: St.weather?.name ?? ""; font.bold: true }
             T { Layout.alignment: Qt.AlignRight; text: St.weather ? St.sky(St.weather.code) : ""; color: Theme.muted }
             T { Layout.alignment: Qt.AlignRight; text: "sensació " + (St.weather?.feels ?? "") + "°"; color: Theme.muted; font.pixelSize: 11 }
+        }
+        Btn {      // torna a mirar on som i el temps; la icona gira mentre busca
+            Layout.alignment: Qt.AlignTop
+            framed: true; implicitHeight: 26; implicitWidth: 26; icon: "󰑐"; on: St.weatherBusy
+            onClicked: if (!St.weatherBusy) St.refreshWeather()
+            RotationAnimator on rotation { from: 0; to: 360; duration: 900; loops: Animation.Infinite; running: St.weatherBusy; onStopped: target.rotation = 0 }
         }
     }
     // màxima i mínima d'avui, vent i humitat

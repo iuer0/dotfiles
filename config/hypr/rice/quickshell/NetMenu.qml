@@ -42,7 +42,7 @@ PanelPage {
     }
     Process { id: rescan; command: ["nmcli", "device", "wifi", "rescan"]; onExited: scan.running = true }
     Timer { interval: 3000; running: n.visible; repeat: true; onTriggered: scan.running = true }
-    Entry { icon: St.wifiOn ? "󰖩" : "󰖪"; title: "Wi-Fi"; detail: St.wifiOn ? "activat" : "apagat"; on: St.wifiOn; onClicked: St.toggleWifi() }
+    PageSwitch { icon: St.wifiOn ? "󰖩" : "󰖪"; title: "Wi-Fi"; sub: St.wifiOn ? "activat" : "apagat"; on: St.wifiOn; onClicked: St.toggleWifi() }
     Sec { visible: St.wifiOn; name: "xarxes properes" }
     Empty { visible: St.wifiOn && n.list.length === 0; icon: "󰤯"; text: "cercant xarxes…" }
     Repeater {

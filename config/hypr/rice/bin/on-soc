@@ -20,6 +20,9 @@ if [ -x "$demo" ]; then
     if { [ -z "$pos" ] || [ "${pos##* }" -gt 5000 ]; } && [ -n "$(find "$gps" -mmin -360 2>/dev/null)" ]; then
         pos="$(cat "$gps") 10"
     fi
+    # només amb la IP (més de 5 km d'error) la posició sol ser una altra ciutat: val més no dir res i que el temps
+    # faci servir la ciutat dels ajustos
+    if [ -n "$pos" ] && [ "${pos##* }" -gt 5000 ]; then pos=""; fi
     if [ -n "$pos" ]; then
         set -- $pos
         la=$1; lo=$2
@@ -44,5 +47,9 @@ print(next((a[k] for k in ("city", "town", "village", "municipality", "county") 
         exit 0
     fi
 fi
-[ -n "$(find "$cache" -mtime -7 2>/dev/null)" ] && cat "$cache" && exit 0
+# l'última posició desada, si és prou precisa (les antigues per IP no)
+if [ -n "$(find "$cache" -mtime -7 2>/dev/null)" ]; then
+    set -- $(cat "$cache")
+    [ $# -ge 3 ] && [ "$3" -le 5000 ] 2>/dev/null && cat "$cache" && exit 0
+fi
 exit 1
