@@ -2,7 +2,7 @@
 # captura editar [segons] | regio | finestra | pantalla
 # "editar" congela la pantalla i obre l'editor: retallar, dibuixar, encerclar... i Retorn.
 rice=$(dirname "$(dirname "$(readlink -f "$0")")")
-dir="$HOME/Imatges/Captures"
+dir="$("$rice/bin/imatges")/Captures"      # la carpeta d'imatges del sistema, en el seu idioma
 mkdir -p "$dir"
 # el so de l'obturador el fa l'escriptori, si els efectes estan activats
 so() { qs -p "$rice/quickshell" ipc call ui so captura >/dev/null 2>&1; true; }
@@ -31,4 +31,4 @@ trap 'rm -f "$tmp"; ui false' EXIT
 trap 'exit 1' INT TERM HUP
 ui true
 pkill -x rofi 2>/dev/null
-XDG_CONFIG_HOME="$rice/xdg" ADW_DEBUG_COLOR_SCHEME=prefer-dark satty --filename "$tmp"
+XDG_CONFIG_HOME="$rice/xdg" ADW_DEBUG_COLOR_SCHEME=prefer-dark satty --filename "$tmp" --output-filename "$dir/captura-%Y-%m-%d_%H-%M-%S.png"

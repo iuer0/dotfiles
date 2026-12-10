@@ -5,7 +5,9 @@ import QtQuick.Layouts
 SPage {
     id: p
     readonly property var s: Aj.cfg.share || ({})
-    readonly property string shots: Quickshell.env("HOME") + "/Imatges/Captures"
+    // la carpeta d'imatges del sistema, en el seu idioma (bin/imatges)
+    property string shots: ""
+    SCmd { command: [St.rice + "/bin/imatges"]; onDone: t => p.shots = t.trim() + "/Captures" }
     property bool doomed: false
     // primer es tanca aquesta finestra, perquè no surti a la captura
     function shoot(args) { Aj.open = false; St.run("sleep 0.6; exec '" + St.rice + "/bin/captura' " + args) }
@@ -25,7 +27,7 @@ SPage {
         Btn { framed: true; icon: "󰆞"; label: "regió"; onClicked: p.shoot("regio") }
         Btn { framed: true; icon: "󰖯"; label: "finestra"; onClicked: p.shoot("finestra") }
         Btn { framed: true; icon: "󰍹"; label: "pantalla"; onClicked: p.shoot("pantalla") } }
-    SRow { title: "Carpeta de captures"; sub: "Imatges/Captures"; Btn { framed: true; label: "obre-la"; onClicked: Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\" && exec dolphin \"$1\"", "sh", p.shots]) } }
+    SRow { title: "Carpeta de captures"; sub: p.shots.replace(Quickshell.env("HOME") + "/", "~/"); Btn { framed: true; label: "obre-la"; enabled: p.shots !== ""; onClicked: Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\" && exec xdg-open \"$1\"", "sh", p.shots]) } }
     SHead { name: "porta-retalls" }
     SRow { title: "Historial del porta-retalls"; sub: "Super + Maj + V"
         Btn { framed: true; label: p.doomed ? "segur?" : "esborra'l"; onClicked: { if (!p.doomed) { p.doomed = true; return } p.doomed = false; Quickshell.execDetached(["cliphist", "wipe"]) } } }

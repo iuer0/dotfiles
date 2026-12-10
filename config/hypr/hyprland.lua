@@ -155,7 +155,7 @@ run(mod .. " + L", rice .. "/bin/bloqueja")      -- prepara el vidre de la targe
 run(mod .. " + N", ui .. "notis")      -- el panell amb les notificacions a tota l'alçada
 -- porta-retalls: el menú de Quickshell (cerca, miniatures, arrossegar imatges); bin/porta-retalls encara l'obre amb rofi
 run(mod .. " + SHIFT + V", ui .. "clip")
--- captures: es desen a ~/Imatges/Captures i queden al porta-retalls
+-- captures: es desen a <carpeta d'imatges>/Captures (bin/imatges) i queden al porta-retalls
 -- Impr Pant obre l'editor (retallar, dibuixar, encerclar); amb Ctrl o Maj es fan directes
 local captura = rice .. "/bin/captura "
 run("Print", captura .. "editar")

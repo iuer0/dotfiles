@@ -1,0 +1,9 @@
+#!/bin/sh
+# La carpeta d'imatges de l'usuari, sigui quin sigui l'idioma del sistema (Imatges, Pictures, Bilder...):
+# la de xdg-user-dirs; si no està configurada (torna el directori personal), ~/Imatges si existeix o, si no, ~/Pictures.
+# Les captures van a <aquesta>/Captures i els fons es busquen a <aquesta>/Fons.
+d=$(xdg-user-dir PICTURES 2>/dev/null)
+if [ -z "$d" ] || [ "$d" = "$HOME" ]; then
+    if [ -d "$HOME/Imatges" ]; then d="$HOME/Imatges"; else d="$HOME/Pictures"; fi
+fi
+printf '%s\n' "$d"

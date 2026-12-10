@@ -3,7 +3,7 @@
 rice=$(dirname "$(dirname "$(readlink -f "$0")")")
 cache="$HOME/.cache/crom-walls/mini"
 mkdir -p "$cache"
-find "$rice/walls" "$HOME/Imatges/Fons" -maxdepth 2 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' \) |
+find "$rice/walls" "$("$rice/bin/imatges")/Fons" -maxdepth 2 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' \) |
 awk -F/ '{ print $NF "\t" $0 }' | sort -V | cut -f2- |      # ordre pel número del nom, sigui quina sigui la carpeta
 while IFS= read -r f; do
     t="$cache/$(printf %s "$f" | tr / _).jpg"

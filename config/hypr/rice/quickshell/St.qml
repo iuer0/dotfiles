@@ -504,7 +504,7 @@ Singleton {
     // every 15 min; every minute while there is nothing to show (no network yet at login)
     Timer { interval: root.weather ? 900000 : 60000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshWeather() }
 
-    // wallpapers are landscape photos in rice/walls (or ~/Imatges/Fons), drawn by Wall.qml
+    // wallpapers are landscape photos in rice/walls (or <pictures folder>/Fons, bin/imatges), drawn by Wall.qml
     readonly property string defaultWall: rice + "/walls/06-everest.jpg"
     // els fons també poden ser vídeos en bucle; el primer fotograma es desa a la memòria cau
     function isVideo(p) { return /\.(mp4|webm|mkv)$/i.test(p) }

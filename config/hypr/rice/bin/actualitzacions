@@ -6,5 +6,9 @@ mkdir -p "$db"
 [ -e "$db/local" ] || ln -s /var/lib/pacman/local "$db/local"
 fakeroot -- pacman -Sy --disable-sandbox --dbpath "$db" --logfile /dev/null >/dev/null 2>&1 || exit 1
 repo=$(pacman -Qu --dbpath "$db" 2>/dev/null | grep -vc '\[ignored\]')
-aur=$(paru -Qua 2>/dev/null | grep -vc '\[ignored\]')
+# AUR: amb l'ajudant que hi hagi (paru o yay); sense cap, 0
+aur=0
+for h in paru yay; do
+    if command -v "$h" >/dev/null 2>&1; then aur=$("$h" -Qua 2>/dev/null | grep -vc '\[ignored\]'); break; fi
+done
 echo "$repo $aur"
