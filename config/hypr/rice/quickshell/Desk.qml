@@ -151,7 +151,7 @@ PanelWindow {
             key: "weather"; visible: St.cfg.wWeather && (St.cfg.city !== "" || desk.editing)
             icon: St.weather ? St.skyIcon(St.weather.code) : "󰖕"
             value: St.weather ? St.weather.temp + "°" : "—"; note: St.weather ? St.sky(St.weather.code) : "temps"
-            Weather { Layout.fillWidth: true }
+            Weather { Layout.fillWidth: true; live: St.unfold && !St.covered }
         }
         Widget {
             key: "gauges"; visible: St.cfg.wGauges
@@ -223,6 +223,11 @@ PanelWindow {
             key: "github"; visible: St.cfg.wGithub
             icon: "󰊤"; value: git.days.length ? String(git.days[git.days.length - 1].n) : "—"; note: git.days.length ? "ratxa " + git.streak + " d" : "github"
             WGithub { id: git; Layout.fillWidth: true }
+        }
+        Widget {
+            key: "lyrics"; visible: St.cfg.wLyrics
+            icon: ""; value: lyr.current ? "♪" : "—"; note: lyr.current || (St.player?.trackTitle ?? "lletres")
+            WLyrics { id: lyr; Layout.fillWidth: true; live: St.unfold && !St.covered }
         }
 
         // el panell de control, plegat: una pestanya prima i horitzontal, tan ampla com el bloc de sessió i just a sota

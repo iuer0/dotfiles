@@ -33,7 +33,7 @@ rounded corners, soft synthesised sounds and colour palettes that switch live.
   system figures and notification count, optionally pending updates and network speed
 - Desktop widgets folded into a square of tiles; Super + R unfolds them into a 4–6 column grid with a
   page-turn animation: clock, music, weather, gauges, calendar, notifications, class timetable, network,
-  processes, disks, audio visualiser, GitHub contributions and more
+  processes, disks, audio visualiser, GitHub contributions, synced song lyrics and more
 - With a window open the widgets fly up and shrink into a strip of icons in the top bar (hover for the value)
 - Fake glass: the wallpaper is blurred once (`bin/fons-vidre`) and shown behind every panel, so Hyprland
   doesn't have to blur on every frame; real blur comes back when windows are open
@@ -131,6 +131,7 @@ config/
 ├── gtk-3.0/ gtk-4.0/ qt6ct/   toolkit themes pointing at the rice
 ├── fontconfig/                Geist for the interface, Geist Mono for code
 ├── fastfetch/ spicetify/
+├── spotify-launcher.conf      Spotify on native Wayland
 └── systemd/user/              swaync drop-in
 ```
 
@@ -175,6 +176,7 @@ All in `config/hypr/rice/bin`.
 | `escriptori` | Starts Quickshell; the fallback bar (waybar + hyprpaper) only appears if it dies within 10 s |
 | `paleta <id>` | Switches the palette of the whole desktop (Quickshell, GTK, Qt, kitty, swaync, cursor, fastfetch…) |
 | `fons-vidre`, `fons-llista`, `fons-poster` | Blurred copy of the wallpaper for the fake glass, wallpaper list with thumbnails, first frame of video wallpapers |
+| `fons-video` | Screen-sized copy of a video wallpaper (made once, on the AMD GPU), so a 4K video isn't scaled on every frame |
 | `captura editar\|regio\|finestra\|pantalla` | Screenshots; `editar` freezes the screen and opens the editor. Saved to `<pictures>/Captures` and copied |
 | `compartir` | Screen-share picker for the portal (`xdph.conf`); falls back to the stock picker if it fails |
 | `bloqueja` | Prepares the blurred card behind the password field and locks with hyprlock |
@@ -189,6 +191,8 @@ All in `config/hypr/rice/bin`.
 | `cursor`, `cursor-posa` | Draws the cursor theme in the palette colour; applies a cursor everywhere |
 | `fastfetch`, `fastfetch-logo` | fastfetch with the palette logo; draws the logo |
 | `steam`, `epic` | Steam and the Epic Games launcher on the NVIDIA GPU, with gaming settings |
+| `discord` | Discord on the AMD GPU only, so it doesn't keep the NVIDIA one awake |
+| `teclat` | Keyboard backlight in the palette colours (HP OMEN 4-zone, needs the `omen-rgb-keyboard` driver; does nothing without it) |
 | `VirtualBox` | VirtualBox with the desktop theme |
 
 ## Wallpapers and palettes
@@ -215,6 +219,9 @@ Nothing is sent anywhere until you set it up.
   `chmod 600`; it is a password, keep it out of any repository). `bin/calendari` downloads it every
   15 minutes and when the calendar opens; without the file the calendar just says how to set it up.
 - **GitHub**: reads only the public contributions page, once you enter a username.
+- **Lyrics**: the lyrics widget asks [LRCLIB](https://lrclib.net) (open, no account) for the playing
+  song, sending only its title, artist, album and length. The current line is highlighted and a click
+  seeks there; lyrics without timestamps are spread over the song and marked as approximate.
 - **Class timetable**: a plain text file, `rice/quickshell/horari.txt` (one class per line).
 
 ## Gaming
@@ -224,6 +231,11 @@ Nothing is sent anywhere until you set it up.
 - `bin/steam` and `bin/epic` start the launchers through `prime-run` on the NVIDIA GPU, with a large
   shader cache, NVIDIA Reflex and DLSS updates for Proton games
 - Video decoding in Quickshell stays on the AMD GPU, so the NVIDIA one is left to the game
+- Discord, if it can see the NVIDIA GPU, opens a ~300 MiB CUDA context there and the card never sleeps
+  (~24 W at idle). `bin/discord` hides it; point your launcher at it:
+  `sed 's|^Exec=/usr/bin/discord|Exec='"$HOME"'/.config/hypr/rice/bin/discord|' /usr/share/applications/discord.desktop > ~/.local/share/applications/discord.desktop`
+- `~/.config/spotify-launcher.conf` runs Spotify natively on Wayland: under XWayland it keeps drawing
+  (~20 % CPU and GPU) even on a hidden workspace
 - `sudo ~/.config/hypr/rice/optimitza-jocs.sh` (once): zram swap and ananicy-cpp with the CachyOS rules
 
 ## Keybindings

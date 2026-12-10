@@ -26,8 +26,25 @@ PanelWindow {
         make.running = true
     }
     Process { id: make; onExited: code => { if (code === 0 && St.isVideo(win.file)) win.wanted = "file://" + St.poster(win.file) } }
+    // el vídeo es reprodueix a la mida de la pantalla: un 4K reduït a cada fotograma (i el vidre dels ginys refet a
+    // sobre) té la integrada al 50 %. La còpia es fa un cop (bin/fons-video); mentrestant, i si falla, l'original
+    // els píxels reals de la pantalla, de Hyprland (el devicePixelRatio de Qt arrodoneix l'escala 1.25 a 2)
+    readonly property var mon: Hyprland.monitorFor(screen)
+    readonly property int pw: mon?.width ?? 0
+    readonly property int ph: mon?.height ?? 0
+    readonly property string small: video && pw > 0 ? St.poster(file).replace(/\.jpg$/, "-" + pw + "x" + ph + ".mp4") : ""
+    property string play: ""
+    function fit() {
+        shrink.running = false
+        play = file
+        if (!small) return
+        shrink.command = [St.rice + "/bin/fons-video", file, small, String(pw), String(ph)]
+        shrink.running = true
+    }
+    Process { id: shrink; onExited: code => {  if (code === 0 && win.small && St.isVideo(win.file)) win.play = win.small } }
+    onSmallChanged: fit()
     onFileChanged: pick()
-    Component.onCompleted: { if (file && !video) shown = "file://" + file; pick() }
+    Component.onCompleted: { if (file && !video) shown = "file://" + file; pick(); fit() }
     onWantedChanged: if (wanted && wanted !== shown) { next.source = ""; next.source = wanted }
     // sourceSize: les fotos enormes es descodifiquen reduïdes a l'amplada que necessita la pantalla
     Image { anchors.fill: parent; source: win.shown; fillMode: Image.PreserveAspectCrop; sourceSize.width: 3200 }
@@ -62,7 +79,7 @@ PanelWindow {
             onCoveredChanged: covered ? player.pause() : player.play()
             MediaPlayer {
                 id: player
-                source: "file://" + win.file
+                source: "file://" + win.play
                 videoOutput: out
                 loops: MediaPlayer.Infinite
                 Component.onCompleted: if (!out.covered) play()

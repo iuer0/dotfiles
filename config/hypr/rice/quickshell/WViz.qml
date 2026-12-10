@@ -25,7 +25,6 @@ ColumnLayout {
                     radius: width / 2
                     gradient: Gradient { GradientStop { position: 0; color: Theme.text } GradientStop { position: 0.5; color: Theme.hot } GradientStop { position: 1; color: St.cfg.vizMirror ? Theme.text : Theme.hot } }
                     opacity: 0.55 + 0.45 * level
-                    Behavior on height { NumberAnimation { duration: 60 } }
                 }
             }
         }

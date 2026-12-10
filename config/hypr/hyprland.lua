@@ -55,6 +55,7 @@ hl.on("hyprland.start", function()
     -- el diàleg de contrasenya d'administrador el dibuixa Quickshell (rice/quickshell/Auth.qml); hyprpolkitagent només si Quickshell no arrenca
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("hypridle")
+    hl.exec_cmd(rice .. "/bin/teclat")   -- llums del teclat amb els colors de la paleta (si hi ha el controlador)
     hl.exec_cmd("/usr/lib/geoclue-2.0/demos/agent")   -- deixa que el temps de Quickshell pregunti a GeoClue on som (rice/bin/on-soc)
     hl.exec_cmd(rice .. "/bin/gps-mobil")   -- el GPS del mòbil per Bluetooth, cap a GeoClue (/dev/shm/gps-mobil.sock)
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
@@ -128,6 +129,8 @@ hl.layer_rule({ name = "panell-pergami", match = { namespace = "qs-side" }, no_a
 hl.window_rule({ name = "kitty-nitid", match = { class = "^(kitty)$" }, opacity = "1.0 override 0.95 override 1.0 override" })
 -- Spotify de vidre: es veu el fons desenfocat a través de la finestra
 hl.window_rule({ name = "spotify-vidre", match = { class = "^([Ss]potify)$" }, opacity = "0.86 override 0.80 override 1.0 override" })
+-- Obsidian de vidre, igual: el tema (rice/obsidian/crom-fosc.css) hi posa panells negres translúcids
+hl.window_rule({ name = "obsidian-vidre", match = { class = "^(md\\.obsidian\\.Obsidian|obsidian)$" }, opacity = "0.88 override 0.82 override 1.0 override" })
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 

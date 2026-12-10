@@ -39,8 +39,9 @@ PanelWindow {
     property real k: St.side ? 1 : 0
     onKChanged: {
         St.sideK = k; moving = true; settle.restart()
-        // la pàgina i la música desplegada s'esborren quan el panell ja és plegat del tot, no a mig gest
-        if (k === 0 && !St.side) { media.open = false; St.page = "" }
+        // la pàgina, la música desplegada i la cerca s'esborren quan el panell ja és plegat del tot, no a mig gest
+        // (si la cerca quedés escrita, en tornar-lo a obrir es desplegaria amb la llista d'aplicacions)
+        if (k === 0 && !St.side) { media.open = false; St.page = ""; finder.reset() }
     }
     Behavior on k { NumberAnimation { duration: 520; easing.type: Easing.InOutCubic } }
     // el forat visible: neix a sota de la pestanya (amb la seva amplada) i creix fins al panell sencer

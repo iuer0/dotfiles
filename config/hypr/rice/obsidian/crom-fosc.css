@@ -1,17 +1,21 @@
-/* Crom fosc: negre càlid, taronja posta de sol i relleu blanc, com la resta de l'escriptori */
+/* Crom fosc: Obsidian amb l'aspecte de l'escriptori. Vidre negre sobre el fons desenfocat (la transparència la posa
+   Hyprland, regla "obsidian-vidre"), panells arrodonits amb doble relleu, píndoles, relleu blanc en passar-hi i
+   el color principal de la paleta per al que és actiu. Escrit en la paleta "posta": rice/bin/paleta el recolora. */
 .theme-dark {
-  --accent-h: 23; --accent-s: 84%; --accent-l: 68%;
+  --accent-h: 26; --accent-s: 84%; --accent-l: 68%;
   --color-accent: #f2a66b; --color-accent-1: #f2a66b; --color-accent-2: #ffbf8f;
 
-  --background-primary: #100c0a;
-  --background-primary-alt: #15100d;
-  --background-secondary: #0b0807;
-  --background-secondary-alt: #0b0807;
+  /* el fons de tot és transparent: el vidre el fa Hyprland; els panells hi posen negre translúcid */
+  --background-primary: transparent;
+  --background-primary-alt: rgba(255, 211, 173, 0.05);
+  --background-secondary: transparent;
+  --background-secondary-alt: transparent;
   --background-modifier-border: rgba(255, 211, 173, 0.14);
   --background-modifier-border-hover: rgba(255, 255, 255, 0.55);
   --background-modifier-border-focus: rgba(255, 255, 255, 0.85);
-  --background-modifier-hover: rgba(255, 211, 173, 0.09);
+  --background-modifier-hover: rgba(255, 255, 255, 0.08);
   --background-modifier-active-hover: rgba(242, 166, 107, 0.18);
+  --background-modifier-form-field: rgba(0, 0, 0, 0.55);
 
   --text-normal: #f8e9dc;
   --text-muted: #d6bba7;
@@ -26,31 +30,134 @@
   --interactive-accent: #8c4a26;
   --interactive-accent-hover: #a65a30;
 
-  --titlebar-background: #0b0807;
-  --titlebar-background-focused: #0f0c0a;
-  --tab-background-active: #100c0a;
-  --code-background: #0b0807;
+  --titlebar-background: transparent;
+  --titlebar-background-focused: transparent;
+  --tab-background-active: rgba(255, 211, 173, 0.07);
+  --tab-container-background: transparent;
+  --ribbon-background: transparent;
+  --ribbon-background-collapsed: transparent;
+  --code-background: rgba(255, 211, 173, 0.06);
+  --blockquote-border-color: #f2a66b;
+  --hr-color: rgba(255, 211, 173, 0.14);
+  --table-border-color: rgba(255, 211, 173, 0.14);
 
   --h1-color: #f2a66b; --h2-color: #f2a66b; --h3-color: #ffbf8f;
   --graph-node: #d6bba7; --graph-node-focused: #f2a66b; --graph-node-tag: #e0a99a; --graph-node-attachment: #8c4a26;
+  --graph-line: rgba(255, 211, 173, 0.22);
+
+  --cf-rim: rgba(255, 255, 255, 0.85);
+  --cf-soft: rgba(255, 211, 173, 0.16);
+  --cf-card: rgba(255, 211, 173, 0.07);
+  --cf-glass: rgba(0, 0, 0, 0.52);
+  --cf-pop: rgba(0, 0, 0, 0.86);
 }
 
-body { --radius-s: 8px; --radius-m: 13px; --radius-l: 18px; --button-radius: 999px; --input-radius: 13px; }
-
-/* relleu blanc als menús i finestres emergents */
-.theme-dark .menu, .theme-dark .modal, .theme-dark .prompt, .theme-dark .suggestion-container, .theme-dark .popover.hover-popover {
-  background: #0d0a08;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 18px;
-}
-.theme-dark button:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85); }
-.theme-dark .nav-file-title.is-active, .theme-dark .nav-folder-title.is-active {
-  background: #8c4a26; color: #ffffff; box-shadow: inset 0 0 0 1px #f2a66b;
-}
-
-/* la lletra de l'escriptori a tot Obsidian */
+/* mides de l'escriptori: targetes de 18, files d'11, botons en píndola */
 body {
+  --radius-s: 8px; --radius-m: 11px; --radius-l: 18px; --radius-xl: 22px;
+  --button-radius: 999px; --input-radius: 999px; --checkbox-radius: 6px;
   --font-interface-theme: 'Geist';
   --font-text-theme: 'Geist';
   --font-monospace-theme: 'GeistMono Nerd Font';
+  --scrollbar-width: 8px;
 }
+
+/* ---------- vidre: un fons transparent i panells negres arrodonits amb doble relleu ---------- */
+/* sota de tot, negre (si no, es veuria el gris de la finestra d'Electron); el vidre és la transparència de la finestra */
+body.theme-dark { background: #0b0807 !important; }
+.theme-dark, .theme-dark .app-container, .theme-dark .horizontal-main-container, .theme-dark .workspace,
+.theme-dark .titlebar, .theme-dark .workspace-ribbon, .theme-dark .status-bar { background: transparent !important; }
+.theme-dark .workspace { padding: 6px; gap: 6px; }
+.theme-dark .workspace-split.mod-root,
+.theme-dark .workspace-split.mod-left-split,
+.theme-dark .workspace-split.mod-right-split {
+  background: var(--cf-glass) !important;
+  border-radius: 18px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.18);   /* doble relleu, com la barra */
+}
+.theme-dark .workspace-split.mod-root .workspace-leaf-content,
+.theme-dark .workspace-split.mod-sidedock .workspace-leaf-content,
+.theme-dark .workspace-tabs, .theme-dark .workspace-tab-container, .theme-dark .view-content,
+.theme-dark .markdown-source-view, .theme-dark .markdown-reading-view, .theme-dark .cm-editor { background: transparent !important; }
+.theme-dark .workspace-leaf-resize-handle { border-color: transparent !important; }
+.theme-dark .workspace-ribbon.mod-left { border-right: none !important; }
+
+/* ---------- pestanyes i capçaleres en píndola ---------- */
+.theme-dark .workspace-tab-header-container { border-bottom: 1px solid var(--cf-soft); }
+.theme-dark .workspace-tab-header { border-radius: 999px !important; }
+.theme-dark .workspace-tab-header::before, .theme-dark .workspace-tab-header::after { display: none !important; }
+.theme-dark .workspace-tab-header.is-active {
+  background: var(--cf-card) !important; box-shadow: inset 0 0 0 1px var(--cf-soft);
+}
+.theme-dark .workspace-tab-header:hover { box-shadow: inset 0 0 0 1px var(--cf-rim); }
+.theme-dark .view-header { background: transparent !important; border-bottom: 1px solid var(--cf-soft); }
+
+/* ---------- llistes de fitxers: files d'11 amb vora en passar-hi; l'actiu amb el color principal ---------- */
+.theme-dark .nav-file-title, .theme-dark .nav-folder-title, .theme-dark .tree-item-self { border-radius: 11px; }
+.theme-dark .nav-file-title:hover, .theme-dark .nav-folder-title:hover, .theme-dark .tree-item-self:hover {
+  background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px var(--cf-soft);
+}
+.theme-dark .nav-file-title.is-active, .theme-dark .nav-folder-title.is-active, .theme-dark .tree-item-self.is-active {
+  background: #8c4a26 !important; color: #ffffff !important; box-shadow: inset 0 0 0 1px #f2a66b;
+}
+
+/* ---------- botons, icones i camps ---------- */
+.theme-dark button:not(.clickable-icon) {
+  border-radius: 999px; background: var(--cf-card); border: 1px solid var(--cf-soft); box-shadow: none;
+}
+.theme-dark button:not(.clickable-icon):hover { border-color: var(--cf-rim); background: rgba(255, 255, 255, 0.13); }
+.theme-dark button.mod-cta { background: #8c4a26; color: #ffffff; border-color: #f2a66b; }
+.theme-dark .clickable-icon { border-radius: 999px; }
+.theme-dark .clickable-icon:hover { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px var(--cf-soft); }
+.theme-dark .clickable-icon.is-active, .theme-dark .side-dock-ribbon-action.is-active { color: #f2a66b; }
+.theme-dark input[type="text"], .theme-dark input[type="search"], .theme-dark input[type="number"],
+.theme-dark input[type="password"], .theme-dark input[type="email"], .theme-dark input[type="url"], .theme-dark textarea,
+.theme-dark select, .theme-dark .dropdown {
+  background: rgba(0, 0, 0, 0.55) !important; border: 1px solid rgba(255, 255, 255, 0.25) !important; box-shadow: none !important;
+}
+.theme-dark input[type="text"], .theme-dark input[type="search"], .theme-dark select, .theme-dark .dropdown { border-radius: 999px !important; }
+.theme-dark textarea { border-radius: 11px !important; }
+.theme-dark input:focus, .theme-dark textarea:focus, .theme-dark select:focus { border-color: var(--cf-rim) !important; }
+.theme-dark .checkbox-container { background: rgba(0, 0, 0, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.theme-dark .checkbox-container.is-enabled { background: #f2a66b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.theme-dark .checkbox-container::after { background: #ffffff; }
+
+/* ---------- menús, finestres emergents i suggeriments: negre i relleu blanc ---------- */
+.theme-dark .menu, .theme-dark .modal, .theme-dark .prompt, .theme-dark .suggestion-container,
+.theme-dark .popover.hover-popover, .theme-dark .notice {
+  background: var(--cf-pop) !important;
+  border: 1.5px solid var(--cf-rim) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55) !important;
+}
+.theme-dark .modal-bg { background: rgba(0, 0, 0, 0.45) !important; }
+.theme-dark .menu { padding: 5px; }
+.theme-dark .menu-item, .theme-dark .suggestion-item { border-radius: 11px; }
+.theme-dark .menu-item.selected:not(.is-disabled):not(.is-label), .theme-dark .suggestion-item.is-selected {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+.theme-dark .prompt-input-container input { border-radius: 999px !important; }
+/* la finestra d'ajustos: pestanyes de l'esquerra com les files del panell */
+.theme-dark .vertical-tab-header { background: transparent !important; }
+.theme-dark .vertical-tab-nav-item { border-radius: 11px; }
+.theme-dark .vertical-tab-nav-item.is-active { background: #8c4a26 !important; color: #ffffff; box-shadow: inset 0 0 0 1px #f2a66b; }
+.theme-dark .vertical-tab-content { background: transparent !important; }
+
+/* ---------- el text: blocs com les targetes del panell ---------- */
+.theme-dark .markdown-rendered pre, .theme-dark .HyperMD-codeblock, .theme-dark .callout, .theme-dark .markdown-rendered table {
+  border-radius: 11px;
+}
+.theme-dark .markdown-rendered pre { background: var(--cf-card) !important; border: 1px solid var(--cf-soft); }
+.theme-dark .markdown-rendered :not(pre) > code, .theme-dark .cm-inline-code {
+  background: var(--cf-card) !important; border-radius: 6px; padding: 0.1em 0.35em;
+}
+.theme-dark .callout { background: var(--cf-card) !important; border: 1px solid var(--cf-soft); }
+.theme-dark .markdown-rendered blockquote { background: var(--cf-card); border-radius: 0 11px 11px 0; padding: 0.4em 1em; }
+.theme-dark .tag { background: var(--cf-card); border: 1px solid var(--cf-soft); color: #f2a66b; border-radius: 999px; }
+.theme-dark .tag:hover { border-color: var(--cf-rim); }
+.theme-dark .status-bar { border: none; color: var(--text-faint); }
+
+/* ---------- barres de desplaçament primes ---------- */
+.theme-dark ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+.theme-dark ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.35); background-clip: padding-box; }
+.theme-dark ::-webkit-scrollbar-track { background: transparent; }

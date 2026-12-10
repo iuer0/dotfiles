@@ -11,9 +11,13 @@ SPage {
     SSwitch { title: "Cerca dispositius"; on: p.ad?.discovering ?? false; onToggled: v => { if (p.ad) p.ad.discovering = v } }
     Component.onDestruction: if (p.ad?.discovering) p.ad.discovering = false
     property string doomed: ""
+    // els aparells sense nom (BlueZ hi posa l'adreça, "AA-BB-CC-...") són soroll de l'escaneig: només surten si ja
+    // estan aparellats o connectats
+    function named(d) { return d.name && !/^([0-9a-f]{2}[-:]){5}[0-9a-f]{2}$/i.test(d.name) }
+    readonly property var shown: Bluetooth.devices.values.filter(d => d.paired || d.connected || p.named(d))
     SHead { name: "dispositius" }
-    SRow { visible: Bluetooth.devices.values.filter(d => d.name).length === 0; title: "Cap dispositiu"; sub: "activa «Cerca dispositius» i posa l'aparell en mode d'aparellament" }
-    Repeater { model: Bluetooth.devices.values.filter(d => d.name).sort((x, y) => (y.connected - x.connected) || (y.paired - x.paired))
+    SRow { visible: p.shown.length === 0; title: "Cap dispositiu"; sub: "activa «Cerca dispositius» i posa l'aparell en mode d'aparellament" }
+    Repeater { model: p.shown.slice().sort((x, y) => (y.connected - x.connected) || (y.paired - x.paired))
         SRow { id: row; required property var modelData; title: modelData.name
             sub: (modelData.pairing ? "aparellant…" : modelData.connected ? "connectat" : modelData.paired ? "aparellat" : "nou") + (modelData.connected && modelData.batteryAvailable ? " · bateria " + Math.round(modelData.battery * 100) + "%" : "")
             Btn { visible: !row.modelData.paired; framed: true; label: "aparella"; onClicked: row.modelData.pair() }

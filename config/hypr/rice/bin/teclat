@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+# Llums del teclat (HP OMEN, 4 zones) segons la paleta: degradat d'esquerra a dreta de l'accent al color secundari.
+# Necessita el controlador omen-rgb-keyboard (no carrega amb el nucli EAC, que només accepta mòduls signats per ell):
+# sense, no fa res. bin/paleta la crida en canviar de paleta; Hyprland, en arrencar.
+# teclat            aplica la paleta actual
+# teclat <id>       aplica una paleta concreta (per provar)
+import colorsys
+import json
+import os
+import sys
+
+RICE = os.path.expanduser("~/.config/hypr/rice")
+SYS = "/sys/devices/platform/omen-rgb-keyboard/rgb_zones"
+
+
+def viu(h):
+    # els LED pinten malament els colors foscos o apagats: el mateix to, ben saturat i a tota llum
+    r, g, b = (int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    hh, ll, ss = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hsv_to_rgb(hh, max(ss, 0.75) if ss > 0.08 else ss, 1.0)
+    return [r, g, b]
+
+
+def mescla(a, b, t):
+    return "".join("%02X" % round(255 * (x + (y - x) * t)) for x, y in zip(a, b))
+
+
+def main():
+    if not os.path.isdir(SYS):
+        return
+    paletes = {p["id"]: p for p in json.load(open(RICE + "/paletes.json"))}
+    if len(sys.argv) > 1:
+        pid = sys.argv[1]
+    else:
+        try:
+            pid = open(RICE + "/paletes-estat/actual").read().strip()
+        except OSError:
+            pid = "posta"
+    p = paletes.get(pid) or paletes["posta"]
+    a, b = viu(p["colors"][1]), viu(p["colors"][4])
+    for i in range(4):
+        try:
+            with open("%s/zone%02d" % (SYS, i), "w") as f:
+                f.write(mescla(a, b, i / 3))
+        except OSError as e:
+            sys.exit("teclat: no es pot escriure a la zona %d (%s)" % (i, e.strerror))
+    # colors fixos: res d'animacions que es mengin la paleta
+    try:
+        with open(SYS + "/animation_mode", "w") as f:
+            f.write("static")
+    except OSError:
+        pass
+
+
+main()

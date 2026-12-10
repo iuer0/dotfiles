@@ -42,7 +42,7 @@ Singleton {
     readonly property int gridSide: 16      // marge als costats i a baix
     readonly property int gridGap: 12
     readonly property int panelW: 440       // panell de control: a la dreta, amb el seu lloc reservat
-    readonly property var defaultCols: [["clock", "music", "calendar"], ["gauges", "levels", "notes"], ["weather", "clip"], ["horari", "github"], ["net", "disks", "viz"], ["procs"]]
+    readonly property var defaultCols: [["clock", "music", "calendar"], ["gauges", "levels", "notes"], ["weather", "clip", "lyrics"], ["horari", "github"], ["net", "disks", "viz"], ["procs"]]
     // tots els ginys: clau de la graella, opció desada, nom i icona
     readonly property var widgets: [
         { key: "clock", k: "wClock", t: "rellotge", i: "󰅐" }, { key: "music", k: "wMusic", t: "música", i: "󰎇" },
@@ -51,7 +51,8 @@ Singleton {
         { key: "notes", k: "wNotes", t: "notificacions", i: "󰂚" }, { key: "clip", k: "wClip", t: "porta-retalls", i: "󰅌" },
         { key: "horari", k: "wSchedule", t: "horari", i: "󰑴" }, { key: "net", k: "wNet", t: "xarxa", i: "󰖩" },
         { key: "procs", k: "wProcs", t: "processos", i: "󰍛" }, { key: "disks", k: "wDisks", t: "discs", i: "󰋊" },
-        { key: "viz", k: "wViz", t: "visualitzador", i: "󰺢" }, { key: "github", k: "wGithub", t: "github", i: "󰊤" }]
+        { key: "viz", k: "wViz", t: "visualitzador", i: "󰺢" }, { key: "github", k: "wGithub", t: "github", i: "󰊤" },
+        { key: "lyrics", k: "wLyrics", t: "lletres", i: "" }]
     property real openX: -1       // screen x under which the open menu unfolds; -1 = centred
     property var gridCols: []     // les columnes de ginys ({x, w}, pantalla): els menús s'hi alineen
     property var popRect: null    // on és el menú obert ({x, y, w, h}, pantalla): els ginys de sota s'aparten
@@ -311,7 +312,8 @@ Singleton {
             }
         }
     }
-    Timer { interval: root.sideOpen || root.cfg.wGauges ? 2000 : root.cfg.barSys ? 4000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: quick.running = true }
+    // cada 2 s només si es veuen els mesuradors (panell obert, o ginys sense finestres a sobre); si no, la barra o res
+    Timer { interval: root.sideOpen || (root.cfg.wGauges && !root.covered) ? 2000 : root.cfg.barSys ? 4000 : 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: quick.running = true }
     // el mode edició, el selector d'aparença i el menú d'apagada necessiten la pantalla: el panell es plega
     property string openBefore: ""
     onOpenChanged: {
@@ -363,6 +365,7 @@ Singleton {
             property bool wDisks: true
             property bool wViz: true
             property bool wGithub: true
+            property bool wLyrics: true
             property string github: ""      // usuari de GitHub del giny; buit: no es demana res
             property bool vizMirror: true
             property bool clipHide: false

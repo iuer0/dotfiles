@@ -6,5 +6,5 @@ import QtQuick.Controls
 import QtQuick.Layouts
 PanelPage {
     name: "weather"; title: "temps"
-    Weather { Layout.fillWidth: true }
+    Weather { Layout.fillWidth: true; live: St.side }
 }

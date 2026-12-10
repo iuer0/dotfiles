@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 ColumnLayout {
+    id: w
     spacing: 8
+    property bool live: true        // si es veu: plegat o tapat, la icona de recarregar no gira (si no, redibuixa a 240 Hz)
     Empty {
         visible: !St.weather; icon: St.weatherError ? "󰖪" : "󰖐"
         text: St.weatherError || (St.cfg.city ? "carregant el temps…" : "temps desactivat")
@@ -12,7 +14,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter; visible: !St.weather && !!St.cfg.city
         framed: true; implicitHeight: 26; implicitWidth: 26; icon: "󰑐"; on: St.weatherBusy
         onClicked: if (!St.weatherBusy) St.refreshWeather()
-        RotationAnimator on rotation { from: 0; to: 360; duration: 900; loops: Animation.Infinite; running: St.weatherBusy; onStopped: refresca0.rotation = 0 }
+        RotationAnimator on rotation { from: 0; to: 360; duration: 900; loops: Animation.Infinite; running: St.weatherBusy && w.live && refresca0.visible; onStopped: refresca0.rotation = 0 }
     }
     RowLayout {
         visible: !!St.weather
@@ -29,7 +31,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignTop
             framed: true; implicitHeight: 26; implicitWidth: 26; icon: "󰑐"; on: St.weatherBusy
             onClicked: if (!St.weatherBusy) St.refreshWeather()
-            RotationAnimator on rotation { from: 0; to: 360; duration: 900; loops: Animation.Infinite; running: St.weatherBusy; onStopped: refresca1.rotation = 0 }
+            RotationAnimator on rotation { from: 0; to: 360; duration: 900; loops: Animation.Infinite; running: St.weatherBusy && w.live && refresca1.visible; onStopped: refresca1.rotation = 0 }
         }
     }
     // màxima i mínima d'avui, vent i humitat

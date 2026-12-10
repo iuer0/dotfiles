@@ -33,6 +33,7 @@ def fitxers():
                HOME + "/.config/spicetify/Themes/CromFosc/color.ini",
                HOME + "/.config/spicetify/Themes/CromFosc/user.css"]
     llista += glob.glob(HOME + "/*/.obsidian/snippets/crom-fosc.css")
+    llista += glob.glob(HOME + "/*/*/.obsidian/snippets/crom-fosc.css")      # voltes dins de carpetes (~/Projectes/...)
     llista += glob.glob(ICONES + "/**/*.svg", recursive=True)
     return [p for p in llista if os.path.isfile(p) and not os.path.islink(p)]
 
@@ -210,6 +211,7 @@ def en_viu():
     fes("pkill", "-USR1", "-x", "kitty")
     fes("swaync-client", "-rs")
     fes(RICE + "/bin/cursor")
+    fes(RICE + "/bin/teclat")   # llums del teclat (només si hi ha el controlador omen-rgb-keyboard)
     # Quickshell no té ~/.local/bin al PATH: sense el camí sencer, el Spotify es quedava amb la paleta anterior
     fes(shutil.which("spicetify") or HOME + "/.local/bin/spicetify", "-n", "apply")
 

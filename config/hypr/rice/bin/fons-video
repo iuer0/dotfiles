@@ -1,0 +1,25 @@
+#!/bin/sh
+# una còpia del vídeo de fons a la mida de la pantalla: fons-video ORIGEN DESTÍ AMPLADA ALÇADA
+# Un vídeo 4K reduït a cada fotograma, més el desenfocament dels ginys de vidre que Hyprland ha de refer cada cop,
+# té la gràfica integrada al 50 %. Si l'origen ja no és més gran que la pantalla, no es fa res i surt amb 1.
+src=$1 dst=$2 w=$3 h=$4
+[ -s "$dst" ] && [ ! "$src" -nt "$dst" ] && exit 0
+size=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$src") || exit 1
+sw=${size%x*} sh=${size#*x}
+[ "$sw" -gt "$w" ] || [ "$sh" -gt "$h" ] || exit 1
+mkdir -p "$(dirname "$dst")"
+tmp="$dst.part.mp4"
+vf="scale=$w:$h:force_original_aspect_ratio=increase,crop=$w:$h"
+# per maquinari amb la integrada (la NVIDIA no es desperta); si no pot, amb la CPU, a poc a poc i sense presses
+dev=""
+for d in /dev/dri/renderD*; do
+    [ "$(cat /sys/class/drm/${d##*/}/device/vendor 2>/dev/null)" = "0x1002" ] && dev=$d && break
+done
+if [ -n "$dev" ] && LIBVA_DRIVER_NAME=radeonsi ffmpeg -v error -y -vaapi_device "$dev" -i "$src" -an \
+        -vf "$vf,format=nv12,hwupload" -c:v h264_vaapi -qp 24 "$tmp"; then
+    mv "$tmp" "$dst"
+elif nice -n 15 ffmpeg -v error -y -i "$src" -an -vf "$vf" -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p "$tmp"; then
+    mv "$tmp" "$dst"
+else
+    rm -f "$tmp"; exit 1
+fi

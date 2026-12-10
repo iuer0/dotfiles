@@ -1,0 +1,9 @@
+#!/bin/sh
+# Discord només amb la integrada. Si veu la NVIDIA, hi obre un context CUDA de ~300 MiB (per sobre del llindar de
+# 200 MiB del controlador) i la gràfica ja no s'adorm mai mentre Discord és obert: uns 24 W de més sense fer res.
+# La compartició de pantalla ja codifica amb el motor de vídeo de l'AMD (VA-API).
+amd_vk=/usr/share/vulkan/icd.d/radeon_icd.json; amd_egl=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+[ -f "$amd_vk" ] && export VK_DRIVER_FILES="$amd_vk"
+[ -f "$amd_egl" ] && export __EGL_VENDOR_LIBRARY_FILENAMES="$amd_egl"
+export CUDA_VISIBLE_DEVICES=""
+exec /usr/bin/discord "$@"
