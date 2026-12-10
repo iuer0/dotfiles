@@ -21,7 +21,13 @@ pgrep -x satty >/dev/null && exit 0
 tmp=$(mktemp --suffix=.ppm "${XDG_RUNTIME_DIR:-/tmp}/captura.XXXXXX") || exit 1
 trap 'rm -f "$tmp"' EXIT
 trap 'exit 1' INT TERM HUP
-output=$(hyprctl monitors -j | python3 -I -c 'import json, sys; print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))') || exit 1
+# la pantalla i l'espai on ets ara (l'editor ha de sortir aquí, no on s'ha llançat l'ordre)
+set -- $(hyprctl monitors -j | python3 -I -c 'import json, sys; m = next(m for m in json.load(sys.stdin) if m["focused"]); print(m["name"], m["activeWorkspace"]["id"])') || exit 1
+output=$1; ws=$2
+# la finestra a pantalla completa d'aquest espai, si n'hi ha: en sortir l'editor (també a pantalla completa) Hyprland
+# la'n treu (misc:on_focus_under_fullscreen = 2), i en tancar-lo s'hi torna a posar
+full=$(hyprctl clients -j | python3 -I -c 'import json, sys
+print(next((c["address"] for c in json.load(sys.stdin) if c["workspace"]["id"] == int(sys.argv[1]) and c["fullscreen"]), ""))' "$ws")
 grim -o "$output" -t ppm "$tmp" || exit 1
 so
 # ja és a la captura el que hi havia obert; ara fora de davant tot el que prendria el teclat a l'editor:
@@ -31,4 +37,27 @@ trap 'rm -f "$tmp"; ui false' EXIT
 trap 'exit 1' INT TERM HUP
 ui true
 pkill -x rofi 2>/dev/null
-XDG_CONFIG_HOME="$rice/xdg" ADW_DEBUG_COLOR_SCHEME=prefer-dark satty --filename "$tmp" --output-filename "$dir/captura-%Y-%m-%d_%H-%M-%S.png"
+# l'editor dibuixa amb l'AMD: si GTK també veu la NVIDIA, la desperta per triar gràfica i l'editor tarda
+# ~2,5 s més a sortir (de 0,25 s a 2,9 s quan la NVIDIA dorm)
+amd_vk=/usr/share/vulkan/icd.d/radeon_icd.json; amd_egl=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+[ -f "$amd_vk" ] && export VK_DRIVER_FILES="$amd_vk"
+[ -f "$amd_egl" ] && export __EGL_VENDOR_LIBRARY_FILENAMES="$amd_egl"
+XDG_CONFIG_HOME="$rice/xdg" ADW_DEBUG_COLOR_SCHEME=prefer-dark satty --filename "$tmp" --output-filename "$dir/captura-%Y-%m-%d_%H-%M-%S.png" &
+pid=$!
+# Hyprland obre la finestra a l'espai d'on ve l'ordre (la tecla, Quickshell, un terminal): si no és el d'ara, s'hi porta
+for _ in $(seq 40); do
+    w=$(hyprctl clients -j | python3 -I -c 'import json, sys
+c = next((c for c in json.load(sys.stdin) if c["pid"] == int(sys.argv[1])), None)
+print(c and c["address"] + " " + str(c["workspace"]["id"]) or "")' "$pid")
+    [ -n "$w" ] && break
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.05
+done
+set -- $w
+[ -n "$1" ] && [ "$2" != "$ws" ] && hyprctl dispatch "hl.dsp.window.move({ workspace = $ws, window = \"address:$1\" })" >/dev/null
+wait "$pid"
+if [ -n "$full" ]; then
+    hyprctl clients -j | python3 -I -c 'import json, sys
+sys.exit(0 if any(c["address"] == sys.argv[1] and not c["fullscreen"] for c in json.load(sys.stdin)) else 1)' "$full" &&
+        hyprctl dispatch "hl.dsp.window.fullscreen({ window = \"address:$full\" })" >/dev/null
+fi
