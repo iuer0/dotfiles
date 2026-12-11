@@ -1,9 +1,11 @@
 #!/bin/sh
-# Bloqueja la pantalla amb hyprlock. Abans prepara el vidre de la targeta d'entrada: el tros del fons que hi
+# Bloqueja la pantalla amb Quickshell (Lock.qml) o, si no respon, amb hyprlock. Per a hyprlock, abans prepara el vidre de la targeta d'entrada: el tros del fons que hi
 # queda a sota, desenfocat igual que el vidre fals de l'escriptori (bin/fons-vidre), perquè hyprlock només sap
 # mostrar-lo com una imatge. La targeta fa 400×148 lògics i queda centrada, 364 per sota del mig (hyprlock.conf).
 pidof hyprlock >/dev/null && exit 0
 rice=$(dirname "$(dirname "$(readlink -f "$0")")")
+# primer, el bloqueig de Quickshell (rice/quickshell/Lock.qml: la contrasenya amb formes); hyprlock només si no hi és
+timeout 3 qs -p "$rice/quickshell" ipc call ui bloqueja >/dev/null 2>&1 && exit 0
 out="${XDG_CACHE_HOME:-$HOME/.cache}/crom-bloqueig/vidre.png"
 mkdir -p "$(dirname "$out")"
 read -r W H s <<FI

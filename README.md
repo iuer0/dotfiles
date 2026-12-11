@@ -57,7 +57,10 @@ rounded corners, soft synthesised sounds and colour palettes that switch live.
 - Own screen-share picker for xdg-desktop-portal-hyprland: screens, windows (live thumbnails),
   workspaces or a region
 - Screenshot editor (Print): freeze, crop, draw, circle and annotate, using a themed satty
-- Minimal lock screen (hyprlock) and matching SDDM login screen: sharp wallpaper, clock, date and one password field
+- Minimal lock screen (Quickshell, with hyprlock as fallback) and matching SDDM login screen: sharp wallpaper,
+  clock, date and one password field
+- Typed passwords show as a row of small rounded shapes (circle, square, pentagon, heart…) instead of dots,
+  on the lock screen, the login screen and the admin password prompt
 - Spiral layout for workspaces that only hold terminals
 - Self-synthesised sound effects (notifications, panel pages, switches, widgets, button hover,
   workspaces, terminals, window resizing, wallpaper and palette picker) that follow the volume of whatever
@@ -113,7 +116,7 @@ config/
 ├── hypr/
 │   ├── hyprland.lua           main config: monitors, GPUs, input, rules, keybindings, autostart
 │   ├── hypridle.conf          dim, lock and suspend timers
-│   ├── hyprlock.conf          lock screen
+│   ├── hyprlock.conf          fallback lock screen (the main one is rice/quickshell/Lock.qml)
 │   ├── xdph.conf              screen sharing: own picker, 120 fps
 │   ├── scripts/               keybinding help (Super + H) and small helpers
 │   └── rice/                  everything the theme is made of
@@ -150,9 +153,9 @@ so the files themselves always stay in the reference palette, `posta`.
 | `PanelPage.qml`, `*Page.qml`, `*Menu.qml`, `Notis.qml`, `Clip.qml` | Pages that open inside the panel |
 | `Ajustos.qml`, `Aj.qml`, `P*.qml`, `S*.qml` | System settings window and its pages |
 | `WallPicker.qml`, `Wall.qml`, `Paletes.qml`, `PaletteCard.qml` | Wallpaper and palette picker |
-| `Session.qml`, `Auth.qml`, `Toast.qml`, `TrayMenu.qml`, `Keys.qml` | Session menu, polkit prompt, reload notice, tray menus, keybinding hints |
+| `Session.qml`, `Auth.qml`, `Lock.qml`, `Toast.qml`, `TrayMenu.qml`, `Keys.qml` | Session menu, polkit prompt, lock screen, reload notice, tray menus, keybinding hints |
 | `compartir.qml` | Screen-share picker (started by `bin/compartir`, not by the shell) |
-| `Frame.qml`, `Glass.qml`, `Vidre.qml`, `Btn.qml`, `Entry.qml`, `PageSwitch.qml`, `T.qml`, `Ic.qml`, … | Building blocks |
+| `Frame.qml`, `Glass.qml`, `Vidre.qml`, `Btn.qml`, `Entry.qml`, `PageSwitch.qml`, `Formes.qml`, `T.qml`, `Ic.qml`, … | Building blocks (`Formes.qml`: the password shapes) |
 
 Everything can be driven from a terminal or a keybinding:
 
@@ -179,7 +182,7 @@ All in `config/hypr/rice/bin`.
 | `fons-video` | Screen-sized copy of a video wallpaper (made once, on the AMD GPU), so a 4K video isn't scaled on every frame |
 | `captura editar\|regio\|finestra\|pantalla` | Screenshots; `editar` freezes the screen and opens the editor. Saved to `<pictures>/Captures` and copied |
 | `compartir` | Screen-share picker for the portal (`xdph.conf`); falls back to the stock picker if it fails |
-| `bloqueja` | Prepares the blurred card behind the password field and locks with hyprlock |
+| `bloqueja` | Locks with the Quickshell lock screen; if Quickshell doesn't answer, prepares the blurred card and uses hyprlock |
 | `avisos` | Listens to notifications for the panel history and saves their images |
 | `porta-retalls` | Clipboard history with thumbnails in rofi (the panel has its own) |
 | `so <name> <volume>` | Plays a desktop sound, quieter when something else is playing |
@@ -279,6 +282,10 @@ Volume, brightness and media keys work as usual, also on the lock screen.
 
 ## Troubleshooting
 
+- **Stuck on the lock screen**: if Quickshell crashed while locked, Hyprland keeps the session locked.
+  Switch to a console (Ctrl + Alt + F3), log in and run
+  `HYPRLAND_INSTANCE_SIGNATURE=$(ls /run/user/$UID/hypr | head -1) hyprlock`, then go back (Ctrl + Alt + F1)
+  and unlock there (`misc:allow_session_lock_restore` is on for this).
 - **Two bars at once, or the old bar**: the fallback bar only appears if Quickshell couldn't start.
   Look at the Quickshell log: `ls -t /run/user/$UID/quickshell/by-id/*/log.log | head -1` is the newest.
 - **A change to a QML file did nothing**: it probably failed to load; the log names the file and line.

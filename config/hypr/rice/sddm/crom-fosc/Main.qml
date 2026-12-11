@@ -173,12 +173,17 @@ Rectangle {
                     anchors.left: lock.right; anchors.leftMargin: Math.round(12 * root.u); anchors.right: go.left; anchors.rightMargin: Math.round(10 * root.u)
                     anchors.top: parent.top; anchors.bottom: parent.bottom
                     verticalAlignment: TextInput.AlignVCenter; clip: true; focus: true
-                    echoMode: TextInput.Password; passwordCharacter: "●"; color: root.ink
-                    font.family: root.sans; font.pixelSize: 14 * root.u; font.letterSpacing: 3 * root.u
+                    // la contrasenya no es pinta: hi van les formes (Formes.qml), una per lletra
+                    echoMode: TextInput.Password; color: "transparent"
+                    font.family: root.sans; font.pixelSize: 14 * root.u
                     renderType: Text.NativeRendering
                     activeFocusOnTab: true
-                    cursorDelegate: Rectangle { width: Math.max(1, 2 * root.u); color: root.ink; visible: pass.activeFocus }
+                    cursorDelegate: Item {}
                     onAccepted: root.enter()
+                }
+                Formes {
+                    anchors.left: pass.left; anchors.verticalCenter: parent.verticalCenter
+                    count: pass.text.length; size: 11 * root.u; color: root.ink
                 }
                 // entrar: s'encén en l'accent quan hi ha alguna cosa escrita
                 Rectangle {

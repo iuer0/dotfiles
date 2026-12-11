@@ -94,7 +94,8 @@ hl.config({
     xwayland   = { force_zero_scaling = true },  -- sense text borrós a les apps X11
     dwindle    = { preserve_split = true },
     master     = { new_status = "slave", mfact = 0.5 },
-    misc       = { force_default_wallpaper = 0, disable_hyprland_logo = true, background_color = "rgb(090605)" },
+    -- allow_session_lock_restore: si el bloqueig de Quickshell petés, es pot tornar a bloquejar amb hyprlock des d'una consola
+    misc       = { force_default_wallpaper = 0, disable_hyprland_logo = true, background_color = "rgb(090605)", allow_session_lock_restore = true },
 })
 
 hl.curve("crom", { type = "bezier", points = { {0.16, 1}, {0.3, 1} } })

@@ -17,7 +17,7 @@ fi
 
 if [ "$1" = preparar ]; then out=$2; else out=$(mktemp -d)/crom-fosc; trap 'rm -rf "$(dirname "$out")"' EXIT; fi
 mkdir -p "$out"
-cp "$here/crom-fosc/Main.qml" "$here/crom-fosc/metadata.desktop" "$out/"
+cp "$here/crom-fosc/Main.qml" "$here/crom-fosc/Formes.qml" "$here/crom-fosc/metadata.desktop" "$out/"
 # la lletra de la interfície (Geist): SDDM corre amb el seu usuari i no veu ~/.local/share/fonts
 geist=$(fc-match -f '%{file}' 'Geist:weight=bold')
 case "$geist" in *[Gg]eist*) cp "$geist" "$out/Geist.ttf" ;; esac

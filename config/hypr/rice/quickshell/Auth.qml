@@ -47,9 +47,17 @@ Scope {
                         anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
                         verticalAlignment: TextInput.AlignVCenter; clip: true; focus: true
                         echoMode: win.flow?.responseVisible ? TextInput.Normal : TextInput.Password
-                        color: Theme.text; font.family: Theme.sans; font.pixelSize: 14
+                        // la contrasenya no es pinta: hi van les formes de sota
+                        readonly property bool secret: echoMode === TextInput.Password
+                        color: secret ? "transparent" : Theme.text; font.family: Theme.sans; font.pixelSize: 14
+                        cursorDelegate: Rectangle { width: 2; color: Theme.text; visible: input.activeFocus && !input.secret }
                         onAccepted: win.send()
                         Keys.onEscapePressed: win.cancel()
+                    }
+                    Formes {
+                        visible: input.secret
+                        x: 16; anchors.verticalCenter: parent.verticalCenter
+                        count: input.text.length; size: 10; color: Theme.text
                     }
                 }
                 T {

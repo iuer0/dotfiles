@@ -14,6 +14,7 @@ ShellRoot {
     TrayMenu { barWindow: bar }
     Keys { barWindow: bar }
     Toast {}
+    Lock { id: lock }
     IpcHandler {
         target: "ui"
         function toggle(name: string): void { St.toggle(name) }
@@ -28,5 +29,6 @@ ShellRoot {
         function obre(p: string): void { Aj.show(p) }
         function wall(path: string): void { St.setWall(path) }
         function paleta(id: string): void { Paletes.apply(id) }
+        function bloqueja(): void { lock.lock() }      // bin/bloqueja (Super + L, hypridle)
     }
 }

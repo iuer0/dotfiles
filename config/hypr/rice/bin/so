@@ -48,4 +48,12 @@ if nom != "bateria":
 if "--mira" in sys.argv:
     print(f"{nom}: {nivell:.2f} ({motiu})")
 elif nivell > 0 and os.path.isfile(fitxer):
-    os.execvp("pw-play", ["pw-play", "--volume", f"{nivell ** 3:.4f}", fitxer])
+    # pw-play demana per defecte 100 ms de latència: si sona música, el bloc de la targeta passa de 1024 a 2048
+    # mostres i en tornar, i aquest canvi en calent fa un espetec a l'orella. Demanant el bloc que ja té, no canvia.
+    quantum = "1024"
+    try:
+        out = subprocess.run(["pw-metadata", "-n", "settings", "0", "clock.quantum"], capture_output=True, text=True, timeout=0.5).stdout
+        quantum = next((w.split("'")[1] for w in out.split("value:")[1:] if w.split("'")[1].isdigit()), quantum)
+    except (OSError, IndexError, subprocess.TimeoutExpired):
+        pass
+    os.execvp("pw-play", ["pw-play", "--latency", quantum, "--volume", f"{nivell ** 3:.4f}", fitxer])
