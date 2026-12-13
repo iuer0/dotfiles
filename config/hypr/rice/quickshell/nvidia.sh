@@ -6,7 +6,9 @@
 for d in /sys/class/drm/card?/device; do
     [ "$(cat $d/vendor 2>/dev/null)" = 0x10de ] || continue
     [ "$(cat $d/power/runtime_status)" = active ] || { echo "nv off 0 0"; exit; }
-    for p in $(find /proc/[0-9]*/fd -maxdepth 1 -lname /dev/nvidia0 -printf '%h\n' 2>/dev/null | cut -d/ -f3 | sort -u); do
+    # Sober no deixa llegir els seus fd: per a ell es mira la memòria mapada (maps)
+    for p in $( { find /proc/[0-9]*/fd -maxdepth 1 -lname /dev/nvidia0 -printf '%h\n' 2>/dev/null
+                  grep -ls /dev/nvidia0 /proc/[0-9]*/maps; } | cut -d/ -f3 | sort -u); do
         case "$(cat /proc/$p/comm 2>/dev/null)" in Hyprland|swaync|qs|quickshell|nvidia-smi|"") continue ;; esac
         q=$(timeout 2 nvidia-smi --query-gpu=utilization.gpu,temperature.gpu --format=csv,noheader,nounits | head -1 | tr -d ,)
         echo "nv on ${q:-0 0}"; exit
