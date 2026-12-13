@@ -209,14 +209,14 @@ Singleton {
         // sense so amb "No molestar", si l'aplicació ho demana o si només actualitza un avís anterior
         if (!dnd && !hints["suppress-sound"]?.data && !d[1]) sound("avis")
     }
-    // les finestretes de swaync surten centrades a dalt, a gridHead (swaync/style.css): els ginys de sota s'aparten
+    // les finestretes de swaync surten a dalt a la dreta, a gridHead (swaync/style.css): els ginys de sota s'aparten
     // mentre hi són, com amb els menús. Hyprland diu quan la capa s'obre i es tanca; quantes n'hi ha ho comptem
     // amb el temps de cada avís (els de swaync: 5 s els baixos, 10 s els normals, els crítics fins que es tanquen)
     property bool notifOpen: false
     property var notifUntil: []        // quan caduca cada finestreta visible (ms; Infinity els crítics)
     readonly property int notifW: 460  // la targeta, com Toast.qml
     readonly property var notifRect: notifOpen && notifUntil.length
-        ? { x: ((Quickshell.screens[0]?.width ?? 1920) - notifW) / 2, y: gridHead, w: notifW, h: Math.min(notifUntil.length, 4) * 110 - 8 }
+        ? { x: (Quickshell.screens[0]?.width ?? 1920) - gridSide - notifW, y: gridHead, w: notifW, h: Math.min(notifUntil.length, 4) * 110 - 8 }
         : null
     Connections {
         target: Hyprland

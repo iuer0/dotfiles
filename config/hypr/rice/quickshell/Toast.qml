@@ -14,8 +14,8 @@ PanelWindow {
     WlrLayershell.namespace: "qs-panel"
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
-    anchors { top: true }
-    margins.top: St.gridHead
+    anchors { top: true; right: true }
+    margins { top: St.gridHead; right: St.gridSide }
     implicitWidth: St.notifW;      // com les finestretes d'avís, que surten al mateix lloc
     implicitHeight: box.implicitHeight + 4
     color: "transparent"
