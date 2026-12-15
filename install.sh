@@ -15,9 +15,9 @@ while IFS= read -r -d '' f; do
     out="$dst/$rel"
     mkdir -p "$(dirname "$out")"
     if [ -e "$out" ]; then mv "$out" "$out.bak-$now"; fi
-    cp -p "$f" "$out"
-    if grep -Iq '@HOME@' "$out"; then sed -i "s|@HOME@|$HOME|g" "$out"; fi
-done < <(find "$src" -type f -print0)
+    cp -P -p "$f" "$out"      # -P: the links stay links (icon theme @2x folders, Kvantum theme)
+    if [ ! -L "$out" ] && grep -Iq '@HOME@' "$out"; then sed -i "s|@HOME@|$HOME|g" "$out"; fi
+done < <(find "$src" \( -type f -o -type l \) -print0)
 
 # Hybrid GPU: Hyprland splits AQ_DRM_DEVICES on ":" and by-path names contain colons
 amd=/dev/dri/by-path/pci-0000:06:00.0-card

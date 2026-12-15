@@ -39,3 +39,30 @@ QScrollBar::handle:hover { background: rgba(255,255,255,140); }
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: none; border: none; width: 0; height: 0; }
 QProgressBar { border: 1px solid rgba(255,255,255,64); border-radius: 7px; background: rgba(0,0,0,140); text-align: center; }
 QProgressBar::chunk { background: #f2a66b; border-radius: 6px; }
+
+/* Dolphin: el mateix vidre que el tema d'Obsidian. El fons de la finestra és translúcid (Kvantum, tema CromVidre) i
+   Hyprland hi desenfoca el que hi ha darrere; la barra de llocs i la vista són panells negres arrodonits amb la vora
+   blanca. Les barres de desplaçament queden dins dels panells, sense trepitjar-ne la vora. */
+DolphinMainWindow { background: rgba(8,6,5,150); }
+DolphinMainWindow > QWidget, DolphinViewContainer, QDockWidget > QWidget { background: transparent; }
+QDockWidget { background: transparent; titlebar-close-icon: none; }
+QDockWidget::title { padding: 8px 14px 2px 14px; }
+KFilePlacesView { background: rgba(0,0,0,135); border: 1px solid rgba(255,255,255,46); border-radius: 18px; padding: 8px 4px 8px 6px; margin: 2px 0 6px 8px; }
+KFilePlacesView QScrollBar:vertical { margin: 12px 2px 12px 0; width: 8px; background: transparent; }
+KItemListContainer { background: rgba(0,0,0,135); border: 1px solid rgba(255,255,255,46); border-radius: 18px; margin: 2px 14px 4px 4px; padding: 6px 8px; }      /* padding: els noms no arriben a la vora */
+KItemListContainer QScrollBar:vertical { margin: 14px 2px 14px 1px; width: 9px; background: transparent; }      /* Dolphin la posa al marge dret, entre el panell i la vora */
+KItemListContainer QScrollBar:horizontal { margin: 0 14px 3px 14px; height: 9px; background: transparent; }
+DolphinStatusBar QLabel { background: transparent; color: rgba(255,240,225,190); }
+DolphinMainWindow QToolBar { background: transparent; padding: 6px 8px 4px 8px; spacing: 4px; }
+DolphinMainWindow QToolButton { border-radius: 11px; padding: 4px; }
+DolphinMainWindow QSplitter::handle { background: transparent; }
+DolphinTabBar::tab { background: rgba(0,0,0,120); border: 1px solid rgba(255,255,255,40); }
+DolphinTabBar::tab:selected { background: #8c4a26; border-color: #f2a66b; }
+/* panell d'informació (F11): les metadades en un panell com el de llocs, amb marge perquè no toquin la vora */
+InformationPanelContent QScrollArea { background: rgba(0,0,0,135); border: 1px solid rgba(255,255,255,46); border-radius: 18px; margin: 4px 14px 6px 2px; padding: 8px 6px; }
+InformationPanelContent QScrollArea > QWidget, InformationPanelContent QScrollArea > QWidget > QWidget { background: transparent; }
+InformationPanelContent QScrollArea QScrollBar:vertical { margin: 12px 2px 12px 0; width: 8px; background: transparent; }
+DolphinStatusBar QToolButton { margin-right: 10px; }      /* l'espai lliure (amb el seu desplegable) no toca la vora de la finestra */
+/* la barra de l'espai del disc, com els controls de volum del panell: canal fosc amb vora fina i el tros ple clar */
+KCapacityBar { background: rgba(0,0,0,140); border: 1px solid rgba(255,255,255,64); border-radius: 7px; }
+KCapacityBar::chunk { background: #f8e9dc; border-radius: 6px; margin: 1px; }

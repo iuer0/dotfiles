@@ -15,7 +15,7 @@ HOME = os.path.expanduser("~")
 RICE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 HYPR = os.path.dirname(RICE)
 ESTAT = RICE + "/paletes-estat"
-ICONES = RICE + "/xdg-data/icons/Tela-circle-sunset-dark"
+ICONES = RICE + "/xdg-data/icons/WhiteSur-crom-dark"
 PALETES = {p["id"]: p for p in json.load(open(RICE + "/paletes.json"))}
 BASE = "posta"
 # vermells, grocs i verds amb significat (errors, avisos, terminal): no canvien mai
@@ -27,7 +27,8 @@ def fitxers():
         "/qt/crom-colors.conf", "/qt/crom.qss", "/obsidian/crom-fosc.css", "/waybar/style.css", "/swaync/style.css",
         "/gtk/common.css", "/gtk/gtk3.css", "/gtk/gtk4.css", "/kitty/kitty.conf", "/kitty/prompt.sh", "/rofi.rasi",
         "/xdg/satty/overrides.css",
-        "/xdg-data/color-schemes/CromFosc.colors", "/xdg-data/themes/CromFoscVBox/gtk-3.0/gtk.css")]
+        "/xdg-data/color-schemes/CromFosc.colors", "/xdg-data/themes/CromFoscVBox/gtk-3.0/gtk.css",
+        "/kvantum/CromVidre/CromVidre.svg", "/kvantum/CromVidre/CromVidre.kvconfig")]      # tema de Kvantum (kvantum/genera.py)
     llista += [HYPR + "/hyprland.lua", HYPR + "/hyprlock.conf",
                HOME + "/.config/fastfetch/config.jsonc",
                HOME + "/.config/spicetify/Themes/CromFosc/color.ini",
@@ -35,7 +36,18 @@ def fitxers():
     llista += glob.glob(HOME + "/*/.obsidian/snippets/crom-fosc.css")
     llista += glob.glob(HOME + "/*/*/.obsidian/snippets/crom-fosc.css")      # voltes dins de carpetes (~/Projectes/...)
     llista += glob.glob(ICONES + "/**/*.svg", recursive=True)
-    return [p for p in llista if os.path.isfile(p) and not os.path.islink(p)]
+    # un fitxer només un cop: el tema d'icones té carpetes enllaçades (places@2x -> places) i, si es trobava per dos
+    # camins, es convertia dues vegades seguides (cada canvi de paleta desplaçava les carpetes cap al groc)
+    vistos, fora = set(), []
+    for p in llista:
+        if not os.path.isfile(p) or os.path.islink(p):
+            continue
+        real = os.path.realpath(p)
+        if real in vistos:
+            continue
+        vistos.add(real)
+        fora.append(real)
+    return fora
 
 
 def rgb(h):

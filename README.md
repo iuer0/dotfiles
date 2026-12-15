@@ -67,6 +67,10 @@ rounded corners, soft synthesised sounds and colour palettes that switch live.
   is playing; switch them off or change their level in the sound settings
 - Own cursor theme, drawn by `rice/bin/cursor` and recoloured with the active palette
 - Matching themes for kitty, GTK, Qt, swaync, rofi, Obsidian and Spotify (spicetify)
+- macOS-style app icons (WhiteSur) with the folders in the palette colour
+- Qt apps (Dolphin and the rest) use an own Kvantum theme, CromVidre: translucent window background with
+  Hyprland's blur behind, list rows and selections as rounded pills, pill-shaped text fields, and the same
+  dark panels and cream bars as the rest of the desktop
 
 ![Settings](docs/configuracio.png)
 
@@ -126,12 +130,14 @@ config/
 │       ├── sons/              sound effects and the script that synthesises them
 │       ├── *.lua              extra Hyprland pieces: terminal spiral layout, window sounds, zoom
 │       ├── kitty/ gtk/ qt/ swaync/ rofi.rasi waybar/ obsidian/ fastfetch/
+│       ├── kvantum/           Qt theme CromVidre and the script that generates it from KvFlat
 │       │                      themes for other programs (waybar is only the fallback bar)
 │       ├── sddm/              login screen theme and its installer
-│       ├── xdg/ xdg-data/     portal settings, folder icons
+│       ├── xdg/ xdg-data/     portal and KDE settings, the icon theme (folders in the palette colour)
 │       ├── walls/             one sample wallpaper and photo credits
 │       └── optimitza-jocs.sh  one-off system tweaks for gaming (run with sudo)
 ├── gtk-3.0/ gtk-4.0/ qt6ct/   toolkit themes pointing at the rice
+├── Kvantum/                   selects CromVidre (a link to rice/kvantum)
 ├── fontconfig/                Geist for the interface, Geist Mono for code
 ├── fastfetch/ spicetify/
 ├── spotify-launcher.conf      Spotify on native Wayland
@@ -295,6 +301,7 @@ Volume, brightness and media keys work as usual, also on the lock screen.
 
 ## Credits
 
-- Folder icons (`rice/xdg-data/icons`): derived from
-  [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme) by vinceliuice, GPL-3.0
+- Icons: [WhiteSur](https://github.com/vinceliuice/WhiteSur-icon-theme) by vinceliuice, GPL-3.0; the folders in
+  `rice/xdg-data/icons` are WhiteSur's, recoloured
+- Qt theme (`rice/kvantum`): generated from KvFlat by Tsu Jan, part of [Kvantum](https://github.com/tsujan/Kvantum), GPL-3.0
 - Photographs: see `config/hypr/rice/walls/CREDITS.txt`

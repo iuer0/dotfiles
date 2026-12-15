@@ -8,6 +8,7 @@ hyprpolkitagent
 quickshell
 qt6-multimedia
 qt6ct
+kvantum
 kitty
 rofi
 waybar
@@ -33,7 +34,7 @@ gnome-keyring
 cava
 fastfetch
 nwg-look
-tela-circle-icon-theme-blue
+whitesur-icon-theme
 otf-geist-mono-nerd ttf-jetbrains-mono-nerd
 noto-fonts
 dolphin firefox

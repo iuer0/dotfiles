@@ -106,9 +106,9 @@ Size=16
 [DialogIcons]
 Size=22
 [Icons]
-Theme=Tela-circle-sunset-dark
+Theme=WhiteSur-crom-dark
 [KDE]
-widgetStyle=Fusion
+widgetStyle=kvantum
 
 [UiSettings]
 ColorScheme=CromFosc

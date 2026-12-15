@@ -1,5 +1,5 @@
 //@ pragma UseQApplication
-//@ pragma IconTheme Tela-circle-sunset-dark
+//@ pragma IconTheme WhiteSur-crom-dark
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

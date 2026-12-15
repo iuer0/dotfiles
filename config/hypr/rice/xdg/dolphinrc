@@ -1,3 +1,7 @@
+# barra d'estat a tota l'amplada (la petita retallava el text: "13 c…etes")
+[General]
+ShowStatusBar=1
+
 # mides compactes per defecte; el que es canvia dins del Dolphin mana per sobre
 [IconsMode]
 IconSize=48
