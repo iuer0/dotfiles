@@ -1,7 +1,10 @@
-# dotfiles · crom fosc
+# Smoked Glass — a Hyprland + Quickshell desktop
 
 My Arch Linux desktop built on Hyprland (Lua config) and Quickshell: translucent black glass, white rims,
 rounded corners, soft synthesised sounds and colour palettes that switch live.
+
+> In the code it goes by its first name, *crom fosc* (Catalan for "dark chrome"): that's where `CromVidre`,
+> `CromCursor` and `crom.qss` come from.
 
 > The interface itself, palette names, script names and code comments are in Catalan.
 
@@ -83,11 +86,11 @@ a 2560×1600 display. Other hardware will need some tweaking.
 sudo pacman -S --needed - < packages.txt
 ```
 
-The interface font, Geist, comes from the AUR (Geist Mono, for the terminal and code, is in `packages.txt`);
-install it with your AUR helper, `paru` or `yay`:
+The interface font, Geist, and the icon theme, WhiteSur, come from the AUR (Geist Mono, for the terminal and
+code, is in `packages.txt`); install them with your AUR helper, `paru` or `yay`:
 
 ```bash
-paru -S otf-geist
+paru -S otf-geist whitesur-icon-theme
 ```
 
 ```bash

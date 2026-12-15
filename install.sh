@@ -5,7 +5,7 @@ src="$(cd "$(dirname "$0")" && pwd)/config"
 dst="$HOME/.config"
 now="$(date +%Y%m%d-%H%M%S)"
 
-read -rp "The dotfiles will be installed into $dst. Continue? [y/N] " r
+read -rp "Smoked Glass will be installed into $dst. Continue? [y/N] " r
 [[ "$r" == [yY]* ]] || exit 0
 
 [ -d "$dst/hypr" ] && mv "$dst/hypr" "$dst/hypr.bak-$now"

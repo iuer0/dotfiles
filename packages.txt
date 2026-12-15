@@ -34,7 +34,6 @@ gnome-keyring
 cava
 fastfetch
 nwg-look
-whitesur-icon-theme
 otf-geist-mono-nerd ttf-jetbrains-mono-nerd
 noto-fonts
 dolphin firefox
