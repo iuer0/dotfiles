@@ -430,7 +430,7 @@ Singleton {
     property var bars: Array(28).fill(0)
     Process {
         // els ginys s'amaguen quan hi ha finestres: llavors no cal (si no, la capa de sota canvia a cada fotograma i Hyprland refà el vidre de tota la pantalla)
-        running: root.playing && (root.open === "music" || ((root.cfg.wMusic || root.cfg.wViz) && !root.covered))
+        running: root.playing && (root.open === "music" || (root.side && root.page === "music") || ((root.cfg.wMusic || root.cfg.wViz) && !root.covered))
         // només el flux del reproductor de música: les trucades i la resta d'àudio no hi entren
         command: [root.rice + "/bin/cava-musica", root.player?.identity ?? ""]
         stdout: SplitParser { onRead: d => root.bars = d.split(";").slice(0, 28).map(v => Number(v) / 100) }

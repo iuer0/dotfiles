@@ -97,13 +97,14 @@ PanelWindow {
             // amb les notificacions a tot el panell, aquesta part puja i s'esvaeix mentre la llista creix
             Item {
                 id: ctlBox
-                property real f: St.page !== "" ? 1 : 0
-                Behavior on f { enabled: St.sideOpen; NumberAnimation { duration: 340; easing.type: Easing.InOutCubic } }
-                visible: !finder.searching && f < 1; Layout.fillWidth: true; clip: true
+                property real f: St.page !== "" || finder.searching ? 1 : 0      // en cercar, el mateix gest que en obrir una pàgina
+                // en cercar va més de pressa: els controls marxen abans que surti la llista, sense veure's una cosa sobre l'altra
+                Behavior on f { enabled: St.sideOpen; NumberAnimation { duration: finder.searching ? 200 : 340; easing.type: finder.searching ? Easing.OutCubic : Easing.InOutCubic } }
+                visible: f < 1; Layout.fillWidth: true; clip: true
                 Layout.preferredHeight: ctl.implicitHeight * (1 - f)
             ColumnLayout {
                 id: ctl
-                width: parent.width; y: -ctl.implicitHeight * 0.25 * ctlBox.f; opacity: 1 - ctlBox.f * 1.4; spacing: 9
+                width: parent.width; y: Math.round(-ctl.implicitHeight * 0.25 * ctlBox.f); opacity: 1 - ctlBox.f * (finder.searching ? 3 : 1.4); spacing: 9      // y enter: el text no es difumina
                 GridLayout {
                     columns: 2; columnSpacing: 8; rowSpacing: 8; Layout.fillWidth: true
                     Tile { implicitHeight: 50; more: "net"; icon: St.wifiOn ? "󰖩" : "󰖪"; title: "Wi-Fi"; sub: St.wifiOn ? St.net : "apagat"; on: St.wifiOn; onClicked: St.toggleWifi() }

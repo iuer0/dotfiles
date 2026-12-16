@@ -45,6 +45,19 @@ ColumnLayout {
         Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 2
         model: apps.results
         highlightMoveDuration: 90; boundsBehavior: Flickable.StopAtBounds
+        // en aparèixer, la llista baixa una mica i s'encén, mentre els controls pugen (com les pàgines del panell)
+        opacity: 0
+        property real slide: 0
+        transform: Translate { y: Math.round(list.slide) }      // en píxels sencers: el text es manté nítid
+        SequentialAnimation {
+            id: appear
+            PauseAnimation { duration: 70 }      // els controls ja s'han esvaït
+            ParallelAnimation {
+                NumberAnimation { target: list; property: "opacity"; from: 0; to: 1; duration: 150; easing.type: Easing.OutCubic }
+                NumberAnimation { target: list; property: "slide"; from: -8; to: 0; duration: 180; easing.type: Easing.OutCubic }
+            }
+        }
+        onVisibleChanged: if (visible) appear.restart(); else opacity = 0
         delegate: Rectangle {
             id: row
             required property var modelData
