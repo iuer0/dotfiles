@@ -23,17 +23,25 @@ PanelWindow {
         return Quickshell.iconPath(known || (loaded && DesktopEntries.heuristicLookup(id)?.icon) || k, "application-x-executable")
     }
 
+    // la icona de safata d'una aplicació amb finestra oberta ja surt al seu espai de treball: no es repeteix
+    function trayApp(t) {
+        const k = t.id.toLowerCase()
+        return k.startsWith("discord") ? "discord" : k.startsWith("claude") ? "claude" : k.startsWith("spotify") ? "spotify"
+            : k === "steam" ? "steam" : k === "main-tray" ? "epicgames" : k     // "main-tray": el launcher d'Epic
+    }
+    function appClass(t) { return (t.wayland?.appId || t.lastIpcObject?.class || "").toLowerCase() }
+    readonly property var openApps: St.cfg.barApps ? Hyprland.toplevels.values.map(t => bar.appClass(t)) : []
+
     RowLayout {
         id: leftRow
         anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-        Island {      // eines: llançador, cerca, configuració i aparença
-            Btn { id: bMark; implicitWidth: 40; implicitHeight: 28; framed: true; onClicked: St.openSide()
+        Island {      // eines: panell (llançador, cerca i controls), configuració i aparença
+            Btn { id: bMark; implicitWidth: 40; implicitHeight: 28; framed: true; on: St.side; onClicked: St.openSide()
                 Mark {
                     anchors.centerIn: parent; width: 26; height: implicitHeight * width / implicitWidth
                     scale: bMark.hovered ? 1.14 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } }
                 }
             }
-            Btn { icon: "󰍉"; onClicked: St.openSide() }
             Btn { id: bGear; icon: "󰒓"; on: Aj.open; onClicked: Aj.open = !Aj.open }
             Btn { id: bWall; icon: "󰏘"; on: St.open === "walls"; onClicked: St.toggle("walls") }
         }
@@ -57,11 +65,11 @@ PanelWindow {
                         return ids.filter((x, i) => x && ids.indexOf(x) === i)
                     }
                     implicitWidth: Math.max(active ? 36 : 22, content.implicitWidth + 12); implicitHeight: 24
-                    radius: 8
+                    radius: height / 2
                     color: active ? Theme.hot : used ? Theme.c("#80ffd3ad") : "transparent"
                     border.width: 1.5; border.color: Theme.relief
                     // the same raised double rim as the bar, in small
-                    Rectangle { anchors.fill: parent; anchors.margins: 2.5; radius: 6; color: "transparent"; border.width: 1; border.color: "#2effffff" }
+                    Rectangle { anchors.fill: parent; anchors.margins: 2.5; radius: height / 2; color: "transparent"; border.width: 1; border.color: "#2effffff" }
                     Row {
                         id: content; anchors.centerIn: parent; spacing: 4
                         T { text: ws.modelData; height: 16; verticalAlignment: Text.AlignVCenter; font.pixelSize: 12; font.bold: true; color: ws.active ? Theme.c("#2a180f") : Theme.text }
@@ -72,7 +80,14 @@ PanelWindow {
                         T { visible: ws.apps.length > 3; height: 16; verticalAlignment: Text.AlignVCenter; text: "+" + (ws.apps.length - 3); font.pixelSize: 10; font.bold: true; color: ws.active ? Theme.c("#2a180f") : Theme.text }
                     }
                     Behavior on implicitWidth { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                    MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Hyprland.dispatch("hl.dsp.focus({workspace=" + ws.modelData + "})") }
+                    MouseArea {
+                        anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: e => {
+                            if (e.button === Qt.LeftButton) return Hyprland.dispatch("hl.dsp.focus({workspace=" + ws.modelData + "})")
+                            const item = SystemTray.items.values.find(i => i.hasMenu && ws.apps.some(a => a.toLowerCase().includes(bar.trayApp(i))))
+                            if (item) St.openTray(item, ws)
+                        }
+                    }
                 }
             }
         }
@@ -83,7 +98,8 @@ PanelWindow {
             visible: k > 0.01; opacity: Math.min(1, k * 1.4); clip: true
             Layout.preferredWidth: implicitWidth * k
             Repeater {
-                model: St.deskItems.filter(w => !["clock", "music", "weather", "calendar"].includes(w.key))
+                // fora el que la barra ja ensenya: hora, temps i calendari, música, avisos, xarxa, so i sistema
+                model: St.deskItems.filter(w => !["clock", "music", "lyrics", "viz", "weather", "calendar", "notes", "net", "levels", "gauges", "procs"].includes(w.key))
                 Btn {
                     required property var modelData
                     visible: modelData.visible
@@ -141,6 +157,7 @@ PanelWindow {
             }
             BarGroup {      // informació del sistema: processador, memòria, temperatura i bateria
                 id: figures
+                divider: St.cfg.barUpdates && St.updates > 0
                 readonly property bool full: St.cfg.barSys && bar.width > 1700
                 Btn { visible: figures.full; icon: "󰻠"; label: St.cpu + "%"; size: 12; bold: true; implicitWidth: 56; onClicked: St.openSide() }
                 Btn { visible: figures.full; icon: "󰍛"; label: St.mem + "%"; size: 12; bold: true; implicitWidth: 56; onClicked: St.openSide() }
@@ -167,21 +184,22 @@ PanelWindow {
                 id: tray
                 divider: true
                 // the network and bluetooth applets keep running (notifications, pairing) but the bar already has its own symbols
-                readonly property var shown: SystemTray.items.values.filter(i => !["nm-applet", "blueman"].includes(i.id))
+                readonly property var shown: SystemTray.items.values.filter(i => !["nm-applet", "blueman"].includes(i.id)
+                    && !bar.openApps.some(a => a.includes(bar.trayApp(i))))
                 visible: shown.length > 0 && St.cfg.barTray
                 Repeater {
                     model: tray.shown
                     Rectangle {
                         id: ti
                         required property var modelData
-                        implicitWidth: 30; implicitHeight: 28; radius: 13
+                        implicitWidth: 28; implicitHeight: 28; radius: height / 2
                         color: tm.pressed ? "#55ffffff" : tm.containsMouse ? "#24ffffff" : "transparent"
                         border.width: 1; border.color: tm.containsMouse || (St.open === "tray" && St.trayItem === ti.modelData) ? Theme.relief : "transparent"
                         readonly property string key: ti.modelData.id.toLowerCase()
                         readonly property string glyph: key === "udiskie" ? "󰕓" : ""
                         readonly property string themed: key.startsWith("discord") ? "discord" : key.startsWith("spotify") ? "spotify" : key.startsWith("claude") ? "claude-desktop" : key === "steam" ? "steam" : ""
-                        Ic { anchors.centerIn: parent; visible: ti.glyph !== ""; text: ti.glyph; size: 19; scale: tm.containsMouse ? 1.2 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
-                        AppIcon { anchors.centerIn: parent; width: 20; height: 20; visible: ti.glyph === ""; source: ti.themed ? Quickshell.iconPath(ti.themed, "application-x-executable") : ti.modelData.icon; scale: tm.containsMouse ? 1.2 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
+                        Ic { anchors.centerIn: parent; visible: ti.glyph !== ""; text: ti.glyph; size: 15; scale: tm.containsMouse ? 1.2 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
+                        AppIcon { anchors.centerIn: parent; width: 16; height: 16; visible: ti.glyph === ""; source: ti.themed ? Quickshell.iconPath(ti.themed, "application-x-executable") : ti.modelData.icon; scale: tm.containsMouse ? 1.2 : 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutBack } } }
                         MouseArea {
                             id: tm; anchors.fill: parent; onContainsMouseChanged: if (containsMouse) St.sound("sobre"); hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: e => {
@@ -210,8 +228,7 @@ PanelWindow {
         id: sessionRow
         onWidthChanged: St.sessionW = width
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-        Island {      // sessió: panell, notificacions i apagada
-            Btn { id: bCtl; icon: "󰘮"; framed: true; on: St.side; onClicked: St.openSide() }
+        Island {      // sessió: notificacions i apagada
             Btn { icon: St.dnd ? "󰂛" : "󰂚"; label: St.cfg.barCount && St.pending > 0 ? String(St.pending) : ""; size: 12; bold: true; onClicked: St.openNotis() }
             Btn { id: bPow; icon: "󰐥"; on: St.open === "power"; onClicked: St.toggle("power") }
         }

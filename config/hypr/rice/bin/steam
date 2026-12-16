@@ -2,6 +2,8 @@
 # Steam sempre amb la NVIDIA: els jocs que llança hereten les mateixes variables.
 # Si la gràfica dorm, l'arrencada pot anar tan lenta que Steam es creu que ja està obert i es tanca:
 # per això es manté desperta mentre arrenca i, si tot i així passa, es torna a provar una vegada.
+# indicador de FPS als jocs (MangoHud, ~/.config/MangoHud/MangoHud.conf); els llançadors en queden fora (blacklist)
+export MANGOHUD=1
 P='[s]teamrt64/steam -srt'
 LOG="$HOME/.local/share/Steam/logs/console-linux.txt"
 pgrep -f "$P" >/dev/null && exec /usr/bin/prime-run /usr/bin/steam "$@"   # ja obert: només li passa l'ordre

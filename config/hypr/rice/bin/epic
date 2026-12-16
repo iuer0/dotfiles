@@ -8,4 +8,10 @@ export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
 export PROTON_ENABLE_NGX_UPDATER=1
 # NVIDIA Reflex també amb DX12 sota Proton (menys latència)
 export DXVK_NVAPI_VKREFLEX=1
+# indicador de FPS als jocs (MangoHud, ~/.config/MangoHud/MangoHud.conf); els llançadors en queden fora (blacklist)
+export MANGOHUD=1
+# el launcher d'Epic fixa VK_IMPLICIT_LAYER_PATH al seu Proton i la capa automàtica de MangoHud no es troba: es
+# demana com a capa explícita, que es busca en un altre camí
+export VK_ADD_LAYER_PATH=/usr/share/vulkan/implicit_layer.d
+export VK_INSTANCE_LAYERS=VK_LAYER_MANGOHUD_overlay_x86_64
 exec /usr/bin/prime-run "$HOME/Applications/EpicGames/EpicGamesLauncher-x86_64.AppImage" "$@"

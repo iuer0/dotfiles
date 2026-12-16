@@ -61,7 +61,7 @@ Singleton {
     property int deskH: 0         // height of the desktop widgets, so the control panel can sit under them
     // Super+Tab: amb una pàgina oberta (música, temps…) torna als controls del panell; als controls, el plega
     function openSide() {
-        if (capturing) return
+        release()
         if (side && page !== "") { page = ""; return }
         side = !side; if (side) { open = ""; page = "" }
     }
@@ -71,14 +71,16 @@ Singleton {
     readonly property var pages: ["notis", "music", "calendar", "weather", "sound", "net", "bt", "battery", "clip"]
     readonly property bool notisFull: side && page === "notis"
     function openPage(n) {
-        if (capturing) return
+        release()
         if (side && page === n) { side = false; return }
         page = n; if (!side) { side = true; open = "" }
     }
     function openNotis() { openPage("notis") }
     function isOpen(n) { return open === n || (side && page === n) }
-    // l'editor de captures (bin/captura) és obert: res de menús ni panell a sobre, que li prendrien el teclat.
-    // En acabar, el panell torna si hi era.
+    // l'editor de captures (bin/captura) és obert: es treuen menús i panell, que li prendrien el teclat. En acabar,
+    // el panell torna si hi era. Si l'editor queda amagat (un joc a pantalla completa al damunt) i es demana el panell
+    // o els ginys, el mode s'acaba: res no ha de quedar bloquejat.
+    function release() { if (capturing) { sideBeforeCapture = false; capturing = false } }
     property bool capturing: false
     property bool sideBeforeCapture: false
     // s'està triant una regió o finestra per capturar (hyprshot): el que hi ha obert es queda, però sense prendre el teclat
@@ -88,7 +90,7 @@ Singleton {
         else if (sideBeforeCapture) { sideBeforeCapture = false; side = true }
     }
     function toggle(n, x) {
-        if (capturing && n !== "updates") return
+        if (n !== "updates") release()
         if (n === "updates") { counter.running = true; return }
         if (n === "ginys") { unfold = !unfold; return }
         if (n === "ajustos") { Aj.open = !Aj.open; return }

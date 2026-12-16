@@ -16,7 +16,17 @@ case "${1:-editar}" in
     editar)   ;;
     *)        echo "ús: captura editar [segons] | regio | finestra | pantalla" >&2; exit 2 ;;
 esac
-pgrep -x satty >/dev/null && exit 0
+# l'editor ja és obert (potser amagat darrere d'un joc a pantalla completa): es porta on ets en lloc de no fer res
+if old=$(pgrep -x satty | head -1); [ -n "$old" ]; then
+    set -- $(hyprctl clients -j | python3 -I -c 'import json, sys
+print(next((c["address"] for c in json.load(sys.stdin) if c["pid"] == int(sys.argv[1])), ""))' "$old") \
+        $(hyprctl activeworkspace -j | python3 -I -c 'import json, sys; print(json.load(sys.stdin)["id"])')
+    if [ $# -eq 2 ]; then
+        hyprctl dispatch "hl.dsp.window.move({ workspace = $2, window = \"address:$1\" })" >/dev/null
+        hyprctl dispatch "hl.dsp.focus({ window = \"address:$1\" })" >/dev/null
+    fi
+    exit 0
+fi
 [ -n "$2" ] && sleep "$2"
 tmp=$(mktemp --suffix=.ppm "${XDG_RUNTIME_DIR:-/tmp}/captura.XXXXXX") || exit 1
 trap 'rm -f "$tmp"' EXIT

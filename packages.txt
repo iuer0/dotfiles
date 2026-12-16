@@ -45,3 +45,4 @@ sddm
 hyprpicker
 upower
 geoclue
+mangohud

@@ -37,7 +37,10 @@ rounded corners, soft synthesised sounds and colour palettes that switch live.
 - Desktop widgets folded into a square of tiles; Super + R unfolds them into a 4–6 column grid with a
   page-turn animation: clock, music, weather, gauges, calendar, notifications, class timetable, network,
   processes, disks, audio visualiser, GitHub contributions, synced song lyrics and more
-- With a window open the widgets fly up and shrink into a strip of icons in the top bar (hover for the value)
+- With a window open the widgets fly up and shrink into a strip of icons in the top bar (hover for the value);
+  only what the bar doesn't already show is kept there
+- No duplicates in the bar: the logo is the only panel button, and an app with an open window shows its icon
+  on its workspace instead of in the tray (right-click the workspace for its tray menu)
 - Fake glass: the wallpaper is blurred once (`bin/fons-vidre`) and shown behind every panel, so Hyprland
   doesn't have to blur on every frame; real blur comes back when windows are open
 
@@ -59,7 +62,8 @@ rounded corners, soft synthesised sounds and colour palettes that switch live.
   sharing and capturing, updates and snapshots, and more
 - Own screen-share picker for xdg-desktop-portal-hyprland: screens, windows (live thumbnails),
   workspaces or a region
-- Screenshot editor (Print): freeze, crop, draw, circle and annotate, using a themed satty
+- Screenshot editor (Print): freeze, crop, draw, circle and annotate, using a themed satty. If the editor ends
+  up hidden (behind a fullscreen game), Print brings it to your workspace, and the panel still opens
 - Minimal lock screen (Quickshell, with hyprlock as fallback) and matching SDDM login screen: sharp wallpaper,
   clock, date and one password field
 - Typed passwords show as a row of small rounded shapes (circle, square, pentagon, heart…) instead of dots,
@@ -243,6 +247,10 @@ Nothing is sent anywhere until you set it up.
 - `bin/steam` and `bin/epic` start the launchers through `prime-run` on the NVIDIA GPU, with a large
   shader cache, NVIDIA Reflex and DLSS updates for Proton games
 - Video decoding in Quickshell stays on the AMD GPU, so the NVIDIA one is left to the game
+- FPS overlay (MangoHud, `~/.config/MangoHud/MangoHud.conf`) on games started from `bin/steam` and
+  `bin/epic`: FPS, frame time and 1 % low in the palette colours, toggled with Right Shift + F12. For 32-bit
+  games also install `lib32-mangohud` (multilib). Epic's launcher overrides the Vulkan layer path, so
+  `bin/epic` requests MangoHud as an explicit layer
 - Discord, if it can see the NVIDIA GPU, opens a ~300 MiB CUDA context there and the card never sleeps
   (~24 W at idle). `bin/discord` hides it; point your launcher at it:
   `sed 's|^Exec=/usr/bin/discord|Exec='"$HOME"'/.config/hypr/rice/bin/discord|' /usr/share/applications/discord.desktop > ~/.local/share/applications/discord.desktop`

@@ -32,7 +32,8 @@ def fitxers():
     llista += [HYPR + "/hyprland.lua", HYPR + "/hyprlock.conf",
                HOME + "/.config/fastfetch/config.jsonc",
                HOME + "/.config/spicetify/Themes/CromFosc/color.ini",
-               HOME + "/.config/spicetify/Themes/CromFosc/user.css"]
+               HOME + "/.config/spicetify/Themes/CromFosc/user.css",
+               HOME + "/.config/MangoHud/MangoHud.conf"]      # indicador de FPS dels jocs
     llista += glob.glob(HOME + "/*/.obsidian/snippets/crom-fosc.css")
     llista += glob.glob(HOME + "/*/*/.obsidian/snippets/crom-fosc.css")      # voltes dins de carpetes (~/Projectes/...)
     llista += glob.glob(ICONES + "/**/*.svg", recursive=True)
@@ -88,6 +89,8 @@ DECIMAL = re.compile(r"(rgba?\(\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})
 ANSI = re.compile(r"((?:38|48);2;|=')(\d{1,3})(;)(\d{1,3})(;)(\d{1,3})")
 KDE = re.compile(r"(?m)(=)(\d{1,3})(,)(\d{1,3})(,)(\d{1,3})(?=\s*$)")
 SPICE = re.compile(r"(?m)(=\s*)([0-9a-fA-F]{6})(?=\s*$)")
+# MangoHud: colors sense "#" després de "_color=", o en llista separada per comes (fps_color=a,b,c)
+MANGO = re.compile(r"(?m)(_color\s*=\s*|(?<=[0-9a-fA-F]{6}),)([0-9a-fA-F]{6})\b")
 
 
 def patrons(p):
@@ -99,6 +102,8 @@ def patrons(p):
         llista.append((KDE, "dec"))
     if p.endswith("color.ini"):
         llista.append((SPICE, "hex"))
+    if p.endswith("MangoHud.conf"):
+        llista.append((MANGO, "hex"))
     return llista
 
 
