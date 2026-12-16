@@ -23,14 +23,12 @@ PanelWindow {
         return Quickshell.iconPath(known || (loaded && DesktopEntries.heuristicLookup(id)?.icon) || k, "application-x-executable")
     }
 
-    // la icona de safata d'una aplicació amb finestra oberta ja surt al seu espai de treball: no es repeteix
+    // a quina aplicació pertany una icona de safata (clic dret sobre un espai: el menú de l'app que hi ha)
     function trayApp(t) {
         const k = t.id.toLowerCase()
         return k.startsWith("discord") ? "discord" : k.startsWith("claude") ? "claude" : k.startsWith("spotify") ? "spotify"
             : k === "steam" ? "steam" : k === "main-tray" ? "epicgames" : k     // "main-tray": el launcher d'Epic
     }
-    function appClass(t) { return (t.wayland?.appId || t.lastIpcObject?.class || "").toLowerCase() }
-    readonly property var openApps: St.cfg.barApps ? Hyprland.toplevels.values.map(t => bar.appClass(t)) : []
 
     RowLayout {
         id: leftRow
@@ -184,8 +182,8 @@ PanelWindow {
                 id: tray
                 divider: true
                 // the network and bluetooth applets keep running (notifications, pairing) but the bar already has its own symbols
-                readonly property var shown: SystemTray.items.values.filter(i => !["nm-applet", "blueman"].includes(i.id)
-                    && !bar.openApps.some(a => a.includes(bar.trayApp(i))))
+                // hi surten totes les apps en segon pla, també les que tenen finestra (com vol l'usuari)
+                readonly property var shown: SystemTray.items.values.filter(i => !["nm-applet", "blueman"].includes(i.id))
                 visible: shown.length > 0 && St.cfg.barTray
                 Repeater {
                     model: tray.shown

@@ -39,8 +39,8 @@ rounded corners, soft synthesised sounds and colour palettes that switch live.
   processes, disks, audio visualiser, GitHub contributions, synced song lyrics and more
 - With a window open the widgets fly up and shrink into a strip of icons in the top bar (hover for the value);
   only what the bar doesn't already show is kept there
-- No duplicates in the bar: the logo is the only panel button, and an app with an open window shows its icon
-  on its workspace instead of in the tray (right-click the workspace for its tray menu)
+- No duplicate buttons in the bar: the logo is the only panel button. The tray shows every background app,
+  and right-clicking a workspace opens the tray menu of the app on it
 - Fake glass: the wallpaper is blurred once (`bin/fons-vidre`) and shown behind every panel, so Hyprland
   doesn't have to blur on every frame; real blur comes back when windows are open
 
