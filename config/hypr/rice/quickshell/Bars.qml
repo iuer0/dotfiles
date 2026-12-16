@@ -7,7 +7,7 @@ Row {
         Rectangle {
             required property int index
             width: (v.width - 27 * v.spacing) / 28
-            height: 2 + (St.bars[index] ?? 0) * (v.height - 2)
+            height: width + (St.bars[index] ?? 0) * Math.max(0, v.height - width)      // en repòs, un punt rodó
             anchors.bottom: parent.bottom
             radius: width / 2
             color: index % 7 === 3 ? Theme.text : Theme.hot

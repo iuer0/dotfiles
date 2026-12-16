@@ -20,7 +20,7 @@ ColumnLayout {
                     required property int index
                     readonly property real level: St.bars[index] ?? 0
                     width: (area.width - 27 * 3) / 28
-                    height: 4 + level * (area.height - 4)
+                    height: width + level * Math.max(0, area.height - width)      // en repòs, un punt rodó
                     y: St.cfg.vizMirror ? (area.height - height) / 2 : area.height - height
                     radius: width / 2
                     gradient: Gradient { GradientStop { position: 0; color: Theme.text } GradientStop { position: 0.5; color: Theme.hot } GradientStop { position: 1; color: St.cfg.vizMirror ? Theme.text : Theme.hot } }
