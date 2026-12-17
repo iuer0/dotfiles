@@ -1,3 +1,130 @@
-#!/bin/sh
-# El logo és de text (rice/fastfetch/arch-i0.txt): es veu igual a qualsevol terminal.
-exec /usr/bin/fastfetch "$@"
+#!/usr/bin/env python3
+"""fastfetch amb caixes: el logo "i0." a l'esquerra i, a la dreta, dues caixes amb icones (el sistema i la màquina) i una
+filera de punts amb els colors de la paleta. Les dades les dona fastfetch (rice/fastfetch/dades.jsonc); aquí només es
+dibuixa. Els colors són els de ~/.config/fastfetch/config.jsonc, que bin/paleta recoloreja.
+
+  fastfetch            el dibuix de caixes
+  fastfetch ARGS...    el fastfetch de sempre (amb config.jsonc); també si la sortida no és un terminal
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+REAL = "/usr/bin/fastfetch"
+RICE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+CONF = os.path.expanduser("~/.config/fastfetch/config.jsonc")
+
+if len(sys.argv) > 1 or not sys.stdout.isatty():
+    os.execv(REAL, [REAL] + sys.argv[1:])
+
+
+def jsonc(path):
+    text = open(path, encoding="utf-8").read()
+    text = re.sub(r"(?m)^\s*//.*$", "", text)
+    return json.loads(text)
+
+
+conf = jsonc(CONF)
+colors = conf.get("logo", {}).get("color", {})
+keys = conf.get("display", {}).get("color", {}).get("keys", "38;2;162;191;212")
+title = conf.get("display", {}).get("color", {}).get("title", "38;2;181;210;230")
+border = colors.get("7", keys)
+
+
+def c(code, text):
+    return f"\x1b[{code}m{text}\x1b[0m"
+
+
+# ---- les dades -------------------------------------------------------------------------------------------------------
+out = subprocess.run([REAL, "-c", RICE + "/fastfetch/dades.jsonc", "--pipe"], capture_output=True, text=True).stdout
+rows = []
+for line in out.splitlines():
+    k, _, v = line.partition(": ")
+    rows.append((k.strip(), v.strip()))
+
+
+def net(k, v):
+    """el valor sense el que sobra: versions, arquitectura, tecnologies entre claudàtors…"""
+    if k == "OS":
+        return re.sub(r"\s+x86_64$", "", v)
+    if k == "Kernel":
+        return re.sub(r"^Linux\s+", "", v)
+    if k == "Display":
+        m = re.search(r"(\d+x\d+).*?(\d+) Hz", v)
+        return f"{m[1]} @ {m[2]} Hz" if m else v
+    if k == "WM":
+        return re.sub(r"\s*\(.*\)$", "", v)
+    if k == "CPU":
+        return re.sub(r"\s*@.*$", "", re.sub(r"\((\d+)\+(\d+)\)", lambda m: f"({int(m[1]) + int(m[2])} threads)", v))
+    if k == "GPU":
+        return re.sub(r"\s*\[.*\]$", "", v).replace("NVIDIA GeForce ", "").replace("AMD Radeon ", "Radeon ").replace(" Graphics", "")
+    if k == "Disk":
+        return re.sub(r"\s+-\s+\w+$", "", v)
+    return v
+
+
+dades = {}
+gpus = []
+for k, v in rows:
+    if k == "GPU":
+        gpus.append((("dGPU" if "Discrete" in v else "iGPU"), net(k, v)))
+    elif v:
+        dades[k] = net(k, v)
+
+# icones (Nerd Font, Material Design)
+IC = {"OS": chr(0xF303), "Host": chr(0xF0322), "Kernel": chr(0xF17C), "Packages": chr(0xF03D6), "Display": chr(0xF0379),
+      "Terminal": chr(0xF018D), "WM": chr(0xF0618), "CPU": chr(0xF061A), "iGPU": chr(0xF08AE), "dGPU": chr(0xF08AE),
+      "Memory": chr(0xF035B), "Disk": chr(0xF02CA), "Uptime": chr(0xF0150)}
+NOM = {}
+
+caixa1 = [(NOM.get(k, k), dades[k]) for k in ("OS", "Host", "Kernel", "Packages", "Display", "Terminal", "WM") if k in dades]
+caixa2 = [(k, dades[k]) for k in ("CPU",) if k in dades] + gpus + [(k, dades[k]) for k in ("Memory", "Disk", "Uptime") if k in dades]
+
+
+def talla(s, n):
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def caixa(files, clau, valor):
+    ample = 2 + clau + 3 + valor        # glif, espai, clau, " : ", valor
+    amunt = c(border, "┌" + "─" * (ample + 2) + "┐")
+    avall = c(border, "└" + "─" * (ample + 2) + "┘")
+    cos = []
+    for k, v in files:
+        icona = IC.get(NOM_INV.get(k, k), " ")
+        cos.append(c(border, "│ ") + c(keys, icona) + " " + c(keys, k.ljust(clau)) + c(border, " : ")
+                   + talla(v, valor).ljust(valor) + c(border, " │"))
+    return [amunt] + cos + [avall]
+
+
+NOM_INV = {v: k for k, v in NOM.items()}
+# les dues caixes tenen la mateixa amplada
+tot = caixa1 + caixa2
+CLAU = max(len(k) for k, _ in tot)
+VALOR = min(44, max(len(v) for _, v in tot))
+usuari = os.environ.get("USER", "")
+maquina = os.uname().nodename
+linies = (
+    [c(title, chr(0xF08C7) + " : ") + c(title, "smoked-glass")]
+    + caixa(caixa1, CLAU, VALOR)
+    + [c(title, chr(0xF0004) + " : ") + c(title, f"{usuari} @ {maquina}")]
+    + caixa(caixa2, CLAU, VALOR)
+    + ["", " ".join(c(colors.get(str(i), keys), "●") for i in (1, 2, 3, 4, 5, 6, 7)) + " " + c(title, "●")]
+)
+
+# ---- fastfetch dibuixa el logo i, al costat, aquestes línies (cada una és un mòdul "custom") ------------------------------
+cfg = {"logo": dict(conf.get("logo", {}), padding={"top": 1, "right": 3}),
+       "display": {"color": {"keys": keys, "title": title}},
+       "modules": [{"type": "custom", "format": l} for l in linies]}
+tmp = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "fastfetch-caixes.json")
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(cfg, f)
+try:
+    subprocess.run([REAL, "-c", tmp])
+finally:
+    try:
+        os.unlink(tmp)
+    except OSError:
+        pass

@@ -1,0 +1,21 @@
+{
+  // Les dades que bin/fastfetch dibuixa en caixes (config.jsonc, en canvi, només porta el logo i els colors).
+  // Una línia "Clau: valor" per mòdul, sense logo ni colors.
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": { "type": "none" },
+  "display": { "pipe": true, "separator": ": " },
+  "modules": [
+    { "type": "os", "key": "OS" },
+    { "type": "host", "key": "Host" },
+    { "type": "kernel", "key": "Kernel" },
+    { "type": "packages", "key": "Packages" },
+    { "type": "display", "key": "Display" },
+    { "type": "terminal", "key": "Terminal" },
+    { "type": "wm", "key": "WM" },
+    { "type": "cpu", "key": "CPU" },
+    { "type": "gpu", "key": "GPU" },
+    { "type": "memory", "key": "Memory" },
+    { "type": "disk", "key": "Disk", "folders": "/" },
+    { "type": "uptime", "key": "Uptime" }
+  ]
+}
